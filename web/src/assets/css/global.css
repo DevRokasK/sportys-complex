@@ -1,0 +1,48 @@
+.app {
+    height: 100%;
+    display: flex;
+    position: relative;
+}
+
+.app main {
+    padding: 24px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.app main .content {
+    height: 95%;
+}
+
+.app main .footer {
+    height: 5%;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    color: #353535;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sidebar {
+    background-color: rgb(178, 199, 184);
+}
+
+.sidebar .sidebar-btn {
+    border: 0;
+    font-weight: bold;
+    background-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    width: 100%;
+}
+
+#root {
+    height: 100%;
+}
