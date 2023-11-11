@@ -4,20 +4,29 @@
     position: relative;
 }
 
-.app main {
-    padding: 24px;
-    flex-grow: 1;
+.app .main {
     display: flex;
     flex-direction: column;
+    height: 100%;
+    width: 100%;
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.app .main .content {
+    padding: 24px;
+    height: 95%;
+    max-height: 95%;
     overflow-y: auto;
 }
 
-.app main .content {
-    height: 95%;
-}
-
-.app main .footer {
-    height: 5%;
+.app .main .footer {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    max-height: 5%;
+    background-color: rgba(178, 199, 184, 0.3);
 }
 
 body {

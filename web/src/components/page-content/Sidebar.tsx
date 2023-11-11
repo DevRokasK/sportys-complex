@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Menu, MenuItem, Sidebar as SidebarComponent } from 'react-pro-sidebar';
 import { Link } from "react-router-dom";
-import { FaBars, FaHome, FaUser } from "react-icons/fa";
+import { FaBars, FaHome, FaUser, FaBook } from "react-icons/fa";
 import { Divider } from "@fluentui/react-components"
 
 const Sidebar = () => {
@@ -44,6 +44,15 @@ const Sidebar = () => {
                     )}
                 >
                     User
+                </MenuItem>
+
+                <MenuItem
+                    icon={<FaBook />}
+                    component={(
+                        <Link to="/page/reservation" />
+                    )}
+                >
+                    Reservation
                 </MenuItem>
             </Menu>
         </SidebarComponent >
