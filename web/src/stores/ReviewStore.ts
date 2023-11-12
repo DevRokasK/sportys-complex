@@ -35,9 +35,16 @@ export class ReviewStore extends BaseItem {
             id: 3, name: "Atsiliepimas3", comment: "visai nieko", score: 7, date: new Date()
         });
 
-        this.reviews.push(review);
-        this.reviews.push(review2);
-        this.reviews.push(review3);
+        for (let i = 0; i < 6; i++) {
+            var random_boolean = Math.random();
+            if (random_boolean < 0.34) {
+                this.reviews.push(review);
+            } else if (random_boolean >= 0.34 && random_boolean < 0.67) {
+                this.reviews.push(review2);
+            } else {
+                this.reviews.push(review3);
+            }
+        }
 
         this.endLoading();
     }

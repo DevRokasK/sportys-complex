@@ -70,9 +70,19 @@ body {
     height: 100%;
 }
 
+#topCard {
+    margin: 16px 32px;
+    flex: 100%;
+}
+
+#secondCard {
+    margin: 16px 32px;
+    flex: 40%;
+}
+
 #card {
     margin: 16px 32px;
-    flex: 30%;
+    flex: 25%;
 }
 
 .flexContainer {

@@ -27,7 +27,7 @@ export class RoomInfo extends React.Component<IRoomProps> {
                         </div>
 
                         <div className="container">
-                            <h2>Reviews</h2>
+                            <h2>{room.reviewStore.reviews.length} Reviews</h2>
                             <ReviewList reviewStore={room.reviewStore} />
                         </div>
                     </>
