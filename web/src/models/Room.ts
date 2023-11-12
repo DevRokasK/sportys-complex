@@ -1,6 +1,8 @@
 import { observable } from "mobx";
 import { BaseItem } from "./BaseItem";
 import { RoomActivity } from "./RoomActivity";
+import { ReviewStore } from "../stores/ReviewStore";
+import { RootStore } from "../stores/RootStore";
 
 export interface IRoom {
     id: number;
@@ -28,7 +30,10 @@ export class Room extends BaseItem implements IRoom {
     @observable public isAdultOnly: boolean;
     @observable public roomActivities: RoomActivity[] = [];
 
-    public constructor(item: IRoom) {
+    private rootStore: RootStore;
+    @observable public reviewStore: ReviewStore;
+
+    public constructor(item: IRoom, rootStore: RootStore) {
         super();
         this.id = item.id;
         this.name = item.name;
@@ -40,5 +45,8 @@ export class Room extends BaseItem implements IRoom {
         this.isAccesable = item.isAccesable;
         this.isAccesableToDisabled = item.isAccesableToDisabled;
         this.isAdultOnly = item.isAdultOnly;
+
+        this.rootStore = rootStore;
+        this.reviewStore = new ReviewStore(this.rootStore);
     }
 }

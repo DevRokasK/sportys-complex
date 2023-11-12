@@ -1,0 +1,72 @@
+import React from "react";
+import { RoomStore } from "../stores/RoomStore";
+import { Link } from "react-router-dom";
+import { Menu, MenuItem } from "react-pro-sidebar";
+import { FaInfoCircle } from "react-icons/fa";
+import { action } from "mobx";
+import { Room } from "../models/Room";
+
+export interface IRoomsProps {
+    store: RoomStore;
+}
+
+export class Rooms extends React.Component<IRoomsProps> {
+    private roomStore: RoomStore;
+
+    public constructor(props: IRoomsProps) {
+        super(props);
+        this.roomStore = props.store;
+
+        this.roomStore.init();
+    }
+
+    public render() {
+
+        return (
+            <>
+                <header>
+                    <h1>Rooms</h1>
+                </header>
+
+                {!this.roomStore.loading ?
+                    <div className="flexContainer">
+                        {this.roomStore.rooms.map((room, index) => {
+                            return (
+                                <div className="card" id="card" key={index}>
+                                    <img className="card-img-top" src={room.pictureURL} alt="gym image" />
+                                    <div className="card-body">
+                                        <h5 className="card-title">{room.name}</h5>
+                                        <p className="card-text">{room.description}</p>
+                                        <p className="card-text">Score: {room.reviewStore.score.toPrecision(2)}</p>
+                                        <div onClick={() => this.selectRoom(room)}>
+                                            <Menu>
+                                                <MenuItem
+                                                    icon={<FaInfoCircle />}
+                                                    component={(
+                                                        <Link to={`/page/room/${index}`} />
+                                                    )}
+                                                >
+                                                    More Information
+                                                </MenuItem>
+                                            </Menu>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    :
+                    <div className="text-center">
+                        <div className="spinner-border" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                }
+            </>
+        );
+    }
+
+    private selectRoom = (room: Room) => {
+        this.roomStore.selectRoom(room);
+    }
+}

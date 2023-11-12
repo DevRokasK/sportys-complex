@@ -1,4 +1,4 @@
-import { computed, makeObservable, observable } from "mobx";
+import { action, computed, makeObservable, observable } from "mobx";
 import { BaseItem } from "../models/BaseItem";
 import { RootStore } from "./RootStore";
 import { Review } from "../models/Review";
@@ -11,10 +11,34 @@ export class ReviewStore extends BaseItem {
         super();
         makeObservable(this);
         this.rootStore = rootStore;
+
+        this.init();
     }
 
     @computed
     public get score(): number {
         return (this.reviews.reduce((sum, review) => sum + review.score, 0) / this.reviews.length);
+    }
+
+    @action
+    private init() {
+        this.startLoading();
+        this.reviews = [];
+
+        let review = new Review({
+            id: 1, name: "Atsiliepimas1", comment: "labai patiko", score: 10, date: new Date()
+        });
+        let review2 = new Review({
+            id: 2, name: "Atsiliepimas2", comment: "labai nepatiko", score: 2, date: new Date()
+        });
+        let review3 = new Review({
+            id: 3, name: "Atsiliepimas3", comment: "visai nieko", score: 7, date: new Date()
+        });
+
+        this.reviews.push(review);
+        this.reviews.push(review2);
+        this.reviews.push(review3);
+
+        this.endLoading();
     }
 }

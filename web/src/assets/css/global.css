@@ -26,18 +26,28 @@
     align-items: center;
     justify-content: flex-end;
     max-height: 5%;
-    background-color: rgba(178, 199, 184, 0.3);
+    background-color: #1B1B1B;
+    color: #F0F5F5;
 }
 
 body {
     margin: 0;
     height: 100vh;
-    color: #353535;
+    color: #F0F5F5;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .sidebar {
-    background-color: rgb(178, 199, 184);
+    background-color: #1B1B1B;
+}
+
+.ps-menuitem-root:hover {
+    color: #C3F73A;
+    font-weight: bold;
+}
+
+.ps-menu-button:hover {
+    background-color: #1B1B1B !important;
 }
 
 .sidebar .sidebar-btn {
@@ -52,6 +62,55 @@ body {
     width: 100%;
 }
 
+.sidebar .sidebar-btn:hover {
+    color: #C3F73A;
+}
+
 #root {
     height: 100%;
+}
+
+#card {
+    margin: 16px 32px;
+    flex: 30%;
+}
+
+.flexContainer {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.card-img-top {
+    max-height: 200px;
+    object-fit: cover;
+}
+
+.reviewContainer {
+    display: flex;
+    flex-wrap: wrap;
+    border: #1B1B1B 1px solid;
+    border-radius: 5px;
+    margin: 6px;
+    background-color: #C3F73A;
+}
+
+.flexItemSmall {
+    flex: 40%;
+    margin: 4px;
+}
+
+.flexItemLarge {
+    flex: 100%;
+    margin: 4px;
+}
+
+.container {
+    margin-top: 16px;
+}
+
+.field {
+    background-color: #F0F5F5;
+    color: #1B1B1B;
+    border-radius: 5px;
+    padding-left: 6px;
 }
