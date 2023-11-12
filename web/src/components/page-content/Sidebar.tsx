@@ -58,10 +58,19 @@ const Sidebar = () => {
                 <MenuItem
                     icon={<FaCalendarCheck />}
                     component={(
-                        <Link to="/page/reservation" />
+                        <Link to="/page/reservations" />
                     )}
                 >
-                    Reservation
+                    Jūsų rezervacijos
+                </MenuItem>
+
+                <MenuItem
+                    icon={<FaCalendarCheck />}
+                    component={(
+                        <Link to="/page/reservation_create" />
+                    )}
+                >
+                    Sukurti rezervaciją
                 </MenuItem>
             </Menu>
         </SidebarComponent >
