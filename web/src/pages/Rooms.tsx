@@ -3,9 +3,9 @@ import { RoomStore } from "../stores/RoomStore";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, MenuItem } from "react-pro-sidebar";
 import { FaInfoCircle } from "react-icons/fa";
-//import { FaEdit } from "react-icons/fa";
-//import { ImBin } from "react-icons/im";
-//import { HiDocumentReport } from "react-icons/hi";
+import { FaEdit } from "react-icons/fa";
+import { ImBin } from "react-icons/im";
+import { HiDocumentReport } from "react-icons/hi";
 import { Room } from "../models/Room";
 
 export interface IRoomsProps {
@@ -75,10 +75,30 @@ export class Rooms extends React.Component<IRoomsProps> {
                             >
                                 More Information
                             </MenuItem>
+
+                            <MenuItem className="action-button" onClick={() => this.removeRoom(index)}
+                                icon={<ImBin/>}>
+                                Remove
+                            </MenuItem>
+
+                            <MenuItem
+                                icon={<FaEdit/>}
+                                component={( <Link to={`/page/edit-room/${index}`} />)}>
+                                Edit
+                           </MenuItem>
+
+                           <MenuItem
+                                icon={<HiDocumentReport/>}
+                                component={(<Link to={`/page/edit-room/${index}`} />)}>
+                                Generate report
+                            </MenuItem>
                         </Menu>
                     </div>
                 </div>
             </div>
         );
+    }
+    private removeRoom = (index: number) => {
+        // Implement the logic to remove the room
     }
 }
