@@ -29,7 +29,7 @@ export class ReservationStore extends BaseItem {
             personCnt: 4,
             price: 10.5,
             status: "patvirtinta",
-            request: "Šalto alaus",
+            request: "Šalto gėrymo",
             room: "Krepšinio aikštelė 1"
         });
         

@@ -82,25 +82,3 @@ export class UserReservations extends React.Component<IReservationProps> {
         </>);
     };
 };
-
-const reservationOne: Reservation = new Reservation({
-    id: 1,
-    start: new Date(),
-    end: new Date(),
-    personCnt: 4,
-    price: 10.5,
-    status: "patvirtinta",
-    request: "Šalto alaus",
-    room: "Krepšinio aikštelė 1"
-});
-
-const reservationTwo: Reservation = new Reservation({
-    id: 2,
-    start: new Date(),
-    end: new Date(),
-    personCnt: 2,
-    price: 20,
-    status: "patvirtinta",
-    request: "Gerų emocijų",
-    room: "Teniso aikštelė 1"
-});

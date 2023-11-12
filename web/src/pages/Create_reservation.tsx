@@ -1,6 +1,7 @@
 import React from 'react';
-import { Form, Container, Row, Col } from 'react-bootstrap';
+import { Form, Container, Row, Col, Button } from 'react-bootstrap';
 import { RoomStore } from '../stores/RoomStore';
+import { TimeList } from '../components/reservation_subsystem/timeList';
 
 export interface IRoomsProps {
     store: RoomStore;
@@ -8,12 +9,18 @@ export interface IRoomsProps {
 
 export class CreateReservation extends React.Component<IRoomsProps>{
     private roomStore: RoomStore;
+    private isSelected : boolean;
 
     public constructor(props: IRoomsProps) {
         super(props);
         this.roomStore = props.store;
+        this.isSelected = false;
 
         this.roomStore.init();
+    }
+
+    handleChange(event : any){
+        this.isSelected = event.target.value == -1 ? false : true;
     }
 
     public render(){
@@ -41,15 +48,15 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                         <Col>
                             <Form.Group>
                                 <Form.Label>Pasirinkite dieną</Form.Label>
-                                <Form.Control type="date" />
+                                <Form.Control type="date" defaultValue={new Date().toISOString().substring(0, 10)}/>
                             </Form.Group>
                         </Col>
                         <Col>
                             <Form.Label>Pasirinkite patalpą</Form.Label>
-                            <Form.Select aria-label="Default select example">
-                                <option></option>
+                            <Form.Select aria-label="Default select example" onChange={this.handleChange.bind(this)}>
+                                <option value="-1"></option>
                                 {!this.roomStore.loading ?
-                                <>
+                                <>{console.log(this.isSelected)}
                                 {this.roomStore.rooms.map((room, index) => {
                                      return (
                                             <option value={index}>{room.name}</option>
@@ -66,7 +73,31 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                             </Form.Select>
                         </Col>
                     </Row>
+                    <Row><h4 style={{marginTop:"20px"}}>Pasirinkte patalpą ir laiką</h4></Row>
+                    {!this.roomStore.loading ?
+                                <>{console.log(this.isSelected)}
+                                {this.roomStore.rooms.map((room, index) => {
+                                     return (
+                                            <Row>
+                                                 <div className="card" id="card" key={index}>
+                                                    <h5 className="card-title"><b>Patalpos pavadinimas: </b>{room.name}</h5>
+                                                    <TimeList/>
+                                                 </div>
+                                            </Row>
+                                        );
+                                    })}
+                                </>
+                                :
+                                <div className="text-center">
+                                    <div className="spinner-border" role="status">
+                                        <span className="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                                }
                     <Row>
+                        <Button variant="primary" size="lg">
+                            Sukurti
+                        </Button>
                     </Row>
                 </Container>
             </>
