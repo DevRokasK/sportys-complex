@@ -3,9 +3,9 @@ import { RoomStore } from "../stores/RoomStore";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, MenuItem } from "react-pro-sidebar";
 import { FaInfoCircle } from "react-icons/fa";
-import { FaEdit } from "react-icons/fa";
-import { ImBin } from "react-icons/im";
-import { HiDocumentReport } from "react-icons/hi";
+//import { FaEdit } from "react-icons/fa";
+//import { ImBin } from "react-icons/im";
+//import { HiDocumentReport } from "react-icons/hi";
 import { Room } from "../models/Room";
 
 export interface IRoomsProps {
@@ -32,28 +32,14 @@ export class Rooms extends React.Component<IRoomsProps> {
                 {!this.roomStore.loading ?
                     <div className="flexContainer">
                         {this.roomStore.rooms.map((room, index) => {
-                            return (
-                                <div className="card" id="card" key={index}>
-                                    <img className="card-img-top" src={room.pictureURL} alt="gym image" />
-                                    <div className="card-body">
-                                        <h5 className="card-title">{room.name}</h5>
-                                        <p className="card-text">{room.description}</p>
-                                        <p className="card-text">Score: {room.reviewStore.score.toPrecision(2)}</p>
-                                        <div onClick={() => this.selectRoom(room)}>
-                                            <Menu>
-                                                <MenuItem
-                                                    icon={<FaInfoCircle />}
-                                                    component={(
-                                                        <Link to={`/page/room/${index}`} />
-                                                    )}
-                                                >
-                                                    More Information
-                                                </MenuItem>
-                                            </Menu>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
+
+                            if (index == 0) {
+                                return this.getCard("topCard", room, index);
+                            } else if (index == 1 || index == 2) {
+                                return this.getCard("secondCard", room, index);
+                            } else {
+                                return this.getCard("card", room, index);
+                            }
                         })}
                     </div>
                     :
@@ -71,7 +57,28 @@ export class Rooms extends React.Component<IRoomsProps> {
         this.roomStore.selectRoom(room);
     }
 
-    private removeRoom = (index: number) => {
-        // Implement the logic to remove the room
+    private getCard = (type: string, room: Room, index: number) => {
+        return (
+            <div className="card" id={type} key={index}>
+                <img className="card-img-top" src={room.pictureURL} alt="gym image" />
+                <div className="card-body">
+                    <h5 className="card-title">{room.name}</h5>
+                    <p className="card-text">{room.description}</p>
+                    <p className="card-text">Score: {room.reviewStore.score.toPrecision(2)}</p>
+                    <div onClick={() => this.selectRoom(room)}>
+                        <Menu>
+                            <MenuItem
+                                icon={<FaInfoCircle />}
+                                component={(
+                                    <Link to={`/page/room/${index}`} />
+                                )}
+                            >
+                                More Information
+                            </MenuItem>
+                        </Menu>
+                    </div>
+                </div>
+            </div>
+        );
     }
 }
