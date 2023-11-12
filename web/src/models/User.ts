@@ -1,7 +1,7 @@
 import { observable } from "mobx";
 import { BaseItem } from "./BaseItem";
 
-interface IUser {
+export interface IUser {
     avatarUrl: string;
     birthDate: Date;
     email: string;
