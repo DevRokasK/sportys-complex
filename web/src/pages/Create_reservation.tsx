@@ -27,36 +27,36 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         return (
             <>
                 <header>
-                    <h1>Rezervacijos kūrimas</h1>
+                    <h1>Create a reservation</h1>
                 </header>
                 <Container>
                     <Row>
                         <Col xs={9}>
-                            <Form.Label>Rezervacijos pavadinimas</Form.Label>
-                            <Form.Control type="text" placeholder="Įveskite rezervacijos pavadinimą" />
+                            <Form.Label>Name of the reservation</Form.Label>
+                            <Form.Control type="text" placeholder="Enter the name" />
                         </Col>
                         <Col>
-                            <Form.Label>Asmenų skaičius</Form.Label>
-                            <Form.Control type="text" placeholder="Įveskite asmenų skaičių" />
+                            <Form.Label>Person count</Form.Label>
+                            <Form.Control type="text" placeholder="Enter how many people" />
                         </Col>
                     </Row>
                     <Row>
-                        <Form.Label>Pageidavimai</Form.Label>
-                        <Form.Control as="textarea" aria-label="With textarea" placeholder="Įveskite pageidavimus" />
+                        <Form.Label>Requests</Form.Label>
+                        <Form.Control as="textarea" aria-label="With textarea" placeholder="Enter requests" />
                     </Row>
                     <Row>
                         <Col>
                             <Form.Group>
-                                <Form.Label>Pasirinkite dieną</Form.Label>
+                                <Form.Label>Choose a day</Form.Label>
                                 <Form.Control type="date" defaultValue={new Date().toISOString().substring(0, 10)}/>
                             </Form.Group>
                         </Col>
                         <Col>
-                            <Form.Label>Pasirinkite patalpą</Form.Label>
-                            <Form.Select aria-label="Default select example" onChange={this.handleChange.bind(this)}>
+                            <Form.Label>Choose a room</Form.Label>
+                            <Form.Select aria-label="Default select example">
                                 <option value="-1"></option>
                                 {!this.roomStore.loading ?
-                                <>{console.log(this.isSelected)}
+                                <>
                                 {this.roomStore.rooms.map((room, index) => {
                                      return (
                                             <option value={index}>{room.name}</option>
@@ -73,14 +73,14 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                             </Form.Select>
                         </Col>
                     </Row>
-                    <Row><h4 style={{marginTop:"20px"}}>Pasirinkte patalpą ir laiką</h4></Row>
+                    <Row><h4 style={{marginTop:"20px"}}>Choose a room and time</h4></Row>
                     {!this.roomStore.loading ?
                                 <>{console.log(this.isSelected)}
                                 {this.roomStore.rooms.map((room, index) => {
                                      return (
                                             <Row>
                                                  <div className="card" id="card" key={index}>
-                                                    <h5 className="card-title"><b>Patalpos pavadinimas: </b>{room.name}</h5>
+                                                    <h5 className="card-title"><b>Room name: </b>{room.name}</h5>
                                                     <TimeList/>
                                                  </div>
                                             </Row>
@@ -96,7 +96,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                                 }
                     <Row>
                         <Button variant="primary" size="lg">
-                            Sukurti
+                            Create
                         </Button>
                     </Row>
                 </Container>

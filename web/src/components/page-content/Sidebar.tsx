@@ -65,10 +65,19 @@ class Sidebar extends Component<{}, SidebarState> {
                                     <MenuItem
                                         icon={<FaCalendarCheck />}
                                         component={
+                                            <Link to="/page/reservations_all" />
+                                        }
+                                    >
+                                        All reservations
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        icon={<FaCalendarCheck />}
+                                        component={
                                             <Link to="/page/reservations" />
                                         }
                                     >
-                                        Reservations
+                                        Your reservations
                                     </MenuItem>
 
                                     <MenuItem

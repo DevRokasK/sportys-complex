@@ -16,6 +16,7 @@ import { Rooms } from './pages/Rooms';
 import User from './pages/user/User';
 import { UserReservations } from './pages/User_reservations';
 import { RootStore } from './stores/RootStore';
+import { AllReservations } from './pages/All_reservations';
 
 type AppState = {
     authorizationLevel: AuthorizationLevel;
@@ -77,9 +78,10 @@ class App extends Component<any, AppState> {
                                         <Route path="/room/*" element={<RoomInfo store={this.store.roomStore} />} />
                                         <Route path="/edit-room/*" element={<EditRoom store={this.store.roomStore} />} />
                                     <Route path="/new-room/*" element={<NewRoom store={this.store.roomStore} />} />
-                                    <Route path="/reservations/*" element={<UserReservations store={this.store.reservationStore} />} />
-                                    <Route path="/reservation_create/*" element={<CreateReservation store={this.store.roomStore} />} />
-                                    <Route path="/reservation/*" element={<ReservationEdit store={this.store.reservationStore} />} />
+                                        <Route path="/reservations_all/*" element={<AllReservations reservationStore={this.store.reservationStore} roomStore={this.store.roomStore} />} />
+                                        <Route path="/reservations/*" element={<UserReservations store={this.store.reservationStore} />} />
+                                        <Route path="/reservation_create/*" element={<CreateReservation store={this.store.roomStore} />} />
+                                        <Route path="/reservation/*" element={<ReservationEdit store={this.store.reservationStore} />} />
                                     </Routes>
                                 )}
                                 />

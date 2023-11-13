@@ -25,7 +25,7 @@ export class UserReservations extends React.Component<IReservationProps> {
 
         return(<>
             <header>
-                <h1>Jūsų rezervacijos</h1>
+                <h1>Your reservations</h1>
             </header>
             
             {!this.reservationStore.loading ?
@@ -39,28 +39,28 @@ export class UserReservations extends React.Component<IReservationProps> {
                                         <Container>
                                             <Row>
                                                 <Col>
-                                                    <b>Data:</b> {reservation.start.getMonth()} - {reservation.start.getDate()}
+                                                    <b>Date:</b> {reservation.start.getMonth()} - {reservation.start.getDate()}
                                                 </Col>
                                                 <Col>
-                                                    <b>Laikas:</b> {reservation.start.getHours()}:{reservation.start.getMinutes()} - {reservation.end.getHours()}:{reservation.end.getMinutes()}
+                                                    <b>Time:</b> {reservation.start.getHours()}:{reservation.start.getMinutes()} - {reservation.end.getHours()}:{reservation.end.getMinutes()}
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col>
-                                                    <b>Patalpa:</b> {reservation.room}
+                                                    <b>Room:</b> {reservation.room}
                                                 </Col>
                                                 <Col>
-                                                    <b>Kaina:</b> {reservation.price}
+                                                    <b>Price:</b> {reservation.price}
                                                 </Col>
                                             </Row>
                                             <Row>
                                                 <Col>
                                                     <Link to={`/page/reservation/${index}`}>
-                                                    <button type="button" className="btn btn-primary">Redaguoti</button>
+                                                    <button type="button" className="btn btn-primary">Edit</button>
                                                     </Link>
                                                 </Col>
                                                 <Col>
-                                                    <button type="button" className="btn btn-danger">Atšaukti</button>
+                                                    <button type="button" className="btn btn-danger">Cancel</button>
                                                 </Col>
                                             </Row>
                                         </Container>
