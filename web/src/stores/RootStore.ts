@@ -1,6 +1,10 @@
 import { makeObservable, observable } from "mobx";
 import { UserStore } from "./UserStore";
 import { RoomStore } from "./RoomStore";
+import { createContext } from 'react';
+
+export const RootStoreContext = createContext(null);
+
 
 export class RootStore {
     // cia visi store'ai ir servisai

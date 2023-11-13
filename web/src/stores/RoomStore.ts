@@ -1,3 +1,4 @@
+//RoomStore.ts
 import { action, computed, makeObservable, observable } from "mobx";
 import { BaseItem } from "../models/BaseItem";
 import { RootStore } from "./RootStore";
