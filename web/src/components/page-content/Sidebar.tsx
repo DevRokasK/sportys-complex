@@ -94,7 +94,7 @@ class Sidebar extends Component<{}, SidebarState> {
                                         <MenuItem
                                             icon={<FaPeopleArrows />}
                                             component={
-                                                <Link to="/page/users" />
+                                                <Link to="/page/user/list" />
                                             }
                                         >
                                             Users

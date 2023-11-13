@@ -3,12 +3,13 @@ import { Col, Image, Row } from 'react-bootstrap';
 
 import AuthContext from '../../AuthContext';
 
-class LogoutForm extends Component {
+type LogoutFormProperties = {
+    handleCancel: () => void;
+    handleLogout: () => void;
+}
+
+class LogoutForm extends Component<LogoutFormProperties> {
     render = () => {
-        const handleLogout = () => {};
-
-        const handleCancel = () => {};
-
         return (
             <AuthContext.Consumer>
                 {(context) => (
@@ -34,14 +35,14 @@ class LogoutForm extends Component {
                                     <button
                                         autoFocus
                                         className="bg-accent-dark-hoverable w-25"
-                                        onClick={handleCancel}
+                                        onClick={this.props.handleCancel}
                                     >
                                         Cancel
                                     </button>
 
                                     <button
                                         className="bg-accent-dark-hoverable w-25"
-                                        onClick={handleLogout}
+                                        onClick={this.props.handleLogout}
                                     >
                                         Logout
                                     </button>

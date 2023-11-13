@@ -19,7 +19,11 @@ class LoginForm extends Component<ILoginFormProperties> {
                 <Row>
                     <Form
                         className="form-gapped"
-                        onSubmit={this.props.handleSubmit}
+                        onSubmit={(e) => {
+                            e.preventDefault();
+
+                            this.props.handleSubmit();
+                        }}
                     >
                         <Form.Group>
                             <Form.Label>Username or Email</Form.Label>

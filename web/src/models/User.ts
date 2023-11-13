@@ -1,5 +1,6 @@
-import { observable } from "mobx";
-import { BaseItem } from "./BaseItem";
+import { observable } from 'mobx';
+
+import { BaseItem } from './BaseItem';
 
 export interface IUser {
     avatarUrl: string;
@@ -10,6 +11,7 @@ export interface IUser {
     phoneNumber: string;
     surname: string;
     username: string;
+    emailVerified?: boolean;
 }
 
 class User extends BaseItem implements IUser {
@@ -22,6 +24,7 @@ class User extends BaseItem implements IUser {
     @observable public phoneNumber: string;
     @observable public surname: string;
     @observable public username: string;
+    @observable public emailVerified?: boolean;
 
     public constructor(user: IUser) {
         super();
@@ -34,6 +37,7 @@ class User extends BaseItem implements IUser {
         this.phoneNumber = user.phoneNumber;
         this.surname = user.surname;
         this.username = user.username;
+        this.emailVerified = user.emailVerified ?? false;
     }
 }
 
