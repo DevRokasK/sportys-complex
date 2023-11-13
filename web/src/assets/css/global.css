@@ -1,3 +1,123 @@
+/**
+ * DOM
+ */
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#root {
+    height: 100%;
+}
+
+a {
+    color: #1b1b1b;
+}
+
+a:hover {
+    color: #c3f73a;
+    transition: 0.1s;
+    font-weight: bold;
+}
+
+/**
+ * Accent colors
+ */
+.bg-accent-dark,
+.bg-accent-dark-hoverable {
+    background-color: #1b1b1b;
+    border-color: #1b1b1b;
+    color: #f0f5f5;
+}
+
+.bg-accent-dark-hoverable:hover {
+    background-color: #f0f5f5;
+    border-color: #f0f5f5;
+    color: #1b1b1b;
+}
+
+.bg-accent-light,
+.bg-accent-light-hoverable {
+    background-color: #f0f5f5;
+    border-color: #f0f5f5;
+    color: #1b1b1b;
+}
+
+.bg-accent-light-hoverable:hover {
+    background-color: #1b1b1b;
+    border-color: #1b1b1b;
+    color: #c3f73a;
+}
+
+.bg-accent-primary,
+.bg-accent-primary-hoverable {
+    background-color: #c3f73a;
+    border-color: #c3f73a;
+    color: #1b1b1b;
+}
+
+.bg-accent-primary-hoverable:hover {
+    background-color: #1b1b1b;
+    border-color: #1b1b1b;
+    color: #c3f73a;
+}
+
+.text-accent-dark {
+    color: #1b1b1b;
+}
+
+.text-accent-light {
+    color: #f0f5f5;
+}
+
+.text-accent-primary {
+    color: #c3f73a;
+}
+
+/** 
+ * Sidebar styles
+ */
+.sidebar {
+    background-color: #1b1b1b;
+}
+
+.sidebar .collapser {
+    font-weight: bold;
+}
+
+.sidebar .part {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+.sidebar .part .ceiling {
+    justify-content: start;
+    height: 100%;
+}
+
+.sidebar .part .ground {
+    justify-content: end;
+}
+
+.ps-menuitem-root:hover {
+    color: #c3f73a;
+    font-weight: bold;
+}
+
+.ps-menu-button:hover {
+    background-color: #1b1b1b !important;
+}
+
+.ps-submenu-content {
+    background-color: transparent !important;
+}
+
+/**
+ * App content styles
+ */
 .app {
     height: 100%;
     display: flex;
@@ -26,49 +146,13 @@
     align-items: center;
     justify-content: flex-end;
     max-height: 5%;
-    background-color: #1B1B1B;
-    color: #F0F5F5;
+    background-color: #1b1b1b;
+    color: #f0f5f5;
 }
 
-body {
-    margin: 0;
-    height: 100vh;
-    color: #F0F5F5;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.sidebar {
-    background-color: #1B1B1B;
-}
-
-.ps-menuitem-root:hover {
-    color: #C3F73A;
-    font-weight: bold;
-}
-
-.ps-menu-button:hover {
-    background-color: #1B1B1B !important;
-}
-
-.sidebar .sidebar-btn {
-    border: 0;
-    font-weight: bold;
-    background-color: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: end;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    width: 100%;
-}
-
-.sidebar .sidebar-btn:hover {
-    color: #C3F73A;
-}
-
-#root {
-    height: 100%;
-}
+/**
+ * Rooms styles
+ */
 
 #topCard {
     margin: 16px 32px;
@@ -98,10 +182,10 @@ body {
 .reviewContainer {
     display: flex;
     flex-wrap: wrap;
-    border: #1B1B1B 1px solid;
+    border: #1b1b1b 1px solid;
     border-radius: 5px;
     margin: 6px;
-    background-color: #C3F73A;
+    background-color: #c3f73a;
 }
 
 .flexItemSmall {
@@ -119,8 +203,8 @@ body {
 }
 
 .field {
-    background-color: #F0F5F5;
-    color: #1B1B1B;
+    background-color: #f0f5f5;
+    color: #1b1b1b;
     border-radius: 5px;
     padding-left: 6px;
 }

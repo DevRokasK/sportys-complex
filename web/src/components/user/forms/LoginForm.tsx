@@ -1,30 +1,63 @@
-import { Button, Container, Form, Row } from "react-bootstrap";
-import "../../../assets/css/form.css"
+import '../../../assets/css/form.css';
 
-const LoginForm = () => {
-    return (
-        <Container>
-            <Row>
-                <h1>Login</h1>
-            </Row>
+import { Component } from 'react';
+import { Container, Form, Row } from 'react-bootstrap';
+import { NavLink } from 'react-router-dom';
 
-            <Form className="form-gapped">
-                <Form.Group>
-                    <Form.Label>Username or Email</Form.Label>
-                    <Form.Control type="text" placeholder="Enter username or email" required />
-                </Form.Group>
+interface ILoginFormProperties {
+    handleSubmit: () => void;
+}
 
-                <Form.Group>
-                    <Form.Label>Password</Form.Label>
-                    <Form.Control type="password" placeholder="Enter password" required />
-                </Form.Group>
+class LoginForm extends Component<ILoginFormProperties> {
+    render() {
+        return (
+            <Container>
+                <Row>
+                    <h1>Login</h1>
+                </Row>
 
-                <Button variant="primary" type="submit">
-                    Login
-                </Button>
-            </Form>
-        </Container>
-    );
-};
+                <Row>
+                    <Form
+                        className="form-gapped"
+                        onSubmit={this.props.handleSubmit}
+                    >
+                        <Form.Group>
+                            <Form.Label>Username or Email</Form.Label>
+
+                            <Form.Control
+                                type="text"
+                                placeholder="Enter username or email"
+                                required
+                            />
+                        </Form.Group>
+
+                        <Form.Group>
+                            <Form.Label>Password</Form.Label>
+
+                            <Form.Control
+                                type="password"
+                                placeholder="Enter password"
+                                required
+                            />
+                        </Form.Group>
+
+                        <button className="w-100 bg-accent-primary-hoverable">
+                            Login
+                        </button>
+
+                        <NavLink
+                            className="w-100 bg-accent-primary-hoverable"
+                            to="/page/user/register"
+                        >
+                            <button className="w-100 bg-accent-primary-hoverable">
+                                Without account yet? Register
+                            </button>
+                        </NavLink>
+                    </Form>
+                </Row>
+            </Container>
+        );
+    }
+}
 
 export default LoginForm;

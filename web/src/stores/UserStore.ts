@@ -1,10 +1,10 @@
-import { observable } from "mobx";
-import { BaseItem } from "../models/BaseItem";
-import User from "../models/User";
-import { RootStore } from "./RootStore";
+import { action, makeObservable, observable } from 'mobx';
 
-export class UserStore extends BaseItem {
+import { BaseItem } from '../models/BaseItem';
+import User from '../models/User';
+import { RootStore } from './RootStore';
 
+class UserStore extends BaseItem {
     public rootStore: RootStore;
 
     @observable public users: User[] = [];
@@ -12,8 +12,59 @@ export class UserStore extends BaseItem {
     public constructor(rootStore: RootStore) {
         super();
 
-        //makeObservable(this);
+        makeObservable(this);
 
         this.rootStore = rootStore;
+
+        this.init();
+    }
+
+    @action
+    public init() {
+        this.startLoading();
+
+        this.users.push(
+            new User({
+                avatarUrl:
+                    "https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50",
+                name: "John",
+                surname: "Doe",
+                username: "johndoe",
+                email: "john.doe33@yahoo.co.uk",
+                birthDate: new Date("1990-01-01"),
+                phoneNumber: "+381 64 123 456"
+            })
+        );
+
+        this.users.push(
+            new User({
+                avatarUrl:
+                    "https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50",
+                name: "Jane",
+                surname: "Doe",
+                username: "janedoe",
+                email: "jane.doe07@gmail.com",
+                birthDate: new Date("2016-05-17"),
+                phoneNumber: "+381 64 123 456"
+            })
+        );
+
+        this.users.push(
+            new User({
+                avatarUrl:
+                    "https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50",
+                name: "John",
+                surname: "Smith",
+                username: "johnsmith",
+                email: "js.2013.ith@it.ru",
+                birthDate: new Date("1980-01-01"),
+                phoneNumber: "+381 64 123 456"
+            })
+        );
+
+        this.endLoading();
     }
 }
+
+export { UserStore };
+export default UserStore;

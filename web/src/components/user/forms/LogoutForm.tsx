@@ -1,36 +1,58 @@
-import { Button, Col, Container, Row } from "react-bootstrap";
+import { Component } from 'react';
+import { Col, Image, Row } from 'react-bootstrap';
 
-/**
- * Should be used within some dialog (module)
- */
-const LogoutForm = () => {
-    const handleLogout = () => { };
+import AuthContext from '../../AuthContext';
 
-    const handleCancel = () => { };
+class LogoutForm extends Component {
+    render = () => {
+        const handleLogout = () => {};
 
-    return (
-        <Container>
-            <Row>
-                <h1>Logout</h1>
-            </Row>
-            <Row>
-                <p>Are you sure you want to logout?</p>
-            </Row>
-            <Row className="w-50">
-                <Col>
-                    <Button autoFocus className="w-100" variant="secondary" onClick={handleCancel}>
-                        No
-                    </Button>
-                </Col>
+        const handleCancel = () => {};
 
-                <Col>
-                    <Button className="w-100" variant="primary" onClick={handleLogout}>
-                        Yes
-                    </Button>
-                </Col>
-            </Row>
-        </Container>
-    );
-};
+        return (
+            <AuthContext.Consumer>
+                {(context) => (
+                    <>
+                        <Row className="h-25">
+                            <Col>
+                                <h1>Are you sure you want to logout?</h1>
+                            </Col>
+                        </Row>
+
+                        <div className="h-50 d-flex flex-column justify-content-center">
+                            <Row className="bg-accent-primary h-50 w-100 p-3 rounded">
+                                <Col className='d-flex w-25 flex-column align-items-center justify-content-center'>
+                                    <Image
+                                        src={context.user.avatarUrl}
+                                        roundedCircle
+                                    />
+                                </Col>
+                            </Row>
+
+                            <Row className="bg-accent-primary h-50 w-100 p-3 rounded">
+                                <Col className='d-flex w-75 flex-column align-items-center justify-content-center gap-3'>
+                                    <button
+                                        autoFocus
+                                        className="bg-accent-dark-hoverable w-25"
+                                        onClick={handleCancel}
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        className="bg-accent-dark-hoverable w-25"
+                                        onClick={handleLogout}
+                                    >
+                                        Logout
+                                    </button>
+                                </Col>
+                            </Row>
+                        </div>
+                    </>
+                )}
+            </AuthContext.Consumer>
+        );
+    };
+}
 
 export default LogoutForm;
