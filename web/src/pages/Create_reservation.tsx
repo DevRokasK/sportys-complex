@@ -59,7 +59,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                                 <>
                                 {this.roomStore.rooms.map((room, index) => {
                                      return (
-                                            <option value={index}>{room.name}</option>
+                                            <option value={index} key={index}>{room.name}</option>
                                         );
                                     })}
                                 </>
@@ -75,11 +75,11 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                     </Row>
                     <Row><h4 style={{marginTop:"20px"}}>Choose a room and time</h4></Row>
                     {!this.roomStore.loading ?
-                                <>{console.log(this.isSelected)}
+                                <>
                                 {this.roomStore.rooms.map((room, index) => {
                                      return (
-                                            <Row>
-                                                 <div className="card" id="card" key={index}>
+                                            <Row key={index}>
+                                                 <div className="card" id="card">
                                                     <h5 className="card-title"><b>Room name: </b>{room.name}</h5>
                                                     <TimeList/>
                                                  </div>

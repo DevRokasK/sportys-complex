@@ -2,7 +2,7 @@ import Reservation from '../models/Reservation';
 import { ReservationStore } from "../stores/ReservationStore";
 import { action } from "mobx";
 import React from 'react';
-import { Container, Row, Col } from 'react-bootstrap';
+import { Container, Row, Col, Button } from 'react-bootstrap';
 import { Menu, MenuItem } from 'react-pro-sidebar';
 import { Link } from 'react-router-dom';
 
@@ -33,9 +33,9 @@ export class UserReservations extends React.Component<IReservationProps> {
                         <Container>
                         {this.reservationStore.reservations.map((reservation, index) => {
                             return (
-                                <Row>
-                                <div className="card" id="card" key={index}>
-                                    <div className="card-body">
+                                <Row key={index}>
+                                <div className="card" id="card" key={index} >
+                                    <div className="card-body" key={index}>
                                         <Container>
                                             <Row>
                                                 <Col>
@@ -56,11 +56,11 @@ export class UserReservations extends React.Component<IReservationProps> {
                                             <Row>
                                                 <Col>
                                                     <Link to={`/page/reservation/${index}`}>
-                                                    <button type="button" className="btn btn-primary">Edit</button>
+                                                    <Button variant="success">Edit</Button>
                                                     </Link>
                                                 </Col>
                                                 <Col>
-                                                    <button type="button" className="btn btn-danger">Cancel</button>
+                                                    <Button variant="danger">Cancel</Button>
                                                 </Col>
                                             </Row>
                                         </Container>
