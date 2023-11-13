@@ -1,30 +1,22 @@
 import { ChangeEvent, Component } from 'react';
-import { InputGroup, Row, Table } from 'react-bootstrap';
-import { FaEdit, FaTrash } from 'react-icons/fa';
+import { CloseButton, Row, Table } from 'react-bootstrap';
 
 import {
     Input, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow
 } from '@fluentui/react-components';
-import { Dialog, DialogContent } from '@mui/material';
+import { Dialog, DialogContent, IconButton } from '@mui/material';
 
-import DeleteForm from '../../components/user/forms/DeleteForm';
-import EditForm from '../../components/user/forms/EditForm';
-import User from '../../models/User';
+import CreateForm from '../../components/user/forms/CreateForm';
+import UserRow from '../../components/user/UserRow';
 import UserStore from '../../stores/UserStore';
-
-const actionType = ["edit", "delete", "none"] as const;
-
-type ActionType = (typeof actionType)[number];
 
 type UsersProperties = {
     store: UserStore;
 };
 
 type UsersState = {
-    action: ActionType;
+    creatingNew: boolean;
     input: string;
-    open: boolean;
-    user: User | undefined;
 };
 
 class Users extends Component<UsersProperties, UsersState> {
@@ -32,10 +24,8 @@ class Users extends Component<UsersProperties, UsersState> {
         super(properties);
 
         this.state = {
-            action: "none",
+            creatingNew: false,
             input: "",
-            open: false,
-            user: undefined,
         };
     }
 
@@ -45,24 +35,23 @@ class Users extends Component<UsersProperties, UsersState> {
         this.setState((s) => ({ ...s, input: value }));
     };
 
-    handleOpen = (user: User, action: ActionType) => {
-        this.setState((s) => ({
-            ...s,
-            action: action,
-            open: true,
-            user: user,
-        }));
-    };
-
-    handleClose = () => {
-        this.setState((s) => ({ ...s, open: false, user: undefined }));
+    closeDialog = () => {
+        this.setState((s) => ({ ...s, creatingNew: false }));
     };
 
     isSimilar = (a: string) => {
         return a.toLowerCase().includes(this.state.input.trim().toLowerCase());
     };
 
+    openDialog = () => {
+        this.setState((s) => ({ ...s, creatingNew: true }));
+    };
+
     render = () => {
+        const values = this.props.store.users.filter((u) =>
+            this.isSimilar(u.username)
+        );
+
         return (
             <>
                 <Row className="h-25">
@@ -70,15 +59,24 @@ class Users extends Component<UsersProperties, UsersState> {
                 </Row>
 
                 <Row className="d-flex h-75 mh-75 w-100 flex-column justify-content-center align-items-center bg-accent-light rounded-1">
-                    <div className="w-75">
-                        <InputGroup className="w-25 bg-accent-primary p-1 rounded-1">
+                    <div className="d-flex row w-75">
+                        <div className="w-25 bg-accent-primary p-1 rounded-1">
                             <Input
                                 className="w-100"
                                 placeholder="Search username..."
                                 type="text"
                                 onChange={this.changeInput}
                             />
-                        </InputGroup>
+                        </div>
+
+                        <div className="d-flex w-75 justify-content-end">
+                            <button
+                                className="d-flex w-25 justify-content-center align-items-center bg-accent-primary-hoverable p-1 rounded-1"
+                                onClick={this.openDialog}
+                            >
+                                Create New
+                            </button>
+                        </div>
                     </div>
 
                     <Table className="w-75 mt-3" striped bordered hover>
@@ -94,70 +92,36 @@ class Users extends Component<UsersProperties, UsersState> {
                         </TableHeader>
 
                         <TableBody>
-                            {this.props.store.users
-                                .filter((u) => this.isSimilar(u.username))
-                                .map((user) => (
-                                    <TableRow key={user.username}>
-                                        <TableCell>{user.name}</TableCell>
-                                        <TableCell>{user.surname}</TableCell>
-                                        <TableCell>{user.username}</TableCell>
-                                        <TableCell>{user.email}</TableCell>
-
-                                        <TableCell>
-                                            {user.birthDate
-                                                ? user.birthDate
-                                                      .toISOString()
-                                                      .substring(0, 10)
-                                                : "➖"}
-                                        </TableCell>
-
-                                        <TableCell>
-                                            <button
-                                                className="bg-accent-primary-hoverable"
-                                                onClick={() =>
-                                                    this.handleOpen(
-                                                        user,
-                                                        "edit"
-                                                    )
-                                                }
-                                            >
-                                                <FaEdit />
-                                            </button>
-                                            &nbsp;
-                                            <button
-                                                className="bg-accent-primary-hoverable"
-                                                onClick={() =>
-                                                    this.handleOpen(
-                                                        user,
-                                                        "delete"
-                                                    )
-                                                }
-                                            >
-                                                <FaTrash />
-                                            </button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
+                            {values.length > 0 ? (
+                                values.map((user) => (
+                                    <UserRow key={user.username} user={user} />
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={6}>
+                                        No users found
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
-
-                    <Dialog
-                        open={this.state.open}
-                        onClose={() => this.handleClose()}
-                    >
-                        {this.state.user && (
-                            <div className="h-100 w-100 mw-100 h-100 p-3 rounded-1">
-                                <DialogContent>
-                                    {this.state.action === "edit" ? (
-                                        <EditForm user={this.state.user} />
-                                    ) : (
-                                        <DeleteForm user={this.state.user} />
-                                    )}
-                                </DialogContent>
-                            </div>
-                        )}
-                    </Dialog>
                 </Row>
+
+                <Dialog
+                    open={this.state.creatingNew}
+                    onClose={this.closeDialog}
+                >
+                    <IconButton
+                        onClick={this.closeDialog}
+                        style={{ position: "absolute", right: "0", top: "0" }}
+                    >
+                        <CloseButton />
+                    </IconButton>
+
+                    <DialogContent>
+                        <CreateForm />
+                    </DialogContent>
+                </Dialog>
             </>
         );
     };

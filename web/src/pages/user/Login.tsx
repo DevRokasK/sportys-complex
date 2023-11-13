@@ -6,17 +6,23 @@ import AuthContext from '../../components/AuthContext';
 import LoginForm from '../../components/user/forms/LoginForm';
 import AuthorizationLevel from '../../constants/AuthorizeLevel';
 
-type LoginState = {
-    hasLoggedIn: boolean;
+type LoginProperties = {
     redirectUrl: string;
+    replace: boolean;
 };
 
-class Login extends Component<LoginState, LoginState> {
+type LoginState = {
+    hasLoggedIn: boolean;
+};
 
-    constructor(state: LoginState) {
-        super(state);
+class Login extends Component<LoginProperties, LoginState> {
 
-        this.state = state;
+    constructor(properties: LoginProperties) {
+        super(properties);
+
+        this.state = {
+            hasLoggedIn: false,
+        };
     }
 
     render() {
@@ -24,7 +30,7 @@ class Login extends Component<LoginState, LoginState> {
             <AuthContext.Consumer>
                 {(context) =>
                     this.state.hasLoggedIn ? (
-                        <Navigate to={this.state.redirectUrl} />
+                        <Navigate to={this.props.redirectUrl} replace={this.props.replace}/>
                     ) : (
                         <div className="d-flex flex-column h-100 align-items-center justify-content-around">
                             <Row className="w-100 text-center">

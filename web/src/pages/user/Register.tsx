@@ -5,17 +5,22 @@ import { Navigate } from 'react-router-dom';
 import AuthContext from '../../components/AuthContext';
 import RegisterForm from '../../components/user/forms/RegisterForm';
 
-type RegisterState = {
-    hasRegistered: boolean;
+type RegisterProperties = {
     redirectUrl: string;
+    replace: boolean;
 };
 
-class Register extends Component<RegisterState, RegisterState> {
+type RegisterState = {
+    hasRegistered: boolean;
+};
 
-    constructor(state: RegisterState) {
-        super(state);
+class Register extends Component<RegisterProperties, RegisterState> {
+    constructor(properties: RegisterProperties) {
+        super(properties);
 
-        this.state = state;
+        this.state = {
+            hasRegistered: false,
+        };
     }
 
     render() {
@@ -23,7 +28,10 @@ class Register extends Component<RegisterState, RegisterState> {
             <AuthContext.Consumer>
                 {(context) =>
                     this.state.hasRegistered ? (
-                        <Navigate to={this.state.redirectUrl} />
+                        <Navigate
+                            to={this.props.redirectUrl}
+                            replace={this.props.replace}
+                        />
                     ) : (
                         <div className="d-flex flex-column h-100 align-items-center justify-content-around">
                             <Row className="w-100 text-center">
@@ -37,7 +45,7 @@ class Register extends Component<RegisterState, RegisterState> {
                                             this.setRegistered();
 
                                             context.setAuthenticated(true);
-                                            
+
                                             context.setAuthorizationLevel(2);
                                         }}
                                     />

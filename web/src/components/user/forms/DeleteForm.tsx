@@ -16,7 +16,7 @@ class DeleteForm extends Component<DeleteFormProperties> {
         return (
             <Container>
                 <Row>
-                    <h1>Delete `{this.props.user.username}`</h1>
+                    <h1>Delete <span className="fw-bold">{this.props.user.username}</span></h1>
                 </Row>
 
                 <Row>

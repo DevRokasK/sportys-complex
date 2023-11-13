@@ -25,7 +25,7 @@ class UserLayout extends Component<UserProperties> {
                     <div className="h-100">
                         <Routes>
                             <Route path="register" element={<Outlet />}>
-                                <Route index element={<Register redirectUrl='not-verified' hasRegistered={false} />} />
+                                <Route index element={<Register redirectUrl='not-verified' replace={false} />} />
                                 <Route
                                     path="not-verified"
                                     element={<RegisterNotVerified />}
@@ -33,7 +33,7 @@ class UserLayout extends Component<UserProperties> {
                             </Route>
 
                             <Route path="login" element={<Outlet />}>
-                                <Route index element={<Login redirectUrl='not-verified' hasLoggedIn={false} />} />
+                                <Route index element={<Login redirectUrl='not-verified' replace={false} />} />
                                 <Route
                                     path="not-verified"
                                     element={<LoginNotVerified />}
@@ -42,7 +42,7 @@ class UserLayout extends Component<UserProperties> {
 
                             <Route path="/profile" element={<Profile />} />
 
-                            <Route path="/logout" element={<Logout redirectUrl='/page/home' hasLoggedOut={false} />} />
+                            <Route path="/logout" element={<Logout redirectUrl='/page/home' replace={true} />} />
 
                             <Route path="/list" element={<Users store={this.props.store} />} />
 

@@ -5,17 +5,22 @@ import AuthContext from '../../components/AuthContext';
 import LogoutForm from '../../components/user/forms/LogoutForm';
 import AuthorizationLevel from '../../constants/AuthorizeLevel';
 
-type LogoutState = {
-    hasLoggedOut: boolean;
+type LogoutProperties = {
     redirectUrl: string;
+    replace: boolean;
 };
 
-class Logout extends Component<LogoutState, LogoutState> {
+type LogoutState = {
+    hasLoggedOut: boolean;
+};
 
-    constructor(state: LogoutState) {
-        super(state);
+class Logout extends Component<LogoutProperties, LogoutState> {
+    constructor(properties: LogoutProperties) {
+        super(properties);
 
-        this.state = state;
+        this.state = {
+            hasLoggedOut: false,
+        };
     }
 
     render = () => {
@@ -23,7 +28,10 @@ class Logout extends Component<LogoutState, LogoutState> {
             <AuthContext.Consumer>
                 {(context) =>
                     this.state.hasLoggedOut ? (
-                        <Navigate to={this.state.redirectUrl} replace/>
+                        <Navigate
+                            to={this.props.redirectUrl}
+                            replace={this.props.replace}
+                        />
                     ) : (
                         <LogoutForm
                             handleCancel={() => history.back()}
