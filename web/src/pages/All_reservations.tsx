@@ -1,5 +1,5 @@
 import React from 'react';
-import { Col, Container, Form, Row } from 'react-bootstrap';
+import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { ReservationStore } from '../stores/ReservationStore';
 import { RoomStore } from '../stores/RoomStore';
@@ -31,7 +31,7 @@ export class AllReservations extends React.Component<IReservationProps> {
             </header>
             
             {!this.reservationStore.loading ?
-                    <div className="flexContainer">
+                    <div className="flexContainer" key={0}>
                         <Container>
                             <Row>
                                 <Col>
@@ -49,12 +49,12 @@ export class AllReservations extends React.Component<IReservationProps> {
                                                     <>
                                                         {this.roomStore.rooms.map((room, index) => {
                                                             return (
-                                                                <option value={index}>{room.name}</option>
+                                                                <option value={index} key={index}>{room.name}</option>
                                                                 );
                                                         })}
                                                 </>
                                                 :
-                                                <div className="text-center">
+                                                <div className="text-center" key={1}>
                                                     <div className="spinner-border" role="status">
                                                         <span className="visually-hidden">Loading...</span>
                                                     </div>
@@ -66,7 +66,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                             </Row>
                         {this.reservationStore.reservations.map((reservation, index) => {
                             return (
-                                <Row>
+                                <Row key={index}>
                                 <div className="card" id="card" key={index}>
                                     <div className="card-body">
                                         <Container>
@@ -86,14 +86,14 @@ export class AllReservations extends React.Component<IReservationProps> {
                                         <Row>
                                                 <Col>
                                                     <Link to={`/page/reservation/${index}`}>
-                                                    <button type="button" className="btn btn-primary">Edit</button>
+                                                    <Button variant="success">Edit</Button>
                                                     </Link>
                                                 </Col>
                                                 <Col>
-                                                    <button type="button" className="btn btn-danger">Cancel</button>
+                                                    <Button variant="danger">Cancel</Button>
                                                 </Col>
                                                 <Col>
-                                                    <button type="button" className="btn btn-danger">Delete</button>
+                                                    <Button variant="danger">Delete</Button>
                                                 </Col>
                                             </Row>
                                         </>

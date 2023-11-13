@@ -10,7 +10,7 @@ export class TimeList extends React.Component{
         <Row>
             {free.map(function(status, i){
                 return(
-                    <Col>
+                    <Col key={i}>
                         <FormControlLabel
                             value="top"
                             control={<Checkbox />}
