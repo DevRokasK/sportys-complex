@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { RoomStore } from "../stores/RoomStore";
 import { Link } from "react-router-dom";
 import { Menu, MenuItem } from "react-pro-sidebar";
@@ -15,6 +15,7 @@ export interface IRoomsProps {
 export class Rooms extends React.Component<IRoomsProps> {
   private roomStore: RoomStore;
   private confirmDeleteIndex: number | null = null;
+  private generateReportIndex: number | null = null;
 
   public constructor(props: IRoomsProps) {
     super(props);
@@ -28,6 +29,10 @@ export class Rooms extends React.Component<IRoomsProps> {
         <header>
           <h1>Rooms</h1>
         </header>
+
+        <Link to="/page/new-room" className="create-room-button">
+          Create Room
+        </Link>
 
         {!this.roomStore.loading ? (
           <div className="flexContainer">
@@ -50,6 +55,7 @@ export class Rooms extends React.Component<IRoomsProps> {
         )}
 
         {this.confirmDeleteIndex !== null && (
+          // Delete confirmation modal
           <Modal show={true} onHide={() => this.cancelDelete()}>
             <Modal.Header closeButton>
               <Modal.Title>Confirm Deletion</Modal.Title>
@@ -63,6 +69,37 @@ export class Rooms extends React.Component<IRoomsProps> {
               </Button>
               <Button variant="primary" onClick={() => this.handleDelete()}>
                 Yes
+              </Button>
+            </Modal.Footer>
+          </Modal>
+        )}
+
+        {this.generateReportIndex !== null && (
+          // Generate report modal
+          <Modal show={true} onHide={() => this.cancelGenerateReport()}>
+            <Modal.Header closeButton>
+              <Modal.Title>Generate Report</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              {/* Display room information in the report */}
+              {this.generateReportIndex !== null &&
+                this.roomStore.rooms[this.generateReportIndex] && (
+                  <div>
+                    <p>Room Name: {this.roomStore.rooms[this.generateReportIndex].name}</p>
+                    <p>Review Score: {this.roomStore.rooms[this.generateReportIndex].reviewStore.score.toPrecision(2)}</p>
+                    <p>Occupancy Today: {Math.floor(Math.random() * 101)}%</p>
+                    <p>Occupancy Comparison: {Math.floor(Math.random() * 101)}%</p>
+                    <p>Occupancy Average: {Math.floor(Math.random() * 101)}%</p>
+                    {/* Add other information as needed */}
+                  </div>
+                )}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button className="report-button" variant="secondary" onClick={() => this.cancelGenerateReport()}>
+                Close
+              </Button>
+              <Button className="report-button" variant="primary" onClick={() => this.exportToPdf()}>
+                Save as PDF
               </Button>
             </Modal.Footer>
           </Modal>
@@ -111,7 +148,7 @@ export class Rooms extends React.Component<IRoomsProps> {
 
               <MenuItem
                 icon={<HiDocumentReport />}
-                component={<Link to={`/page/edit-room/${index}`} />}
+                onClick={() => this.showGenerateReport(index)}
               >
                 Generate report
               </MenuItem>
@@ -124,12 +161,22 @@ export class Rooms extends React.Component<IRoomsProps> {
 
   private showDeleteConfirmation = (index: number) => {
     this.confirmDeleteIndex = index;
-    this.forceUpdate(); // Force re-render to show the confirmation modal
+    this.forceUpdate();
+  };
+
+  private showGenerateReport = (index: number) => {
+    this.generateReportIndex = index;
+    this.forceUpdate();
+  };
+
+  private cancelGenerateReport = () => {
+    this.generateReportIndex = null;
+    this.forceUpdate();
   };
 
   private cancelDelete = () => {
     this.confirmDeleteIndex = null;
-    this.forceUpdate(); // Force re-render to hide the confirmation modal
+    this.forceUpdate();
   };
 
   private handleDelete = () => {
@@ -137,5 +184,10 @@ export class Rooms extends React.Component<IRoomsProps> {
     // ...
     // After deletion, reset the confirmation state
     this.cancelDelete();
+  };
+
+  private exportToPdf = () => {
+    // Implement the logic to export the content to PDF
+    // ...
   };
 }

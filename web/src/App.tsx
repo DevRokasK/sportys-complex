@@ -11,6 +11,8 @@ import { Rooms } from './pages/Rooms';
 import { RoomInfo } from './pages/Room';
 import { CreateReservation } from './pages/Create_reservation';
 import { ReservationEdit } from './pages/ReservationEdit';
+import { EditRoom } from './pages/EditRoom';
+import { NewRoom } from './pages/NewRoom';
 
 export class App extends React.Component {
     private store: RootStore;
@@ -37,6 +39,8 @@ export class App extends React.Component {
                                     <Route path="/user/*" element={<User location='/page/user' />} />
                                     <Route path="/rooms/*" element={<Rooms store={this.store.roomStore} />} />
                                     <Route path="/room/*" element={<RoomInfo store={this.store.roomStore} />} />
+                                    <Route path="/edit-room/*" element={<EditRoom store={this.store.roomStore} />} />
+                                    <Route path="/new-room/*" element={<NewRoom store={this.store.roomStore} />} />
                                     <Route path="/reservations/*" element={<UserReservations store={this.store.reservationStore} />} />
                                     <Route path="/reservation_create/*" element={<CreateReservation store={this.store.roomStore} />} />
                                     <Route path="/reservation/*" element={<ReservationEdit store={this.store.reservationStore} />} />
