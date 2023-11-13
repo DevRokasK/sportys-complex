@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import {
-    FaBars, FaBaseballBall, FaCalendarCheck, FaDoorClosed, FaHeadSideMask, FaHome, FaPeopleArrows,
+    FaBars, FaBaseballBall, FaBookOpen, FaBookmark, FaCalendarAlt, FaCalendarCheck, FaDoorClosed, FaHeadSideMask, FaHome, FaPeopleArrows,
+    FaStar,
     FaUser
 } from 'react-icons/fa';
 import { Menu, MenuItem, Sidebar as SidebarComponent, SubMenu } from 'react-pro-sidebar';
@@ -62,44 +63,60 @@ class Sidebar extends Component<{}, SidebarState> {
                                         Rooms
                                     </MenuItem>
 
-                                    <MenuItem
-                                        icon={<FaCalendarCheck />}
-                                        component={
-                                            <Link to="/page/reservations_all" />
-                                        }
+                                    <SubMenu
+                                        label="Reservations"
+                                        icon={<FaCalendarAlt />}
                                     >
-                                        All reservations
-                                    </MenuItem>
+                                        <MenuItem
+                                            icon={<FaCalendarCheck />}
+                                            component={
+                                                <Link to="/page/reservations_all" />
+                                            }
+                                        >
+                                            All reservations
+                                        </MenuItem>
 
-                                    <MenuItem
-                                        icon={<FaCalendarCheck />}
-                                        component={
-                                            <Link to="/page/reservations" />
-                                        }
-                                    >
-                                        Your reservations
-                                    </MenuItem>
+                                        <MenuItem
+                                            icon={<FaBookOpen />}
+                                            component={
+                                                <Link to="/page/reservations" />
+                                            }
+                                        >
+                                            Your reservations
+                                        </MenuItem>
 
-                                    <MenuItem
-                                        icon={<FaCalendarCheck />}
-                                        component={
-                                            <Link to="/page/reservation_create" />
-                                        }
-                                    >
-                                        Create reservation
-                                    </MenuItem>
+                                        <MenuItem
+                                            icon={<FaBookmark />}
+                                            component={
+                                                <Link to="/page/reservation_create" />
+                                            }
+                                        >
+                                            Create a reservation
+                                        </MenuItem>
+                                    </SubMenu>
 
                                     {context.authorizationLevel ===
                                         AuthorizationLevel.Admin && (
-                                        <MenuItem
-                                            icon={<FaPeopleArrows />}
-                                            component={
-                                                <Link to="/page/user/list" />
-                                            }
-                                        >
-                                            Users
-                                        </MenuItem>
-                                    )}
+                                            <>
+                                                <MenuItem
+                                                    icon={<FaPeopleArrows />}
+                                                    component={
+                                                        <Link to="/page/user/list" />
+                                                    }
+                                                >
+                                                    Users
+                                                </MenuItem>
+
+                                                <MenuItem
+                                                    icon={<FaStar />}
+                                                    component={
+                                                        <Link to="/page/reviews" />
+                                                    }
+                                                >
+                                                    Reviews
+                                                </MenuItem>
+                                            </>
+                                        )}
                                 </Menu>
 
                                 <Divider />

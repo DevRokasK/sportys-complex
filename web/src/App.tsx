@@ -8,7 +8,7 @@ import AuthorizationLevel from './constants/AuthorizeLevel';
 import { AllReservations } from './pages/All_reservations';
 import { CreateReservation } from './pages/Create_reservation';
 import { EditRoom } from './pages/EditRoom';
-import Home from './pages/Home';
+import { Home } from './pages/Home';
 import { NewRoom } from './pages/NewRoom';
 import NotFound from './pages/NotFound';
 import { ReservationEdit } from './pages/ReservationEdit';
@@ -17,6 +17,8 @@ import { Rooms } from './pages/Rooms';
 import UserLayout from './pages/user/UserLayout';
 import { UserReservations } from './pages/User_reservations';
 import { RootStore } from './stores/RootStore';
+import { ReviewRaport } from './pages/Reviews';
+import { NewReviewForm } from './pages/review/New';
 
 type AppState = {
     authorizationLevel: AuthorizationLevel;
@@ -46,11 +48,11 @@ class App extends Component<any, AppState> {
     };
 
     setAuthenticated = (auth: boolean) => {
-        this.setState(s => ({...s, isAuthenticated: auth }));
+        this.setState(s => ({ ...s, isAuthenticated: auth }));
     };
 
     setAuthorizationLevel = (level: AuthorizationLevel) => {
-        this.setState(s => ({...s, authorizationLevel: level }));
+        this.setState(s => ({ ...s, authorizationLevel: level }));
     };
 
     public render(): JSX.Element {
@@ -84,6 +86,9 @@ class App extends Component<any, AppState> {
                                     <Route path="reservations/*" element={<UserReservations store={this.store.reservationStore} />} />
                                     <Route path="reservation_create/*" element={<CreateReservation store={this.store.roomStore} />} />
                                     <Route path="reservation/*" element={<ReservationEdit store={this.store.reservationStore} />} />
+
+                                    <Route path="reviews/*" element={<ReviewRaport store={this.store.roomStore} />} />
+                                    <Route path="review/new" element={<NewReviewForm />} />
 
                                     <Route path="*" element={<NotFound />} />
                                 </Route>

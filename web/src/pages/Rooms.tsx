@@ -20,7 +20,6 @@ export class Rooms extends React.Component<IRoomsProps> {
   public constructor(props: IRoomsProps) {
     super(props);
     this.roomStore = props.store;
-    this.roomStore.init();
   }
 
   public render() {

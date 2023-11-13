@@ -32,7 +32,7 @@ export class ReviewStore extends BaseItem {
             id: 2, name: "Atsiliepimas2", comment: "labai nepatiko", score: 2, date: new Date()
         });
         let review3 = new Review({
-            id: 3, name: "Atsiliepimas3", comment: "visai nieko", score: 7, date: new Date()
+            id: 3, name: "Atsiliepimas3", comment: "visai nieko", score: 6, date: new Date()
         });
 
         for (let i = 0; i < 6; i++) {

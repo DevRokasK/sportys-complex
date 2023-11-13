@@ -13,6 +13,8 @@ export class RoomStore extends BaseItem {
         super();
         makeObservable(this);
         this.rootStore = rootStore;
+
+        this.init();
     }
 
     @action

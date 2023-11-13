@@ -1,4 +1,4 @@
-import { observable } from "mobx";
+import { action, observable } from "mobx";
 import { BaseItem } from "./BaseItem";
 import { RoomActivity } from "./RoomActivity";
 import { ReviewStore } from "../stores/ReviewStore";
@@ -33,6 +33,10 @@ export class Room extends BaseItem implements IRoom {
     private rootStore: RootStore;
     @observable public reviewStore: ReviewStore;
 
+    @observable public positive: number = 0;
+    @observable public neutral: number = 0;
+    @observable public negative: number = 0;
+
     public constructor(item: IRoom, rootStore: RootStore) {
         super();
         this.id = item.id;
@@ -48,5 +52,26 @@ export class Room extends BaseItem implements IRoom {
 
         this.rootStore = rootStore;
         this.reviewStore = new ReviewStore(this.rootStore);
+    }
+
+    @action
+    public countReviews() {
+        this.startLoading();
+
+        this.positive = 0;
+        this.neutral = 0;
+        this.negative = 0;
+
+        this.reviewStore.reviews.forEach(review => {
+            if (review.score > 6) {
+                this.positive++;
+            } else if (review.score > 4 && review.score < 7) {
+                this.neutral++;
+            } else {
+                this.negative++;
+            }
+        })
+
+        this.endLoading();
     }
 }
