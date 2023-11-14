@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { CloseButton } from 'react-bootstrap';
-import { FaEdit, FaTrash } from 'react-icons/fa';
+import { FaEdit, FaInfo, FaTrash } from 'react-icons/fa';
 
 import { TableCell, TableRow } from '@fluentui/react-components';
 import { Dialog, DialogContent, IconButton } from '@mui/material';
@@ -8,8 +8,9 @@ import { Dialog, DialogContent, IconButton } from '@mui/material';
 import User from '../../models/User';
 import DeleteForm from './forms/DeleteForm';
 import EditForm from './forms/EditForm';
+import ViewForm from './forms/ViewForm';
 
-const actionType = ["edit", "delete", "none"] as const;
+const actionType = ["view", "edit", "delete", "none"] as const;
 
 type ActionType = (typeof actionType)[number];
 
@@ -60,11 +61,18 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
                     <TableCell>
                         <button
                             className="bg-accent-primary-hoverable"
+                            onClick={() => this.handleOpen("view")}
+                        >
+                            <FaInfo />
+                        </button>
+                        &nbsp;
+                        <button
+                            className="bg-accent-primary-hoverable"
                             onClick={() => this.handleOpen("edit")}
                         >
                             <FaEdit />
                         </button>
-
+                        &nbsp;
                         <button
                             className="bg-accent-primary-hoverable"
                             onClick={() => this.handleOpen("delete")}
@@ -88,13 +96,26 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
                         </IconButton>
 
                         <DialogContent>
-                            {this.state.action === "edit" ? (
-                                <EditForm user={this.props.user} />
-                            ) : this.state.action === "delete" ? (
-                                <DeleteForm user={this.props.user} />
-                            ) : (
-                                <></>
-                            )}
+                            {(() => {
+                                switch (this.state.action) {
+                                    case "edit":
+                                        return (
+                                            <EditForm user={this.props.user} />
+                                        );
+                                    case "delete":
+                                        return (
+                                            <DeleteForm
+                                                user={this.props.user}
+                                            />
+                                        );
+                                    case "view":
+                                        return (
+                                            <ViewForm user={this.props.user} />
+                                        );
+                                    default:
+                                        return null;
+                                }
+                            })()}
                         </DialogContent>
                     </Dialog>
                 )}
