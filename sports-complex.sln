@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sports-complex-API", "sports-complex-API\sports-complex-API.csproj", "{AAE72F5B-0D86-4769-9B14-B1F5F8F340F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sports-complex-DOMAIN", "sports-complex-DOMAIN\sports-complex-DOMAIN.csproj", "{0B8228F1-D8FD-4EE1-828F-D9F1E0DDBC84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sports-complex-SERVICES", "sports-complex-SERVICES\sports-complex-SERVICES.csproj", "{592A99BB-6980-4C43-AC9B-767E24054CD2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AAE72F5B-0D86-4769-9B14-B1F5F8F340F8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAE72F5B-0D86-4769-9B14-B1F5F8F340F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAE72F5B-0D86-4769-9B14-B1F5F8F340F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAE72F5B-0D86-4769-9B14-B1F5F8F340F8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0B8228F1-D8FD-4EE1-828F-D9F1E0DDBC84}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0B8228F1-D8FD-4EE1-828F-D9F1E0DDBC84}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0B8228F1-D8FD-4EE1-828F-D9F1E0DDBC84}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0B8228F1-D8FD-4EE1-828F-D9F1E0DDBC84}.Release|Any CPU.Build.0 = Release|Any CPU
+		{592A99BB-6980-4C43-AC9B-767E24054CD2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{592A99BB-6980-4C43-AC9B-767E24054CD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{592A99BB-6980-4C43-AC9B-767E24054CD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{592A99BB-6980-4C43-AC9B-767E24054CD2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
