@@ -1,14 +1,14 @@
 import { Component } from 'react';
 import { Col, Container, Form, Row } from 'react-bootstrap';
 
-import User from '../../../models/User';
+import { IUser } from '../../../models/user/User';
 
 type EditFormProperties = {
-    user: User;
+    user: IUser;
 };
 
 class EditForm extends Component<EditFormProperties> {
-    render = () => {
+    render() {
         return (
             <Container>
                 <Row>

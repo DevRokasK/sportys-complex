@@ -1,14 +1,14 @@
 import { Component } from 'react';
 import { Col, Container, Form, Row } from 'react-bootstrap';
 
-import User from '../../../models/User';
+import { IUser } from '../../../models/user/User';
 
 type ViewFormProperties = {
-    user: User;
+    user: IUser;
 };
 
 class ViewForm extends Component<ViewFormProperties> {
-    render = () => {
+    render() {
         return (
             <Container>
                 <Row>

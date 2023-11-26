@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { Col, Container, Form, Row } from 'react-bootstrap';
 
 class CreateForm extends Component {
-    render = () => {
+    render() {
         return (
             <Container>
                 <Row>

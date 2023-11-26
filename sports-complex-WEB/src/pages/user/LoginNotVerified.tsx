@@ -3,7 +3,8 @@ import { Component } from 'react';
 import EmailNotValidatedResponse from '../../components/user/responses/EmailNotValidatedResponse';
 
 class LoginNotVerified extends Component {
-    render = () => {
+
+    render() {
         return (
             <div>
                 <h1>You have logged in, however...!</h1>

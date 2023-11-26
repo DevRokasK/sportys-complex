@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react';
 import { Component } from 'react';
 import {
     FaBars, FaBaseballBall, FaBookmark, FaBookOpen, FaCalendarAlt, FaCalendarCheck, FaDoorClosed,
@@ -8,16 +9,20 @@ import { Link } from 'react-router-dom';
 
 import { Divider } from '@fluentui/react-components';
 
-import AuthorizationLevel from '../../constants/AuthorizeLevel';
-import AuthContext from '../AuthContext';
+import AuthStore from '../../stores/AuthStore';
+
+type SidebarProperties = {
+    store: AuthStore;
+};
 
 type SidebarState = {
     collapsed: boolean;
 };
 
-class Sidebar extends Component<{}, SidebarState> {
+class Sidebar extends Component<SidebarProperties, SidebarState> {
+
     state: SidebarState = {
-        collapsed: false,
+        collapsed: false
     };
 
     toggle = () => {
@@ -26,148 +31,125 @@ class Sidebar extends Component<{}, SidebarState> {
 
     render() {
         return (
-            <AuthContext.Consumer>
-                {(context) => (
-                    <SidebarComponent
-                        collapsed={this.state.collapsed}
-                        breakPoint={"sm"}
-                        className="sidebar"
-                    >
-                        <div className="part">
-                            <div className="ceiling">
-                                <Menu>
+            <SidebarComponent
+                collapsed={this.state.collapsed}
+                breakPoint={"sm"}
+                className='sidebar'
+            >
+                <div className='part'>
+                    <div className='ceiling'>
+                        <Menu>
+                            <MenuItem icon={<FaBars />} onClick={this.toggle} className='collapser'>
+                                Pompuok!
+                            </MenuItem>
+                        </Menu>
+
+                        <Divider />
+
+                        <Menu>
+                            <MenuItem icon={<FaHome />} component={<Link to='/page/home' />}>
+                                Home
+                            </MenuItem>
+
+                            <MenuItem
+                                icon={<FaBaseballBall />}
+                                component={<Link to='/page/rooms' />}
+                            >
+                                Rooms
+                            </MenuItem>
+
+                            {(this.props.store.context.isAuthenticated && this.props.store.context.getUser.emailVerified && (
+                                <SubMenu label='Reservations' icon={<FaCalendarAlt />}>
                                     <MenuItem
-                                        icon={<FaBars />}
-                                        onClick={this.toggle}
-                                        className="collapser"
+                                        icon={<FaCalendarCheck />}
+                                        component={<Link to='/page/reservations_all' />}
                                     >
-                                        Pompuok!
-                                    </MenuItem>
-                                </Menu>
-
-                                <Divider />
-
-                                <Menu>
-                                    <MenuItem
-                                        icon={<FaHome />}
-                                        component={<Link to="/page/home" />}
-                                    >
-                                        Home
+                                        All reservations
                                     </MenuItem>
 
                                     <MenuItem
-                                        icon={<FaBaseballBall />}
-                                        component={<Link to="/page/rooms" />}
+                                        icon={<FaBookOpen />}
+                                        component={<Link to='/page/reservations' />}
                                     >
-                                        Rooms
+                                        Your reservations
                                     </MenuItem>
 
-                                    <SubMenu
-                                        label="Reservations"
-                                        icon={<FaCalendarAlt />}
-                                    >
-                                        <MenuItem
-                                            icon={<FaCalendarCheck />}
-                                            component={
-                                                <Link to="/page/reservations_all" />
-                                            }
-                                        >
-                                            All reservations
-                                        </MenuItem>
-
-                                        <MenuItem
-                                            icon={<FaBookOpen />}
-                                            component={
-                                                <Link to="/page/reservations" />
-                                            }
-                                        >
-                                            Your reservations
-                                        </MenuItem>
-
+                                    {this.props.store.context.isAdmin && (
                                         <MenuItem
                                             icon={<FaBookmark />}
-                                            component={
-                                                <Link to="/page/reservation_create" />
-                                            }
+                                            component={<Link to='/page/reservation_create' />}
                                         >
                                             Create a reservation
                                         </MenuItem>
-                                    </SubMenu>
+                                    )}
+                                </SubMenu>
+                            )) || (
+                                <MenuItem
+                                    icon={<FaCalendarCheck />}
+                                    component={<Link to='/page/reservations_all' />}
+                                >
+                                    Reservations
+                                </MenuItem>
+                            )}
 
-                                    {context.authorizationLevel ===
-                                        AuthorizationLevel.Admin && (
-                                            <>
-                                                <MenuItem
-                                                    icon={<FaPeopleArrows />}
-                                                    component={
-                                                        <Link to="/page/user/list" />
-                                                    }
-                                                >
-                                                    Users
-                                                </MenuItem>
+                            {this.props.store.context.isAdmin && (
+                                <>
+                                    <MenuItem
+                                        icon={<FaPeopleArrows />}
+                                        component={<Link to='/page/user/list' />}
+                                    >
+                                        Users
+                                    </MenuItem>
 
-                                                <MenuItem
-                                                    icon={<FaStar />}
-                                                    component={
-                                                        <Link to="/page/reviews" />
-                                                    }
-                                                >
-                                                    Reviews
-                                                </MenuItem>
-                                            </>
-                                        )}
-                                </Menu>
+                                    <MenuItem
+                                        icon={<FaStar />}
+                                        component={<Link to='/page/reviews' />}
+                                    >
+                                        Reviews
+                                    </MenuItem>
+                                </>
+                            )}
+                        </Menu>
 
-                                <Divider />
-                            </div>
+                        <Divider />
+                    </div>
 
-                            <div className="ground">
-                                <Divider />
+                    <div className='ground'>
+                        <Divider />
 
-                                <Menu>
-                                    {context.isAuthenticated ? (
-                                        <>
-                                            <SubMenu
-                                                label="Profile"
-                                                icon={<FaHeadSideMask />}
-                                            >
-                                                <MenuItem
-                                                    icon={<FaUser />}
-                                                    component={
-                                                        <Link to="/page/user/profile" />
-                                                    }
-                                                >
-                                                    View profile
-                                                </MenuItem>
-
-                                                <MenuItem
-                                                    icon={<FaDoorClosed />}
-                                                    component={
-                                                        <Link to="/page/user/logout" />
-                                                    }
-                                                >
-                                                    Logout
-                                                </MenuItem>
-                                            </SubMenu>
-                                        </>
-                                    ) : (
+                        <Menu>
+                            {this.props.store.context.isAuthenticated ? (
+                                <>
+                                    <SubMenu label='Profile' icon={<FaHeadSideMask />}>
                                         <MenuItem
                                             icon={<FaUser />}
-                                            component={
-                                                <Link to="/page/user/login" />
-                                            }
+                                            component={<Link to='/page/user/profile' />}
                                         >
-                                            Login or Register
+                                            View profile
                                         </MenuItem>
-                                    )}
-                                </Menu>
-                            </div>
-                        </div>
-                    </SidebarComponent>
-                )}
-            </AuthContext.Consumer>
+
+                                        <MenuItem
+                                            icon={<FaDoorClosed />}
+                                            component={<Link to='/page/user/logout' />}
+                                        >
+                                            Logout
+                                        </MenuItem>
+                                    </SubMenu>
+                                </>
+                            ) : (
+                                <MenuItem
+                                    icon={<FaUser />}
+                                    component={<Link to='/page/user/login' />}
+                                >
+                                    Login or Register
+                                </MenuItem>
+                            )}
+                        </Menu>
+                    </div>
+                </div>
+            </SidebarComponent>
         );
     }
 }
 
-export default Sidebar;
+export default observer(Sidebar);

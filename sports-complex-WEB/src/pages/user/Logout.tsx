@@ -1,59 +1,35 @@
+import { observer } from 'mobx-react';
 import { Component } from 'react';
 import { Navigate } from 'react-router-dom';
 
-import AuthContext from '../../components/AuthContext';
 import LogoutForm from '../../components/user/forms/LogoutForm';
-import AuthorizationLevel from '../../constants/AuthorizeLevel';
+import AuthStore from '../../stores/AuthStore';
 
 type LogoutProperties = {
     redirectUrl: string;
     replace: boolean;
+    store: AuthStore;
 };
 
-type LogoutState = {
-    hasLoggedOut: boolean;
-};
-
-class Logout extends Component<LogoutProperties, LogoutState> {
+class Logout extends Component<LogoutProperties> {
+    
     constructor(properties: LogoutProperties) {
         super(properties);
-
-        this.state = {
-            hasLoggedOut: false,
-        };
     }
 
-    render = () => {
-        return (
-            <AuthContext.Consumer>
-                {(context) =>
-                    this.state.hasLoggedOut ? (
-                        <Navigate
-                            to={this.props.redirectUrl}
-                            replace={this.props.replace}
-                        />
-                    ) : (
-                        <LogoutForm
-                            handleCancel={() => history.back()}
-                            handleLogout={() => {
-                                this.setLoggedOut();
-
-                                context.setAuthenticated(false);
-
-                                context.setAuthorizationLevel(
-                                    AuthorizationLevel.None
-                                );
-                            }}
-                        />
-                    )
-                }
-            </AuthContext.Consumer>
+    render() {
+        return !this.props.store.context.isAuthenticated ? (
+            <Navigate to={this.props.redirectUrl} replace={this.props.replace} />
+        ) : (
+            <LogoutForm
+                handleCancel={() => history.back()}
+                handleLogout={() => {
+                    this.props.store.context.performLogout();
+                }}
+                user={this.props.store.context.getUser}
+            />
         );
-    };
-
-    setLoggedOut = () => {
-        this.setState((s) => ({ ...s, hasLoggedOut: true }));
     };
 }
 
-export default Logout;
+export default observer(Logout);

@@ -1,10 +1,8 @@
-import { Component } from 'react';
+import { Component, ReactNode } from 'react';
 import { Outlet, Route, Routes } from 'react-router-dom';
 
-import AuthContext from './components/AuthContext';
 import Footer from './components/page-content/Footer';
 import Sidebar from './components/page-content/Sidebar';
-import AuthorizationLevel from './constants/AuthorizeLevel';
 import { AllReservations } from './pages/All_reservations';
 import { CreateReservation } from './pages/Create_reservation';
 import { EditRoom } from './pages/EditRoom';
@@ -20,87 +18,100 @@ import UserLayout from './pages/user/UserLayout';
 import { UserReservations } from './pages/User_reservations';
 import { RootStore } from './stores/RootStore';
 
-type AppState = {
-    authorizationLevel: AuthorizationLevel;
-    isAuthenticated: boolean;
-}
-
-class App extends Component<any, AppState> {
+class App extends Component {
+    
     private store: RootStore;
 
     constructor(properties: any) {
         super(properties);
 
-        this.state = {
-            authorizationLevel: 0,
-            isAuthenticated: false
-        }
-
         this.store = new RootStore();
     }
 
-    getAuthorizationLevel = () => {
-        return this.state.authorizationLevel;
-    };
-
-    isAuthenticated = () => {
-        return this.state.isAuthenticated;
-    };
-
-    setAuthenticated = (auth: boolean) => {
-        this.setState(s => ({ ...s, isAuthenticated: auth }));
-    };
-
-    setAuthorizationLevel = (level: AuthorizationLevel) => {
-        this.setState(s => ({ ...s, authorizationLevel: level }));
-    };
-
-    public render(): JSX.Element {
+    public render(): ReactNode {
         return (
-            <AuthContext.Provider value={{
-                authorizationLevel: this.getAuthorizationLevel(),
-                isAuthenticated: this.isAuthenticated(),
-                setAuthenticated: this.setAuthenticated,
-                setAuthorizationLevel: this.setAuthorizationLevel,
-                user: this.store.userStore.users[0]
-            }}>
-                <div className={"app"} >
-                    <Sidebar />
+            <div className={"app"}>
+                <Sidebar store={this.store.authStore} />
 
-                    <main className="main">
-                        <div className={"content"}>
-                            <Routes>
-                                <Route path="/" element={<Home />} />
+                <main className='main'>
+                    <div className={"content"}>
+                        <Routes>
+                            <Route path='/' element={<Home />} />
 
-                                <Route path="/page" element={<Outlet />}>
-                                    <Route path="home/*" element={<Home />} />
+                            <Route path='/page' element={<Outlet />}>
+                                <Route path='home/*' element={<Home />} />
 
-                                    <Route path="user/*" element={<UserLayout store={this.store.userStore} />} />
+                                <Route
+                                    path='user/*'
+                                    element={<UserLayout store={this.store.userStore} />}
+                                />
 
-                                    <Route path="rooms/*" element={<Rooms store={this.store.roomStore} />} />
-                                    <Route path="room/*" element={<RoomInfo store={this.store.roomStore} />} />
-                                    <Route path="edit-room/*" element={<EditRoom store={this.store.roomStore} />} />
-                                    <Route path="new-room/*" element={<NewRoom store={this.store.roomStore} />} />
+                                <Route
+                                    path='rooms/*'
+                                    element={<Rooms store={this.store.roomStore} />}
+                                />
 
-                                    <Route path="reservations_all/*" element={<AllReservations reservationStore={this.store.reservationStore} roomStore={this.store.roomStore} />} />
-                                    <Route path="reservations/*" element={<UserReservations store={this.store.reservationStore} />} />
-                                    <Route path="reservation_create/*" element={<CreateReservation store={this.store.roomStore} />} />
-                                    <Route path="reservation/*" element={<ReservationEdit store={this.store.reservationStore} />} />
+                                <Route
+                                    path='room/*'
+                                    element={<RoomInfo store={this.store.roomStore} />}
+                                />
 
-                                    <Route path="reviews/*" element={<ReviewRaport store={this.store.roomStore} />} />
-                                    <Route path="review/new" element={<NewReviewForm />} />
+                                <Route
+                                    path='edit-room/*'
+                                    element={<EditRoom store={this.store.roomStore} />}
+                                />
 
-                                    <Route path="*" element={<NotFound />} />
-                                </Route>
+                                <Route
+                                    path='new-room/*'
+                                    element={<NewRoom store={this.store.roomStore} />}
+                                />
 
-                                <Route path="*" element={<NotFound />} />
-                            </Routes>
-                        </div>
+                                <Route
+                                    path='reservations_all/*'
+                                    element={
+                                        <AllReservations
+                                            reservationStore={this.store.reservationStore}
+                                            roomStore={this.store.roomStore}
+                                        />
+                                    }
+                                />
 
-                        <Footer />
-                    </main>
-                </div>
-            </AuthContext.Provider>
+                                <Route
+                                    path='reservations/*'
+                                    element={
+                                        <UserReservations store={this.store.reservationStore} />
+                                    }
+                                />
+
+                                <Route
+                                    path='reservation_create/*'
+                                    element={<CreateReservation store={this.store.roomStore} />}
+                                />
+
+                                <Route
+                                    path='reservation/*'
+                                    element={
+                                        <ReservationEdit store={this.store.reservationStore} />
+                                    }
+                                />
+
+                                <Route
+                                    path='reviews/*'
+                                    element={<ReviewRaport store={this.store.roomStore} />}
+                                />
+
+                                <Route path='review/new' element={<NewReviewForm />} />
+
+                                <Route path='*' element={<NotFound />} />
+                            </Route>
+
+                            <Route path='*' element={<NotFound />} />
+                        </Routes>
+                    </div>
+
+                    <Footer />
+                </main>
+            </div>
         );
     }
 }

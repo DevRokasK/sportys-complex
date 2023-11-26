@@ -9,7 +9,7 @@ type RegisterFormProperties = {
 }
 
 class RegisterForm extends Component<RegisterFormProperties> {
-    render = () => {
+    render() {
         return (
             <Container>
                 <Row>

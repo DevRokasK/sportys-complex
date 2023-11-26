@@ -20,12 +20,13 @@ type UsersState = {
 };
 
 class Users extends Component<UsersProperties, UsersState> {
+
     constructor(properties: UsersProperties) {
         super(properties);
 
         this.state = {
             creatingNew: false,
-            input: "",
+            input: ""
         };
     }
 
@@ -47,31 +48,29 @@ class Users extends Component<UsersProperties, UsersState> {
         this.setState((s) => ({ ...s, creatingNew: true }));
     };
 
-    render = () => {
-        const values = this.props.store.users.filter((u) =>
-            this.isSimilar(u.username)
-        );
+    render() {
+        const values = this.props.store.users.filter((u) => this.isSimilar(u.username));
 
         return (
             <>
-                <Row className="h-25">
+                <Row className='h-25'>
                     <h1>Users</h1>
                 </Row>
 
-                <Row className="d-flex h-75 mh-75 w-100 flex-column justify-content-center align-items-center bg-accent-light rounded-1">
-                    <div className="d-flex row w-75">
-                        <div className="w-25 bg-accent-primary p-1 rounded-1">
+                <Row className='d-flex h-75 mh-75 w-100 flex-column justify-content-center align-items-center bg-accent-light rounded-1'>
+                    <div className='d-flex row w-75'>
+                        <div className='w-25 bg-accent-primary p-1 rounded-1'>
                             <Input
-                                className="w-100"
-                                placeholder="Search username..."
-                                type="text"
+                                className='w-100'
+                                placeholder='Search username...'
+                                type='text'
                                 onChange={this.changeInput}
                             />
                         </div>
 
-                        <div className="d-flex w-75 justify-content-end">
+                        <div className='d-flex w-75 justify-content-end'>
                             <button
-                                className="d-flex w-25 justify-content-center align-items-center bg-accent-primary-hoverable p-1 rounded-1"
+                                className='d-flex w-25 justify-content-center align-items-center bg-accent-primary-hoverable p-1 rounded-1'
                                 onClick={this.openDialog}
                             >
                                 Create New
@@ -79,7 +78,7 @@ class Users extends Component<UsersProperties, UsersState> {
                         </div>
                     </div>
 
-                    <Table className="w-75 mt-3" striped bordered hover>
+                    <Table className='w-75 mt-3' striped bordered hover>
                         <TableHeader>
                             <TableRow>
                                 <TableHeaderCell>Name</TableHeaderCell>
@@ -93,24 +92,17 @@ class Users extends Component<UsersProperties, UsersState> {
 
                         <TableBody>
                             {values.length > 0 ? (
-                                values.map((user) => (
-                                    <UserRow key={user.username} user={user} />
-                                ))
+                                values.map((user) => <UserRow key={user.username} user={user} />)
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6}>
-                                        No users found
-                                    </TableCell>
+                                    <TableCell colSpan={6}>No users found</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
                     </Table>
                 </Row>
 
-                <Dialog
-                    open={this.state.creatingNew}
-                    onClose={this.closeDialog}
-                >
+                <Dialog open={this.state.creatingNew} onClose={this.closeDialog}>
                     <IconButton
                         onClick={this.closeDialog}
                         style={{ position: "absolute", right: "0", top: "0" }}
