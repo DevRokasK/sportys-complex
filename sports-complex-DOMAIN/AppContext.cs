@@ -1,34 +1,31 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN.Entities;
-using sports_complex_DOMAIN.Entities.Configurations;
 
 namespace sports_complex_DOMAIN;
 
-public class AppContext : DbContext
+public sealed class AppContext : IdentityDbContext<User, IdentityRole<int>, int>
 {
     public DbSet<Administrator>? Administrators { get; set; }
     public DbSet<Client>? Clients { get; set; }
     public DbSet<User>? Users { get; set; }
 
-    public AppContext()
-    {
-        Database.Migrate();
-    }
-    
-    public AppContext(DbContextOptions<AppContext> options) : base(options)
-    {
-        Database.Migrate();
-    }
+    public AppContext() { }
+
+    public AppContext(DbContextOptions<AppContext> options) : base(options) { }
 
     protected override void OnConfiguring(DbContextOptionsBuilder builder)
     {
-        builder.UseSqlite("Data Source=./SportsComplex.db");
+        base.OnConfiguring(builder);
+
+        builder.UseSqlite("Data Source=../SportsComplex.db");
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        modelBuilder.ApplyConfiguration(new UserConfiguration());
-        modelBuilder.ApplyConfiguration(new AdministratorConfiguration());
-        modelBuilder.ApplyConfiguration(new ClientConfiguration());
+        base.OnModelCreating(builder);
+
+        builder.Entity<User>().ToTable("Users");
     }
 }

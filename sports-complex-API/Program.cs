@@ -1,17 +1,30 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using sports_complex_DOMAIN.Entities;
 using AppContext = sports_complex_DOMAIN.AppContext;
 
 namespace sports_complex_API;
 
 public static class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
         // Services
-        builder.Services.AddDbContext<AppContext>();
-        builder.Services.AddControllers();
+        builder.Services
+            .AddIdentity<User, IdentityRole<int>>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.SignIn.RequireConfirmedEmail = true;
+            })
+            .AddEntityFrameworkStores<AppContext>();
+
+        builder.Services
+            .AddDbContext<AppContext>()
+            .AddControllers();
 
         // Swagger/OpenAPI
         builder.Services
@@ -19,6 +32,25 @@ public static class Program
             .AddSwaggerGen();
 
         var app = builder.Build();
+
+        // Run migrations
+        await using (var context = new AppContext())
+        {
+            var logger = app.Services.GetService<ILogger<AppContext>>();
+
+            if ((await context.Database.GetPendingMigrationsAsync()).Any())
+            {
+                logger.LogInformation("Database is about to be migrated to the latest version");
+
+                await context.Database.MigrateAsync();
+
+                logger.LogInformation("Database is now up to date with all the migrations");
+            }
+            else
+            {
+                logger.LogInformation("Database is up to date with all the migrations");
+            }
+        }
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
@@ -31,6 +63,6 @@ public static class Program
         app.UseAuthorization();
         app.MapControllers();
 
-        app.Run();
+        await app.RunAsync();
     }
 }
