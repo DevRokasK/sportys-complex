@@ -9,7 +9,7 @@ using sports_complex_DOMAIN;
 
 namespace sports_complex_DOMAIN.Migrations
 {
-    [DbContext(typeof(AppContext))]
+    [DbContext(typeof(SportsContext))]
     partial class AppContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -211,7 +211,6 @@ namespace sports_complex_DOMAIN.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("AvatarUrl")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ConcurrencyStamp")
@@ -229,11 +228,9 @@ namespace sports_complex_DOMAIN.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("FirstName")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LastName")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("LockoutEnabled")

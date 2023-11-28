@@ -10,15 +10,12 @@ public class Administrator
     public string IBAN { get; set; }
 
     [Key]
-    [Required]
     public int Id { get; set; }
 
-    [Required]
     public string PersonalCode { get; set; }
 
     [ForeignKey("UserId")]
     public virtual User User { get; set; }
 
-    [Required]
     public int UserId { get; set; }
 }

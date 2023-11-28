@@ -10,7 +10,7 @@ using sports_complex_DOMAIN;
 
 namespace sports_complex_DOMAIN.Migrations
 {
-    [DbContext(typeof(AppContext))]
+    [DbContext(typeof(SportsContext))]
     [Migration("20231127133242_Initial")]
     partial class Initial
     {

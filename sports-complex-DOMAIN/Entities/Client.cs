@@ -9,19 +9,15 @@ public class Client
 
     public double DamageUnpaid { get; set; }
 
-    [Required]
     public DateTime DateLastLogin { get; set; }
 
-    [Required]
     public DateTime DateRegister { get; set; }
 
     [Key]
-    [Required]
     public int Id { get; set; }
 
     [ForeignKey("UserId")]
     public virtual User User { get; set; }
 
-    [Required]
     public int UserId { get; set; }
 }
