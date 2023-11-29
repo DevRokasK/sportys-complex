@@ -4,5 +4,5 @@ public static class Role
 {
     public const string Administrator = "Administrator";
     public const string Client = "Client";
-    public const string None = "";
+    public const string None = "None";
 }
