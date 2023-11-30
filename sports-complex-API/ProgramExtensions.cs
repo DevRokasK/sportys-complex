@@ -7,11 +7,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Entities;
-using sports_complex_DOMAIN.Models.Auth;
 using sports_complex_DOMAIN.Services;
-using sports_complex_SERVICES.Services;
 using sports_complex_SERVICES.Mappers;
-using sports_complex_SERVICES.Validators.Auth;
+using sports_complex_SERVICES.Services;
+using sports_complex_SERVICES.Validators.User;
 
 namespace sports_complex_API;
 
@@ -22,8 +21,7 @@ public static class ProgramExtensions
         return services
             .AddScoped<IAuthService, AuthService>()
             .AddScoped<IEmailService, EmailService>()
-            .AddScoped<IUserService, UserService>()
-            .AddAutoMapper(Assembly.GetAssembly(typeof(UserViewMapper)));
+            .AddScoped<IUserService, UserService>();
     }
 
     public static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)
@@ -81,12 +79,11 @@ public static class ProgramExtensions
             .AddSwaggerGen();
     }
 
-    public static IServiceCollection AddValidators(this IServiceCollection services)
+    public static IServiceCollection AddMappersWithValidators(this IServiceCollection services)
     {
         return services
-            .AddScoped<IValidator<UserLogin>, UserLoginValidator>()
-            .AddScoped<IValidator<ClientRegister>, ClientRegisterValidator>()
-            .AddScoped<IValidator<AdminRegister>, AdminRegisterValidator>();
+            .AddAutoMapper(Assembly.GetAssembly(typeof(UserMapper)))
+            .AddValidatorsFromAssemblyContaining<UserViewValidator>();
     }
 
     public static WebApplication ConfigureDevelopmentEnvironment(this WebApplication app)

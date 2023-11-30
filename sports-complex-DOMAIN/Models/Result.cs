@@ -4,71 +4,101 @@ public class Result<T> : Result
 {
     public T? Value { get; set; }
 
-    public static Result<T> Failure() => new()
+    public static Result<T> Failure()
     {
-        Success = false
-    };
+        return new Result<T>
+        {
+            Success = false
+        };
+    }
 
-    public static Result<T> Failure(string message) => new()
+    public new static Result<T> Failure(string message)
     {
-        Success = false,
-        Message = message
-    };
+        return new Result<T>
+        {
+            Success = false,
+            Message = message
+        };
+    }
 
-    public new static Result<T> Failure(IEnumerable<string> messages) => new()
+    public new static Result<T> Failure(IEnumerable<string> messages)
     {
-        Success = false,
-        Messages = messages
-    };
+        return new Result<T>
+        {
+            Success = false,
+            Messages = messages
+        };
+    }
 
-    public static Result<T> Failure(string message, IEnumerable<string> messages) => new()
+    public new static Result<T> Failure(string message, IEnumerable<string> messages)
     {
-        Success = false,
-        Message = message,
-        Messages = messages
-    };
+        return new Result<T>
+        {
+            Success = false,
+            Message = message,
+            Messages = messages
+        };
+    }
 
-    public static Result<T> Ok(T value) => new()
+    public static Result<T> Ok(T value)
     {
-        Success = true,
-        Value = value
-    };
+        return new Result<T>
+        {
+            Success = true,
+            Value = value
+        };
+    }
 }
 
 public class Result
 {
-    public string? Message { get; set; } = string.Empty;
+    public string? Message { get; set; } = String.Empty;
 
     public IEnumerable<string>? Messages { get; set; } = Enumerable.Empty<string>();
 
-    public bool Success { get; set; }
+    public bool Success { get; protected init; }
 
-    public static Result Failure() => new()
+    public static Result Failure()
     {
-        Success = false
-    };
+        return new Result
+        {
+            Success = false
+        };
+    }
 
-    public static Result Failure(string message) => new()
+    public static Result Failure(string message)
     {
-        Success = false,
-        Message = message
-    };
+        return new Result
+        {
+            Success = false,
+            Message = message
+        };
+    }
 
-    public static Result Failure(IEnumerable<string> messages) => new()
+    public static Result Failure(IEnumerable<string> messages)
     {
-        Success = false,
-        Messages = messages
-    };
+        return new Result
+        {
+            Success = false,
+            Messages = messages
+        };
+    }
 
-    public static Result Failure(string message, IEnumerable<string> messages) => new()
+    public static Result Failure(string message, IEnumerable<string> messages)
     {
-        Success = false,
-        Message = message,
-        Messages = messages
-    };
+        return new Result
+        {
+            Success = false,
+            Message = message,
+            Messages = messages
+        };
+    }
 
-    public static Result Ok() => new()
+    public static Result Ok()
     {
-        Success = true
-    };
+        return new Result
+        {
+            Success = true
+        };
+    }
 }

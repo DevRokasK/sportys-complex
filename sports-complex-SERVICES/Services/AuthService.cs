@@ -1,5 +1,6 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Identity;
@@ -42,7 +43,7 @@ public class AuthService : IAuthService
     {
         var claims = new Claim[]
         {
-            new(ClaimTypes.Email, user.Email!),
+            new(ClaimTypes.NameIdentifier, user.UserName!),
             new(ClaimTypes.Role, _userService.GetRole(user))
         };
 
@@ -62,7 +63,39 @@ public class AuthService : IAuthService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public async Task<Result<User>> RegisterAdminAsync(AdminRegister model)
+    public TokenRefresh GenerateRefreshToken()
+    {
+        return new TokenRefresh
+        {
+            Expires = DateTime.UtcNow.AddMonths(1),
+            Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64))
+        };
+    }
+
+    public async Task<Result<UserTokenMapped>> RefreshTokenAsync(string token, string userName)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
+        
+        if (user is null || user.TokenRefresh != token || user.TokenRefreshExpires < DateTime.Now)
+        {
+            return Result<UserTokenMapped>.Failure();
+        }
+        
+        var tokenRefresh = GenerateRefreshToken();
+        
+        user.TokenRefresh = tokenRefresh.Token;
+        user.TokenRefreshExpires = tokenRefresh.Expires;
+        
+        await _context.SaveChangesAsync();
+        
+        return Result<UserTokenMapped>.Ok(new UserTokenMapped
+        {
+            TokenRefresh = tokenRefresh,
+            User = user
+        });
+    }
+
+    public async Task<Result<User>> RegisterAdminAsync(AdministratorCreate model)
     {
         var user = new User
         {
@@ -131,7 +164,7 @@ public class AuthService : IAuthService
         }
     }
 
-    public async Task<Result<User>> RegisterAsync(ClientRegister model)
+    public async Task<Result<UserTokenMapped>> RegisterAsync(ClientRegister model)
     {
         var user = new User
         {
@@ -156,10 +189,15 @@ public class AuthService : IAuthService
                         .Select(e => e.Description)
                         .Aggregate((a, b) => $"{a}\n{b}"));
 
-                return Result<User>.Failure(result.Errors.Select(e => e.Description));
+                return Result<UserTokenMapped>.Failure(result.Errors.Select(e => e.Description));
             }
 
             user = (await _userManager.FindByNameAsync(user.UserName))!;
+
+            var tokenRefresh = GenerateRefreshToken();
+
+            user.TokenRefresh = tokenRefresh.Token;
+            user.TokenRefreshExpires = tokenRefresh.Expires;
 
             var client = new Client
             {
@@ -171,6 +209,7 @@ public class AuthService : IAuthService
             };
 
             await _context.Clients.AddAsync(client);
+
             await _context.SaveChangesAsync();
 
             user = _context.Users
@@ -191,7 +230,11 @@ public class AuthService : IAuthService
                  """
             );
 
-            return Result<User>.Ok(user);
+            return Result<UserTokenMapped>.Ok(new UserTokenMapped
+            {
+                TokenRefresh = tokenRefresh,
+                User = user
+            });
         }
         catch (Exception exception)
         {
@@ -203,13 +246,13 @@ public class AuthService : IAuthService
 
                 if (exceptionInner is SqliteException sqliteException)
                 {
-                    return Result<User>.Failure(sqliteException.Message);
+                    return Result<UserTokenMapped>.Failure(sqliteException.Message);
                 }
             }
 
             _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
 
-            return Result<User>.Failure(exception.Message);
+            return Result<UserTokenMapped>.Failure(exception.Message);
         }
     }
 }

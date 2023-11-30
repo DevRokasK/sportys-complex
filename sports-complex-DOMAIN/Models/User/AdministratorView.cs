@@ -1,0 +1,14 @@
+﻿namespace sports_complex_DOMAIN.Models.User;
+
+public class AdministratorView
+{
+    public string Address { get; set; }
+    
+    public string IBAN { get; set; }
+    
+    public int Id { get; set; }
+    
+    public string PersonalCode { get; set; }
+    
+    public UserView User { get; set; }
+}

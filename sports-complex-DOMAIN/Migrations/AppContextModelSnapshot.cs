@@ -259,6 +259,12 @@ namespace sports_complex_DOMAIN.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("TokenRefresh")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TokenRefreshExpires")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("INTEGER");
 

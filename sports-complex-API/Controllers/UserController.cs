@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
-using sports_complex_DOMAIN.Constants;
+using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.User;
 using sports_complex_DOMAIN.Services;
 
@@ -11,8 +11,8 @@ namespace sports_complex_API.Controllers;
 
 [ApiController]
 [Route("/api/users")]
-[Authorize]
-public class UserController
+[Authorize(Roles = "Administrator")]
+public class UserController : ControllerBase
 {
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
@@ -26,10 +26,10 @@ public class UserController
     }
 
     [HttpGet]
-    [Authorize(Roles = Role.Administrator)]
-    public async Task<IEnumerable<UserView>> GetAsync()
+    public async Task<IActionResult> GetAsync()
     {
-        return (await _context.Users
+        return Ok(
+            (await _context.Users
                 .Include(u => u.Administrator)
                 .Include(u => u.Client)
                 .ToListAsync())
@@ -41,6 +41,30 @@ public class UserController
 
                 return userView;
             })
-            .ToList();
+            .ToList()
+        );
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetAsync(int id)
+    {
+        var user = await _context.Users
+            .Include(u => u.Administrator)
+            .Include(u => u.Client)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (user == null)
+        {
+            return NotFound(new Result
+            {
+                Message = "User not found"
+            });
+        }
+
+        var userView = _mapper.Map<UserView>(user);
+
+        userView.Role = _userService.GetRole(user);
+
+        return Ok(userView);
     }
 }

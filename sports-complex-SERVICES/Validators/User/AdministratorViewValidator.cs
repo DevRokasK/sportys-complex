@@ -1,11 +1,11 @@
 ﻿using FluentValidation;
-using sports_complex_DOMAIN.Models.Auth;
+using sports_complex_DOMAIN.Models.User;
 
-namespace sports_complex_SERVICES.Validators.Auth;
+namespace sports_complex_SERVICES.Validators.User;
 
-public class AdminRegisterValidator : AbstractValidator<AdminRegister>
+public class AdministratorViewValidator : AbstractValidator<AdministratorView>
 {
-    public AdminRegisterValidator()
+    public AdministratorViewValidator()
     {
         RuleFor(a => a.Address)
             .NotEmpty()
@@ -24,5 +24,7 @@ public class AdminRegisterValidator : AbstractValidator<AdminRegister>
         RuleFor(a => a.PersonalCode)
             .NotEmpty()
             .WithMessage("Personal code is required");
+
+        RuleFor(a => a.User).SetValidator(new UserViewValidator());
     }
 }

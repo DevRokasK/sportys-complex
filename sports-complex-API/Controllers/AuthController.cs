@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using AutoMapper;
 using FluentValidation;
@@ -7,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
-using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Auth;
@@ -20,9 +20,9 @@ namespace sports_complex_API.Controllers;
 [Route("/api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly IValidator<AdminRegister> _adminRegisterValidator;
     private readonly IAuthService _authService;
     private readonly IValidator<ClientRegister> _clientRegisterValidator;
+    private readonly IConfiguration _configuration;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
@@ -30,17 +30,18 @@ public class AuthController : ControllerBase
     private readonly IUserService _userService;
 
     public AuthController(
-        IValidator<AdminRegister> adminRegisterValidator,
         IAuthService authService,
         IValidator<ClientRegister> clientRegisterValidator,
+        IConfiguration configuration,
         SportsContext context,
         IMapper mapper,
         UserManager<User> userManager,
         IValidator<UserLogin> userLoginValidator,
         IUserService userService)
     {
-        _adminRegisterValidator = adminRegisterValidator;
         _authService = authService;
+        _clientRegisterValidator = clientRegisterValidator;
+        _configuration = configuration;
         _context = context;
         _mapper = mapper;
         _userManager = userManager;
@@ -117,18 +118,63 @@ public class AuthController : ControllerBase
             });
         }
 
+        var tokenRefresh = new TokenRefresh
+        {
+            Expires = user.TokenRefreshExpires!.Value,
+            Token = user.TokenRefresh!
+        };
+
+        if (tokenRefresh.Token == null || tokenRefresh.Expires == null || tokenRefresh.Expires < DateTime.Now)
+        {
+            tokenRefresh = _authService.GenerateRefreshToken();
+
+            user.TokenRefresh = tokenRefresh.Token;
+            user.TokenRefreshExpires = tokenRefresh.Expires;
+
+            await _context.SaveChangesAsync();
+        }
+
+        PutRefreshTokenToCookies(tokenRefresh);
+
         var userMapped = _mapper.Map<UserView>(user);
 
         userMapped.Role = _userService.GetRole(user);
 
         return Ok(new AuthSuccess
         {
-            Token = _authService.GenerateJwtToken(user),
+            TokenJwt = _authService.GenerateJwtToken(user),
             User = userMapped
         });
     }
 
-    [HttpPost("registerClient")]
+    [Authorize]
+    [HttpPost("refresh")]
+    public async Task<IActionResult> RefreshTokenAsync()
+    {
+        var userName = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var tokenRefresh = HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!];
+
+        if (userName is null || tokenRefresh is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _authService.RefreshTokenAsync(tokenRefresh, userName);
+
+        if (!result.Success)
+        {
+            return Unauthorized();
+        }
+        
+        PutRefreshTokenToCookies(result.Value!.TokenRefresh);
+
+        return Ok(new TokenJwt
+        {
+            Token = _authService.GenerateJwtToken(result.Value!.User)
+        });
+    }
+
+    [HttpPost("register")]
     public async Task<IActionResult> RegisterAsync([FromBody] ClientRegister model)
     {
         if (model is null)
@@ -155,53 +201,26 @@ public class AuthController : ControllerBase
             return BadRequest(resultRegister);
         }
 
-        var userMapped = _mapper.Map<UserView>(resultRegister.Value);
+        PutRefreshTokenToCookies(resultRegister.Value!.TokenRefresh);
 
-        userMapped.Role = _userService.GetRole(resultRegister.Value);
+        var user = resultRegister.Value!.User;
+        var userMapped = _mapper.Map<UserView>(user);
+
+        userMapped.Role = _userService.GetRole(user);
 
         return Ok(new AuthSuccess
         {
-            Token = _authService.GenerateJwtToken(resultRegister.Value!),
+            TokenJwt = _authService.GenerateJwtToken(user),
             User = userMapped
         });
     }
 
-    [HttpPost("registerAdmin")]
-    [Authorize(Roles = Role.Administrator)]
-    public async Task<IActionResult> RegisterAdminAsync([FromBody] AdminRegister model)
+    private void PutRefreshTokenToCookies(TokenRefresh token)
     {
-        if (model is null)
+        Response.Cookies.Append(_configuration["Jwt:RefreshTokenId"]!, token.Token, new CookieOptions
         {
-            return BadRequest();
-        }
-
-        var resultValidate = await _adminRegisterValidator.ValidateAsync(model);
-
-        if (!resultValidate.IsValid)
-        {
-            return BadRequest(new Result
-            {
-                Messages = resultValidate.Errors
-                    .Select(e => e.ErrorMessage)
-                    .ToList()
-            });
-        }
-
-        var resultRegister = await _authService.RegisterAdminAsync(model);
-
-        if (!resultRegister.Success)
-        {
-            return BadRequest(resultRegister);
-        }
-
-        var userMapped = _mapper.Map<UserView>(resultRegister.Value);
-
-        userMapped.Role = _userService.GetRole(resultRegister.Value);
-
-        return Ok(new AuthSuccess
-        {
-            Token = _authService.GenerateJwtToken(resultRegister.Value!),
-            User = userMapped
+            HttpOnly = true,
+            Expires = token.Expires
         });
     }
 }

@@ -10,11 +10,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder
             .Property(u => u.AvatarUrl)
             .IsRequired(false);
-        
+
         builder
             .Property(u => u.FirstName)
             .IsRequired(false);
-        
+
         builder
             .Property(u => u.LastName)
             .IsRequired(false);

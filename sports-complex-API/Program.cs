@@ -8,11 +8,12 @@ public static class Program
 
         builder.Services
             .AddApplicationServices()
+            // ^-- New services go into this method
             .AddAuth(builder.Configuration)
             .AddControllersEndpoints()
+            .AddMappersWithValidators()
             .AddSqliteWithIdentities()
-            .AddSwagger()
-            .AddValidators();
+            .AddSwagger();
 
         var application = builder.Build();
 
