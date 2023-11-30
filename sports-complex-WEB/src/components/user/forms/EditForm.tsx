@@ -109,7 +109,7 @@ class EditForm extends Component<EditFormProperties> {
                                 <Form.Control
                                     type="tel"
                                     placeholder="Enter phone number"
-                                    defaultValue={this.props.user.phoneNumber}
+                                    defaultValue={this.props.user.phone}
                                 />
                             </Form.Group>
                         </Col>

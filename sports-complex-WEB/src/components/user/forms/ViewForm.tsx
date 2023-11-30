@@ -62,7 +62,7 @@ class ViewForm extends Component<ViewFormProperties> {
                     <Col>
                         <Form.Group>
                             <Form.Label className='fw-bold'>Phone Number</Form.Label>
-                            <p>{this.props.user.phoneNumber}</p>
+                            <p>{this.props.user.phone}</p>
                         </Form.Group>
                     </Col>
                 </Row>

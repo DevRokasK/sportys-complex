@@ -7,7 +7,6 @@ using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.User;
-using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_API.Controllers;
 
@@ -19,15 +18,12 @@ public class ClientController : ControllerBase
     private readonly IValidator<ClientView> _clientViewValidator;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
-    private readonly IUserService _userService;
 
-    public ClientController(IValidator<ClientView> clientViewValidator, SportsContext context, IMapper mapper,
-        IUserService userService)
+    public ClientController(IValidator<ClientView> clientViewValidator, SportsContext context, IMapper mapper)
     {
         _clientViewValidator = clientViewValidator;
         _context = context;
         _mapper = mapper;
-        _userService = userService;
     }
 
     [HttpDelete("{id:int}")]
@@ -124,14 +120,7 @@ public class ClientController : ControllerBase
             (await _context.Clients
                 .Include(u => u.User)
                 .ToListAsync())
-            .Select(c =>
-            {
-                var clientView = _mapper.Map<ClientView>(c);
-
-                clientView.User.Role = _userService.GetRole(c.User);
-
-                return clientView;
-            })
+            .Select(c => _mapper.Map<ClientView>(c))
             .ToList()
         );
     }
@@ -152,10 +141,6 @@ public class ClientController : ControllerBase
             });
         }
 
-        var clientView = _mapper.Map<ClientView>(client);
-
-        clientView.User.Role = _userService.GetRole(client.User);
-
-        return Ok(clientView);
+        return Ok(_mapper.Map<ClientView>(client));
     }
 }

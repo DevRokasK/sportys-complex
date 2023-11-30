@@ -1,10 +1,13 @@
 import { action, computed, makeObservable, observable } from 'mobx';
 
-import AuthorizationLevel from '../../constants/AuthorizeLevel';
 import { BaseItem } from '../BaseItem';
 import { IUser } from './User';
 
 interface IAuthContext {
+    /**
+     * @returns the JWT token if authenticated, undefined otherwise
+     */
+    get getJwt(): string | undefined;
     /**
      * @returns the user if authenticated, undefined otherwise
      */
@@ -21,20 +24,20 @@ interface IAuthContext {
     get isAuthenticated(): boolean;
 
     /**
+     * @returns true if the user is authenticated and just a client, not an administrator
+     */
+    get isClient(): boolean;
+
+    /**
      * @returns true if the user is not authenticated
      */
     get isGuest(): boolean;
 
     /**
-     * @returns true if the user is authenticated and just a user, not an administrator
-     */
-    get isUser(): boolean;
-
-    /**
      * @param user the user to log in
      * @description Logs in the user, setting the user in the context
      */
-    performLogin(token: string, user: IUser): void;
+    performLogin(tokenJwt: string, user: IUser): void;
 
     /**
      * @description Logs out the user, removing the user from the context
@@ -43,14 +46,18 @@ interface IAuthContext {
 }
 
 class AuthContext extends BaseItem implements IAuthContext {
-    
-    @observable public jwt?: string = undefined;
+
+    @observable public tokenJwt?: string = undefined;
     @observable public user?: IUser = undefined;
 
     public constructor() {
         super();
 
         makeObservable(this);
+    }
+
+    get getJwt(): string | undefined {
+        return this.tokenJwt;
     }
 
     @computed
@@ -60,27 +67,27 @@ class AuthContext extends BaseItem implements IAuthContext {
 
     @computed
     get isAdmin() {
-        return this.user ? this.user.authorizationLevel === AuthorizationLevel.Admin : false;
+        return this.user?.administrator && !this.user?.client ? true : false;
     }
 
     @computed
     get isAuthenticated() {
-        return this.user ? this.user.authorizationLevel !== AuthorizationLevel.None : false;
+        return this.user ? true : false;
+    }
+
+    @computed
+    get isClient() {
+        return this.user?.client && !this.user?.administrator ? true : false;
     }
 
     @computed
     get isGuest() {
-        return this.user ? this.user.authorizationLevel === AuthorizationLevel.None : true;
-    }
-
-    @computed
-    get isUser() {
-        return this.user ? this.user.authorizationLevel === AuthorizationLevel.User : false;
+        return !this.isAuthenticated;
     }
 
     @action
-    performLogin = (token: string, user: IUser) => {
-        if (!token) {
+    performLogin = (tokenJwt: string, user: IUser) => {
+        if (!tokenJwt) {
             throw new Error("Trying to perform login with token being undefined");
         }
 
@@ -90,7 +97,7 @@ class AuthContext extends BaseItem implements IAuthContext {
 
         this.startLoading();
 
-        this.jwt = token;
+        this.tokenJwt = tokenJwt;
         this.user = user;
 
         this.endLoading();
@@ -100,7 +107,7 @@ class AuthContext extends BaseItem implements IAuthContext {
     performLogout = () => {
         this.startLoading();
 
-        this.jwt = undefined;
+        this.tokenJwt = undefined;
         this.user = undefined;
 
         this.endLoading();

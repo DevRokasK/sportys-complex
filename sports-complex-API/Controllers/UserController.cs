@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.User;
-using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_API.Controllers;
 
@@ -16,13 +15,11 @@ public class UserController : ControllerBase
 {
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
-    private readonly IUserService _userService;
 
-    public UserController(SportsContext context, IMapper mapper, IUserService userService)
+    public UserController(SportsContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;
-        _userService = userService;
     }
 
     [HttpGet]
@@ -33,14 +30,7 @@ public class UserController : ControllerBase
                 .Include(u => u.Administrator)
                 .Include(u => u.Client)
                 .ToListAsync())
-            .Select(u =>
-            {
-                var userView = _mapper.Map<UserView>(u);
-
-                userView.Role = _userService.GetRole(u);
-
-                return userView;
-            })
+            .Select(u => _mapper.Map<UserView>(u))
             .ToList()
         );
     }
@@ -61,10 +51,6 @@ public class UserController : ControllerBase
             });
         }
 
-        var userView = _mapper.Map<UserView>(user);
-
-        userView.Role = _userService.GetRole(user);
-
-        return Ok(userView);
+        return Ok(_mapper.Map<UserView>(user));
     }
 }

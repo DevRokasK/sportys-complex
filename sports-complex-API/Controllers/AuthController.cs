@@ -27,7 +27,6 @@ public class AuthController : ControllerBase
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
     private readonly IValidator<UserLogin> _userLoginValidator;
-    private readonly IUserService _userService;
 
     public AuthController(
         IAuthService authService,
@@ -36,8 +35,8 @@ public class AuthController : ControllerBase
         SportsContext context,
         IMapper mapper,
         UserManager<User> userManager,
-        IValidator<UserLogin> userLoginValidator,
-        IUserService userService)
+        IValidator<UserLogin> userLoginValidator
+    )
     {
         _authService = authService;
         _clientRegisterValidator = clientRegisterValidator;
@@ -47,7 +46,6 @@ public class AuthController : ControllerBase
         _userManager = userManager;
         _userLoginValidator = userLoginValidator;
         _clientRegisterValidator = clientRegisterValidator;
-        _userService = userService;
     }
 
     [HttpPost("confirmEmail")]
@@ -136,14 +134,10 @@ public class AuthController : ControllerBase
 
         PutRefreshTokenToCookies(tokenRefresh);
 
-        var userMapped = _mapper.Map<UserView>(user);
-
-        userMapped.Role = _userService.GetRole(user);
-
         return Ok(new AuthSuccess
         {
             TokenJwt = _authService.GenerateJwtToken(user),
-            User = userMapped
+            User = _mapper.Map<UserView>(user)
         });
     }
 
@@ -165,7 +159,7 @@ public class AuthController : ControllerBase
         {
             return Unauthorized();
         }
-        
+
         PutRefreshTokenToCookies(result.Value!.TokenRefresh);
 
         return Ok(new TokenJwt
@@ -204,20 +198,17 @@ public class AuthController : ControllerBase
         PutRefreshTokenToCookies(resultRegister.Value!.TokenRefresh);
 
         var user = resultRegister.Value!.User;
-        var userMapped = _mapper.Map<UserView>(user);
-
-        userMapped.Role = _userService.GetRole(user);
 
         return Ok(new AuthSuccess
         {
             TokenJwt = _authService.GenerateJwtToken(user),
-            User = userMapped
+            User = _mapper.Map<UserView>(user)
         });
     }
 
     private void PutRefreshTokenToCookies(TokenRefresh token)
     {
-        Response.Cookies.Append(_configuration["Jwt:RefreshTokenId"]!, token.Token, new CookieOptions
+        Response.Cookies.Append(_configuration["Jwt:RefreshTokenId"]!, token.Token!, new CookieOptions
         {
             HttpOnly = true,
             Expires = token.Expires

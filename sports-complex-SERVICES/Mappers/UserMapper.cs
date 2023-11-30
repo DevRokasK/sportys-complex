@@ -32,7 +32,6 @@ public class UserMapper : Profile
             .ForMember(d => d.Id, o => o.MapFrom(s => s.Id))
             .ForMember(d => d.LastName, o => o.MapFrom(s => s.LastName))
             .ForMember(d => d.Phone, o => o.MapFrom(s => s.PhoneNumber))
-            .ForMember(d => d.Role, o => o.Ignore()) // Resolve outside
             .ForMember(d => d.UserName, o => o.MapFrom(s => s.UserName));
     }
 

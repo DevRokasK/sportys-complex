@@ -1,30 +1,33 @@
 import { observable } from 'mobx';
 
 import { BaseItem } from '../BaseItem';
-import User from './User';
+import { IUser } from './User';
 
 interface IAdministrator {
-  address: string;
-  IBAN: string;
-  personCode: string;
-  user: User;
+    address: string;
+    IBAN: string;
+    id: number;
+    personalCode: string;
+    user: IUser;
 }
 
 class Administrator extends BaseItem implements IAdministrator {
-    
-  @observable public address: string;
-  @observable public IBAN: string;
-  @observable public personCode: string;
-  @observable public user: User;
+  
+    @observable public address: string;
+    @observable public IBAN: string;
+    @observable public id: number;
+    @observable public personalCode: string;
+    @observable public user: IUser;
 
-  public constructor(administrator: IAdministrator) {
-    super();
+    public constructor(administrator: IAdministrator) {
+        super();
 
-    this.address = administrator.address;
-    this.IBAN = administrator.IBAN;
-    this.personCode = administrator.personCode;
-    this.user = administrator.user;
-  }
+        this.address = administrator.address;
+        this.IBAN = administrator.IBAN;
+        this.id = administrator.id;
+        this.personalCode = administrator.personalCode;
+        this.user = administrator.user;
+    }
 }
 
 export type { IAdministrator };

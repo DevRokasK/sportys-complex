@@ -22,18 +22,16 @@ public class AdministratorController : ControllerBase
     private readonly IAuthService _authService;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
-    private readonly IUserService _userService;
 
     public AdministratorController(IValidator<AdministratorCreate> adminCreateValidator,
         IValidator<AdministratorView> adminViewValidator, IAuthService authService,
-        SportsContext context, IMapper mapper, IUserService userService)
+        SportsContext context, IMapper mapper)
     {
         _adminCreateValidator = adminCreateValidator;
         _adminViewValidator = adminViewValidator;
         _authService = authService;
         _context = context;
         _mapper = mapper;
-        _userService = userService;
     }
 
     [HttpPost]
@@ -63,14 +61,10 @@ public class AdministratorController : ControllerBase
             return BadRequest(resultRegister);
         }
 
-        var userMapped = _mapper.Map<UserView>(resultRegister.Value);
-
-        userMapped.Role = _userService.GetRole(resultRegister.Value);
-
         return Ok(new AuthSuccess
         {
             TokenJwt = _authService.GenerateJwtToken(resultRegister.Value!),
-            User = userMapped
+            User = _mapper.Map<UserView>(resultRegister.Value)
         });
     }
 
@@ -166,16 +160,9 @@ public class AdministratorController : ControllerBase
     {
         return Ok(
             (await _context.Administrators
-                .Include(u => u.User)
+                .Include(a => a.User)
                 .ToListAsync())
-            .Select(u =>
-            {
-                var administratorView = _mapper.Map<AdministratorView>(u);
-
-                administratorView.User.Role = _userService.GetRole(u.User);
-
-                return administratorView;
-            })
+            .Select(a => _mapper.Map<AdministratorView>(a))
             .ToList()
         );
     }
@@ -184,7 +171,7 @@ public class AdministratorController : ControllerBase
     public async Task<IActionResult> GetAsync(int id)
     {
         var administrator = await _context.Administrators
-            .Include(u => u.User)
+            .Include(a => a.User)
             .FirstOrDefaultAsync(u => u.Id == id);
 
         if (administrator == null)
@@ -195,10 +182,6 @@ public class AdministratorController : ControllerBase
             });
         }
 
-        var administratorView = _mapper.Map<AdministratorView>(administrator);
-
-        administratorView.User.Role = _userService.GetRole(administrator.User);
-
-        return Ok(administratorView);
+        return Ok(_mapper.Map<AdministratorView>(administrator));
     }
 }
