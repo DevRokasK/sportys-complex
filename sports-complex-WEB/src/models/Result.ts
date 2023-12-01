@@ -5,20 +5,18 @@ type Result<T = unknown> = {
     value: T | undefined;
 };
 
-class ResultBase<T = unknown> implements Result<T> {
-    public message: string | undefined = undefined;
-    public messages: string[] | undefined = undefined;
-    public success: boolean | undefined = undefined;
-    public value: T | undefined = undefined;
+const resultOfError = <T = unknown>(
+    value: any,
+    error: string = "An error has occurred"
+): Result<T> => {
+    return {
+        message: value.response?.data?.message ?? error,
+        messages: value.response?.data?.messages,
+        success: value.response?.data?.success,
+        value: value.response?.data?.success
+    };
+};
 
-    public constructor(result?: Partial<Result<T>>) {
-        this.message = result?.message;
-        this.messages = result?.messages;
-        this.success = result?.success;
-        this.value = result?.value;
-    }
-}
-
-export { ResultBase };
+export { resultOfError };
 export default Result;
-export type { Result  };
+export type { Result };

@@ -1,12 +1,15 @@
 ﻿using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Constants;
+using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.User;
+using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_API.Controllers;
 
@@ -15,132 +18,42 @@ namespace sports_complex_API.Controllers;
 [Authorize(Roles = Role.Administrator)]
 public class ClientController : ControllerBase
 {
-    private readonly IValidator<ClientView> _clientViewValidator;
+    private readonly IValidator<ClientCreateRequest> _clientCreateValidator;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
+    private readonly IUserService _userService;
 
-    public ClientController(IValidator<ClientView> clientViewValidator, SportsContext context, IMapper mapper)
+    public ClientController(IValidator<ClientCreateRequest> clientCreateValidator, SportsContext context,
+        IMapper mapper, IUserService userService)
     {
-        _clientViewValidator = clientViewValidator;
+        _clientCreateValidator = clientCreateValidator;
         _context = context;
         _mapper = mapper;
+        _userService = userService;
     }
 
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteAsync(int id)
+    [HttpPost]
+    public async Task<IActionResult> CreateAsync([FromBody] ClientCreateRequest model)
     {
-        var client = await _context.Clients
-            .Where(c => c.Id == id)
-            .Include(c => c.User)
-            .FirstOrDefaultAsync();
+        var validationResult = await _clientCreateValidator.ValidateAsync(model);
 
-        if (client == null)
-        {
-            return NotFound(new Result
-            {
-                Message = "Client not found"
-            });
-        }
-
-        _context.Clients.Remove(client);
-        _context.Users.Remove(client.User);
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
+        if (!validationResult.IsValid)
         {
             return BadRequest(new Result
             {
-                Message = "Error has occurred while deleting a client"
-            });
-        }
-
-        return Ok();
-    }
-
-    [HttpPut("{id:int}")]
-    public async Task<IActionResult> EditAsync(int id, [FromBody] ClientView model)
-    {
-        if (id != model.Id)
-        {
-            return BadRequest(new Result
-            {
-                Message = "Client id mismatch"
-            });
-        }
-
-        var resultValidate = await _clientViewValidator.ValidateAsync(model);
-
-        if (!resultValidate.IsValid)
-        {
-            return BadRequest(new Result
-            {
-                Messages = resultValidate.Errors
+                Messages = validationResult.Errors
                     .Select(e => e.ErrorMessage)
                     .ToList()
             });
         }
 
-        var client = await _context.Clients
-            .Where(u => u.Id == id)
-            .Include(u => u.User)
-            .FirstOrDefaultAsync();
+        var registrationResult = await _userService.CreateClientAsync(model);
 
-        if (client == null)
+        if (!registrationResult.Success)
         {
-            return NotFound(new Result
-            {
-                Message = "Client not found"
-            });
-        }
-
-        _mapper.Map(model, client);
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            return BadRequest(new Result
-            {
-                Message = "Error has occurred while editing a client"
-            });
+            return BadRequest(registrationResult);
         }
 
         return Ok();
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> GetAsync()
-    {
-        return Ok(
-            (await _context.Clients
-                .Include(u => u.User)
-                .ToListAsync())
-            .Select(c => _mapper.Map<ClientView>(c))
-            .ToList()
-        );
-    }
-
-    [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetAsync(int id)
-    {
-        var client = await _context.Clients
-            .Where(c => c.Id == id)
-            .Include(u => u.User)
-            .FirstOrDefaultAsync();
-
-        if (client == null)
-        {
-            return NotFound(new Result
-            {
-                Message = "Client not found"
-            });
-        }
-
-        return Ok(_mapper.Map<ClientView>(client));
     }
 }

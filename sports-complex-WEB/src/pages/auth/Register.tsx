@@ -7,7 +7,7 @@ import backendAxios from '../../api/axios';
 import RegisterForm from '../../components/auth/register/RegisterForm';
 import AuthSuccess from '../../models/auth/AuthSuccess';
 import { RegisterScheme } from '../../models/auth/RegisterScheme';
-import Result, { ResultBase } from '../../models/Result';
+import Result, { resultOfError } from '../../models/Result';
 import { AuthContextStore } from '../../stores/AuthContextStore';
 
 type RegisterProperties = {
@@ -36,7 +36,7 @@ class Register extends Component<RegisterProperties, RegisterState> {
     };
 
     render() {
-        return this.props.store.isAuthenticated ? (
+        return this.state.redirectForEmailVerification ? (
             <Navigate to={this.props.redirectUrl} replace={this.props.replace} />
         ) : this.props.store.loading ? (
             <h1 className='text-center'>Loading...</h1>
@@ -77,7 +77,10 @@ class Register extends Component<RegisterProperties, RegisterState> {
                                         }
                                     })
                                     .catch((e) => {
-                                        this.setState({ ...this.state, result: new ResultBase(e) });
+                                        this.setState({
+                                            ...this.state,
+                                            result: resultOfError(e)
+                                        });
                                     });
                             }}
                         />

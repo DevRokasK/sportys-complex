@@ -4,15 +4,13 @@ import { Container, Row } from 'react-bootstrap';
 import { IUser } from '../../models/user/User';
 
 type DeleteFormProperties = {
+    onCancel: () => void;
+    onDelete: (user: IUser) => void;
     user: IUser;
 };
 
 class DeleteForm extends Component<DeleteFormProperties> {
     render() {
-        const handleDelete = () => {};
-
-        const handleCancel = () => {};
-
         return (
             <Container>
                 <Row>
@@ -25,22 +23,25 @@ class DeleteForm extends Component<DeleteFormProperties> {
                     <p>Are you sure you want to delete this user?</p>
                 </Row>
 
-                <Row className='d-flex flex-row w-100'>
+                <Row className='d-flex flex-row justify-content-between w-100 m-0 p-0'>
                     <button
                         autoFocus
-                        className='w-50 bg-accent-primary-hoverable'
-                        onClick={handleCancel}
+                        className='w-50 bg-accent-primary-hoverable fw-bold'
+                        onClick={this.props.onCancel}
                     >
-                        Cancel
+                        🚫 Cancel
                     </button>
 
-                    <button className='w-50 bg-accent-primary-hoverable' onClick={handleDelete}>
-                        Delete
+                    <button
+                        className='w-50 bg-accent-primary-hoverable fw-bold'
+                        onClick={() => this.props.onDelete(this.props.user)}
+                    >
+                        🗑️ Delete
                     </button>
                 </Row>
             </Container>
         );
-    };
+    }
 }
 
 export default DeleteForm;

@@ -1,17 +1,17 @@
 import { makeObservable, observable } from 'mobx';
 
-import { AuthContextStore } from './AuthContextStore';
+import { AuthContextStore, IAuthContext as IAuthContextStore } from './AuthContextStore';
 import ConfigurationStore, { IConfigurationStore } from './ConfigurationStore';
 import { ReservationStore } from './ReservationStore';
 import { RoomStore } from './RoomStore';
-import { UserStore } from './UserStore';
+import { IUserStore, UserStore } from './UserStore';
 
 export class RootStore {
-    @observable public authContextStore: AuthContextStore;
+    @observable public authContextStore: IAuthContextStore;
     public configurationStore: IConfigurationStore;
     @observable public reservationStore: ReservationStore;
     @observable public roomStore: RoomStore;
-    @observable public userStore: UserStore;
+    @observable public userStore: IUserStore;
 
     public constructor() {
         makeObservable(this);

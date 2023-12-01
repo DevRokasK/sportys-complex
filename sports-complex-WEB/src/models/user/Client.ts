@@ -1,7 +1,7 @@
 import { observable } from 'mobx';
 
 import { BaseItem } from '../BaseItem';
-import User from './User';
+import { IUser } from './User';
 
 interface IClient {
     blocked: boolean;
@@ -9,17 +9,16 @@ interface IClient {
     dateLastLogin: Date;
     dateRegister: Date;
     id: number;
-    user: User;
+    user: IUser;
 }
 
 class Client extends BaseItem implements IClient {
-  
     @observable public blocked: boolean;
     @observable public damageUnpaid: number;
     @observable public dateLastLogin: Date;
     @observable public dateRegister: Date;
     @observable public id: number;
-    @observable public user: User;
+    @observable public user: IUser;
 
     public constructor(client: IClient) {
         super();

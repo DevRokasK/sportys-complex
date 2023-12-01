@@ -20,7 +20,6 @@ import { UserReservations } from './pages/User_reservations';
 import { RootStore } from './stores/RootStore';
 
 class App extends Component {
-    
     private store: RootStore;
 
     constructor(properties: any) {
@@ -40,13 +39,23 @@ class App extends Component {
                             <Route path='/' element={<Home />} />
 
                             <Route path='/page' element={<Outlet />}>
-                                <Route path='auth/*' element={<AuthPageBoostrap store={this.store.authContextStore} />} />
+                                <Route
+                                    path='auth/*'
+                                    element={
+                                        <AuthPageBoostrap store={this.store.authContextStore} />
+                                    }
+                                />
 
                                 <Route path='home/*' element={<Home />} />
 
                                 <Route
                                     path='user/*'
-                                    element={<UserPageBootstrap store={this.store.authContextStore} />}
+                                    element={
+                                        <UserPageBootstrap
+                                            authContextStore={this.store.authContextStore}
+                                            userStore={this.store.userStore}
+                                        />
+                                    }
                                 />
 
                                 <Route

@@ -7,7 +7,7 @@ import { IClient } from './Client';
 interface IUser {
     administrator?: IAdministrator;
     avatarUrl: string;
-    birthDate: Date;
+    dateBirth: Date;
     client?: IClient;
     email: string;
     emailVerified?: boolean;
@@ -19,10 +19,9 @@ interface IUser {
 }
 
 class User extends BaseItem implements IUser {
-  
     @observable public administrator?: IAdministrator;
     @observable public avatarUrl: string;
-    @observable public birthDate: Date;
+    @observable public dateBirth: Date;
     @observable public client?: IClient;
     @observable public email: string;
     @observable public emailVerified?: boolean;
@@ -35,8 +34,10 @@ class User extends BaseItem implements IUser {
     public constructor(user: IUser) {
         super();
 
+        this.administrator = user.administrator;
         this.avatarUrl = user.avatarUrl;
-        this.birthDate = user.birthDate;
+        this.client = user.client;
+        this.dateBirth = user.dateBirth;
         this.email = user.email;
         this.emailVerified = user.emailVerified ?? false;
         this.id = user.id;

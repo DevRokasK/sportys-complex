@@ -170,6 +170,16 @@ namespace sports_complex_DOMAIN.Migrations
                         .IsUnique();
 
                     b.ToTable("Administrators");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "Kaunas",
+                            IBAN = "LT25688641516199914",
+                            PersonalCode = "39307145517",
+                            UserId = 1
+                        });
                 });
 
             modelBuilder.Entity("sports_complex_DOMAIN.Entities.Client", b =>
@@ -282,6 +292,28 @@ namespace sports_complex_DOMAIN.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("Users", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "5700f086-2e99-4dad-b235-be5815742553",
+                            DateBirth = new DateTime(1993, 12, 8, 0, 0, 0, 0, DateTimeKind.Local),
+                            Email = "admin@sportscontext.com",
+                            EmailConfirmed = true,
+                            FirstName = "Sports",
+                            LastName = "Complex",
+                            LockoutEnabled = false,
+                            NormalizedEmail = "ADMIN@SPORTSCONTEXT.COM",
+                            NormalizedUserName = "ADMIN",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==",
+                            PhoneNumber = "0000000000",
+                            PhoneNumberConfirmed = true,
+                            SecurityStamp = "9cf27822-5333-432e-b8ec-8906d1dc7535",
+                            TwoFactorEnabled = false,
+                            UserName = "Admin"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>

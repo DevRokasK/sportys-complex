@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using sports_complex_DOMAIN.Entities;
+using sports_complex_DOMAIN.Models.Auth;
 using sports_complex_DOMAIN.Models.User;
 
 namespace sports_complex_SERVICES.Mappers;
@@ -10,14 +11,20 @@ public class AdministratorMapper : Profile
     {
         CreateMap<AdministratorView, Administrator>()
             .ForMember(d => d.Address, o => o.MapFrom(s => s.Address))
-            .ForMember(d => d.IBAN, o => o.MapFrom(s => s.IBAN))
+            .ForMember(d => d.IBAN, o => o.MapFrom(s => s.BankNumber))
             .ForMember(d => d.PersonalCode, o => o.MapFrom(s => s.PersonalCode))
             .ForMember(d => d.User, o => o.MapFrom(s => s.User));
+
+        CreateMap<AdministratorCreateRequest, Administrator>()
+            .ForMember(d => d.Address, o => o.MapFrom(s => s.Address))
+            .ForMember(d => d.IBAN, o => o.MapFrom(s => s.BankNumber))
+            .ForMember(d => d.PersonalCode, o => o.MapFrom(s => s.PersonalCode))
+            .ForMember(d => d.User, o => o.MapFrom(s => ResolveUser(s.UserRegisterRequest, s.EmailConfirmed)));
 
         // User mapping would create circular mappings, so we need to extract Client & Administrator references from it
         CreateMap<Administrator, AdministratorView>()
             .ForMember(d => d.Address, o => o.MapFrom(s => s.Address))
-            .ForMember(d => d.IBAN, o => o.MapFrom(s => s.IBAN))
+            .ForMember(d => d.BankNumber, o => o.MapFrom(s => s.IBAN))
             .ForMember(d => d.Id, o => o.MapFrom(s => s.Id))
             .ForMember(d => d.PersonalCode, o => o.MapFrom(s => s.PersonalCode))
             .ForMember(d => d.User, o => o.MapFrom(s => ResolveUser(s.User)));
@@ -37,6 +44,23 @@ public class AdministratorMapper : Profile
                 Id = model.Id,
                 LastName = model.LastName,
                 PhoneNumber = model.PhoneNumber,
+                UserName = model.UserName
+            };
+    }
+
+    private static User? ResolveUser(RegisterRequest? model, bool emailConfirmed)
+    {
+        return model is null
+            ? null
+            : new User
+            {
+                AvatarUrl = model.AvatarUrl,
+                DateBirth = model.DateBirth,
+                Email = model.Email,
+                EmailConfirmed = emailConfirmed,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                PhoneNumber = model.Phone,
                 UserName = model.UserName
             };
     }

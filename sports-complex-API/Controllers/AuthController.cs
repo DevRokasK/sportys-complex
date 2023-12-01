@@ -112,11 +112,6 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> LoginAsync([FromBody] LoginRequest model)
     {
-        if (model is null)
-        {
-            return BadRequest();
-        }
-
         var result = await _userLoginValidator.ValidateAsync(model);
 
         if (!result.IsValid)
@@ -199,7 +194,6 @@ public class AuthController : ControllerBase
         return Ok();
     }
 
-    [Authorize]
     [HttpPost("refresh")]
     public async Task<IActionResult> RefreshTokenAsync()
     {
@@ -226,11 +220,6 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> RegisterAsync([FromBody] RegisterRequest model)
     {
-        if (model is null)
-        {
-            return BadRequest();
-        }
-
         var resultValidate = await _clientRegisterValidator.ValidateAsync(model);
 
         if (!resultValidate.IsValid)

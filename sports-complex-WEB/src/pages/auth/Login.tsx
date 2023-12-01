@@ -7,7 +7,7 @@ import backendAxios from '../../api/axios';
 import LoginForm from '../../components/auth/login/LoginForm';
 import AuthSuccess from '../../models/auth/AuthSuccess';
 import { LoginScheme } from '../../models/auth/LoginScheme';
-import Result, { ResultBase } from '../../models/Result';
+import Result, { resultOfError } from '../../models/Result';
 import { AuthContextStore } from '../../stores/AuthContextStore';
 
 type LoginProperties = {
@@ -83,7 +83,10 @@ class Login extends Component<LoginProperties, LoginState> {
                                         }
                                     })
                                     .catch((e) => {
-                                        this.setState({ ...this.state, result: new ResultBase(e) });
+                                        this.setState({
+                                            ...this.state,
+                                            result: resultOfError(e)
+                                        });
                                     });
                             }}
                         />

@@ -76,6 +76,15 @@ class AuthContextStore extends BaseItem implements IAuthContext {
         if (!this.user.avatarUrl) {
             this.user.avatarUrl = `${this.configurationStore.DEFAULT_AVATAR_URL}`;
         }
+
+        if (this.user.client) {
+            this.user.client.dateLastLogin = new Date(this.user.client.dateLastLogin);
+            this.user.client.dateRegister = new Date(this.user.client.dateRegister);
+        }
+
+        if (this.user.dateBirth) {
+            this.user.dateBirth = new Date(this.user.dateBirth);
+        }
     }
 
     private assignInterceptors(axios: AxiosInstance): void {
@@ -244,7 +253,7 @@ class AuthContextStore extends BaseItem implements IAuthContext {
                 }
 
                 backendAxios
-                    .get<string>("/auth/refresh")
+                    .post<string>("/auth/refresh")
                     .then((r) => onRefresh(r.data))
                     .catch(onError);
             });

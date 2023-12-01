@@ -1,10 +1,11 @@
+import { observer } from 'mobx-react';
 import { ChangeEvent, Component } from 'react';
 import { CloseButton, Row, Table } from 'react-bootstrap';
 
 import {
-    Input, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow
+    TableBody, TableCell, TableHeader, TableHeaderCell, TableRow
 } from '@fluentui/react-components';
-import { Dialog, DialogContent, IconButton } from '@mui/material';
+import { Dialog, DialogContent, IconButton, Input } from '@mui/material';
 
 import CreateForm from '../../components/user/CreateForm';
 import UserRow from '../../components/user/UserRow';
@@ -20,7 +21,6 @@ type UsersState = {
 };
 
 class Users extends Component<UsersProperties, UsersState> {
-
     constructor(properties: UsersProperties) {
         super(properties);
 
@@ -28,6 +28,8 @@ class Users extends Component<UsersProperties, UsersState> {
             creatingNew: false,
             input: ""
         };
+
+        this.props.store.load();
     }
 
     changeInput = (event: ChangeEvent<HTMLInputElement>) => {
@@ -58,48 +60,58 @@ class Users extends Component<UsersProperties, UsersState> {
                 </Row>
 
                 <Row className='d-flex h-75 mh-75 w-100 flex-column justify-content-center align-items-center bg-accent-light rounded-1'>
-                    <div className='d-flex row w-75'>
-                        <div className='w-25 bg-accent-primary p-1 rounded-1'>
-                            <Input
-                                className='w-100'
-                                placeholder='Search username...'
-                                type='text'
-                                onChange={this.changeInput}
-                            />
+                    {(this.props.store.loading && (
+                        <div className='d-flex w-75 justify-content-center align-items-center'>
+                            <h1>Loading...</h1>
                         </div>
+                    )) || (
+                        <>
+                            <div className='d-flex row w-75'>
+                                <div className='w-25 d-flex flex-row align-items-center bg-accent-primary p-1 rounded-1'>
+                                    <Input
+                                        className='w-100'
+                                        placeholder='🔍 Search username...'
+                                        type='text'
+                                        onChange={this.changeInput}
+                                    />
+                                </div>
 
-                        <div className='d-flex w-75 justify-content-end'>
-                            <button
-                                className='d-flex w-25 justify-content-center align-items-center bg-accent-primary-hoverable p-1 rounded-1'
-                                onClick={this.openDialog}
-                            >
-                                Create New
-                            </button>
-                        </div>
-                    </div>
+                                <div className='d-flex w-75 justify-content-end'>
+                                    <button
+                                        className='d-flex w-25 justify-content-center align-items-center bg-accent-primary-hoverable p-1 rounded-1 fw-bold'
+                                        onClick={this.openDialog}
+                                    >
+                                        📌 Create New
+                                    </button>
+                                </div>
+                            </div>
 
-                    <Table className='w-75 mt-3' striped bordered hover>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHeaderCell>First Name</TableHeaderCell>
-                                <TableHeaderCell>Last Name</TableHeaderCell>
-                                <TableHeaderCell>Username</TableHeaderCell>
-                                <TableHeaderCell>Email</TableHeaderCell>
-                                <TableHeaderCell>Birth Date</TableHeaderCell>
-                                <TableHeaderCell>Actions</TableHeaderCell>
-                            </TableRow>
-                        </TableHeader>
+                            <Table className='w-75 mt-3' striped bordered hover>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHeaderCell>First Name</TableHeaderCell>
+                                        <TableHeaderCell>Last Name</TableHeaderCell>
+                                        <TableHeaderCell>Username</TableHeaderCell>
+                                        <TableHeaderCell>Email</TableHeaderCell>
+                                        <TableHeaderCell>Birth Date</TableHeaderCell>
+                                        <TableHeaderCell>Actions</TableHeaderCell>
+                                    </TableRow>
+                                </TableHeader>
 
-                        <TableBody>
-                            {values.length > 0 ? (
-                                values.map((user) => <UserRow key={user.userName} user={user} />)
-                            ) : (
-                                <TableRow>
-                                    <TableCell colSpan={6}>No users found</TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                                <TableBody>
+                                    {values.length > 0 ? (
+                                        values.map((user) => (
+                                            <UserRow key={user.userName} user={user} store={this.props.store} />
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell colSpan={6}>No users found</TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </>
+                    )}
                 </Row>
 
                 <Dialog open={this.state.creatingNew} onClose={this.closeDialog}>
@@ -116,7 +128,7 @@ class Users extends Component<UsersProperties, UsersState> {
                 </Dialog>
             </>
         );
-    };
+    }
 }
 
-export default Users;
+export default observer(Users);

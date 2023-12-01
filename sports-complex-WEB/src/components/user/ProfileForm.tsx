@@ -9,6 +9,7 @@ type ProfileFormProperties = {
 
 class ProfileForm extends Component<ProfileFormProperties> {
     render() {
+        const unknown = <span className='text-danger'>N/A</span>;
         const user = this.props.user;
 
         return (
@@ -22,7 +23,11 @@ class ProfileForm extends Component<ProfileFormProperties> {
                 <div className='h-75 d-flex flex-column justify-content-center'>
                     <Row className='bg-accent-primary h-75 w-100 p-3 rounded'>
                         <Col className='d-flex w-50 h-100 align-items-center justify-content-center'>
-                            <Image className='h-50 w-25 p-3 bg-accent-light' src={user.avatarUrl} roundedCircle />
+                            <Image
+                                className='h-50 w-25 p-3 bg-accent-light'
+                                src={user.avatarUrl}
+                                roundedCircle
+                            />
                         </Col>
 
                         <Col className='d-flex w-25 flex-column align-items-start justify-content-center'>
@@ -43,11 +48,11 @@ class ProfileForm extends Component<ProfileFormProperties> {
                                 </li>
 
                                 <li>
-                                    <strong>First Name:</strong> {user.firstName || "N/A"}
+                                    <strong>First Name:</strong> {user.firstName ?? unknown}
                                 </li>
 
                                 <li>
-                                    <strong>Last Name:</strong> {user.lastName || "N/A"}
+                                    <strong>Last Name:</strong> {user.lastName ?? unknown}
                                 </li>
 
                                 <li>
@@ -62,17 +67,17 @@ class ProfileForm extends Component<ProfileFormProperties> {
                                     <ul>
                                         <li>
                                             <strong>Last Login:</strong>{" "}
-                                            {user.client.dateLastLogin.toLocaleTimeString()}
+                                            {user.client.dateLastLogin.toUTCString()}
                                         </li>
 
                                         <li>
                                             <strong>Register Date:</strong>{" "}
-                                            {user.client.dateRegister.toLocaleTimeString()}
+                                            {user.client.dateRegister.toUTCString()}
                                         </li>
 
                                         <li>
                                             <strong>Damage Unpaid:</strong>{" "}
-                                            {user.client.damageUnpaid}
+                                            {user.client.damageUnpaid} €
                                         </li>
                                     </ul>
                                 </>
@@ -88,7 +93,8 @@ class ProfileForm extends Component<ProfileFormProperties> {
                                         </li>
 
                                         <li>
-                                            <strong>IBAN:</strong> {user.administrator.IBAN}
+                                            <strong>Bank Number:</strong>{" "}
+                                            {user.administrator.bankNumber}
                                         </li>
 
                                         <li>

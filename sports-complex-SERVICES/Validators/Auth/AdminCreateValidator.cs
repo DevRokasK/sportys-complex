@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using sports_complex_DOMAIN.Models.Auth;
+using sports_complex_DOMAIN.Models.User;
 
 namespace sports_complex_SERVICES.Validators.Auth;
 
@@ -13,7 +14,7 @@ public class AdminCreateValidator : AbstractValidator<AdministratorCreateRequest
             .MinimumLength(3)
             .WithMessage("Address must be at least 3 characters");
 
-        RuleFor(a => a.IBAN)
+        RuleFor(a => a.BankNumber)
             .NotEmpty()
             .WithMessage("IBAN is required")
             .MinimumLength(15)

@@ -12,5 +12,5 @@ public class ClientView
 
     public int Id { get; set; }
 
-    public UserView User { get; set; }
+    public UserView? User { get; set; }
 }

@@ -13,7 +13,7 @@ public class AdministratorViewValidator : AbstractValidator<AdministratorView>
             .MinimumLength(3)
             .WithMessage("Address must be at least 3 characters");
 
-        RuleFor(a => a.IBAN)
+        RuleFor(a => a.BankNumber)
             .NotEmpty()
             .WithMessage("IBAN is required")
             .MinimumLength(15)

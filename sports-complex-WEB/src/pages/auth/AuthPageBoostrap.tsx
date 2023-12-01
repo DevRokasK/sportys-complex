@@ -56,19 +56,13 @@ class AuthPageBootstrap extends Component<AuthPageBootstrapProperties> {
                         </>
                     )}
 
-                    {this.props.store.isAuthenticated && (
-                        <>
-                            <Route
-                                path='/logout'
-                                element={
-                                    <Logout
-                                        redirectUrl='/page/home'
-                                        replace={true}
-                                        store={this.props.store}
-                                    />
-                                }
-                            />
-                        </>
+                    {(this.props.store.isAuthenticated && (
+                        <Route path='/logout' element={<Logout store={this.props.store} />} />
+                    )) || (
+                        <Route
+                            path='*'
+                            element={<Navigate to={"/page/auth/login"} replace={true} />}
+                        />
                     )}
 
                     <Route path='*' element={<Navigate to={"/page/home"} replace={true} />} />
