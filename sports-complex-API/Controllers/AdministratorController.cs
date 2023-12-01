@@ -17,13 +17,13 @@ namespace sports_complex_API.Controllers;
 [Authorize(Roles = Role.Administrator)]
 public class AdministratorController : ControllerBase
 {
-    private readonly IValidator<AdministratorCreate> _adminCreateValidator;
+    private readonly IValidator<AdministratorCreateRequest> _adminCreateValidator;
     private readonly IValidator<AdministratorView> _adminViewValidator;
     private readonly IAuthService _authService;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
 
-    public AdministratorController(IValidator<AdministratorCreate> adminCreateValidator,
+    public AdministratorController(IValidator<AdministratorCreateRequest> adminCreateValidator,
         IValidator<AdministratorView> adminViewValidator, IAuthService authService,
         SportsContext context, IMapper mapper)
     {
@@ -35,7 +35,7 @@ public class AdministratorController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateAsync([FromBody] AdministratorCreate model)
+    public async Task<IActionResult> CreateAsync([FromBody] AdministratorCreateRequest model)
     {
         if (model is null)
         {
@@ -61,7 +61,7 @@ public class AdministratorController : ControllerBase
             return BadRequest(resultRegister);
         }
 
-        return Ok(new AuthSuccess
+        return Ok(new AuthSuccessResponse
         {
             TokenJwt = _authService.GenerateJwtToken(resultRegister.Value!),
             User = _mapper.Map<UserView>(resultRegister.Value)

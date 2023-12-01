@@ -12,7 +12,7 @@ public interface IAuthService
     
     Task<Result<UserTokenMapped>> RefreshTokenAsync(string token, string userName);
 
-    Task<Result<User>> RegisterAdminAsync(AdministratorCreate model);
+    Task<Result<User>> RegisterAdminAsync(AdministratorCreateRequest model);
 
-    Task<Result<UserTokenMapped>> RegisterAsync(ClientRegister model);
+    Task<Result<UserTokenMapped>> RegisterAsync(RegisterRequest model);
 }

@@ -6,9 +6,9 @@ import { TableCell, TableRow } from '@fluentui/react-components';
 import { Dialog, DialogContent, IconButton } from '@mui/material';
 
 import { IUser } from '../../models/user/User';
-import DeleteForm from './forms/DeleteForm';
-import EditForm from './forms/EditForm';
-import ViewForm from './forms/ViewForm';
+import DeleteForm from './DeleteForm';
+import EditForm from './EditForm';
+import ViewForm from './ViewForm';
 
 const actionType = ["view", "edit", "delete", "none"] as const;
 
@@ -34,20 +34,20 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
     }
 
     handleClose = () => {
-        this.setState((s) => ({ action: "none", open: false }));
+        this.setState(() => ({ action: "none", open: false }));
     };
 
     handleOpen = (action: ActionType) => {
-        this.setState((s) => ({ action: action, open: true }));
+        this.setState(() => ({ action: action, open: true }));
     };
 
     render() {
         return (
             <>
-                <TableRow key={this.props.user.username}>
-                    <TableCell>{this.props.user.name}</TableCell>
-                    <TableCell>{this.props.user.surname}</TableCell>
-                    <TableCell>{this.props.user.username}</TableCell>
+                <TableRow key={this.props.user.userName}>
+                    <TableCell>{this.props.user.firstName}</TableCell>
+                    <TableCell>{this.props.user.lastName}</TableCell>
+                    <TableCell>{this.props.user.userName}</TableCell>
                     <TableCell>{this.props.user.email}</TableCell>
 
                     <TableCell>

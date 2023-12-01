@@ -2,7 +2,7 @@
 
 namespace sports_complex_DOMAIN.Models.Auth;
 
-public class AuthSuccess
+public class AuthSuccessResponse
 {
     public string TokenJwt { get; set; }
 

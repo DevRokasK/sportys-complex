@@ -1,6 +1,6 @@
 ﻿namespace sports_complex_DOMAIN.Models.Auth;
 
-public class ClientRegister
+public class RegisterRequest
 {
     public string? AvatarUrl { get; set; }
 

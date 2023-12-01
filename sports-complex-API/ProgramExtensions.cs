@@ -27,6 +27,19 @@ public static class ProgramExtensions
     public static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)
     {
         services
+            .AddCors(o =>
+            {
+                o.AddDefaultPolicy(
+                    b => b
+                        .WithOrigins(
+                            "http://localhost:3000",
+                            "http://127.0.0.1:3000"
+                        )
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials()
+                );
+            })
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(o =>
             {
@@ -103,6 +116,7 @@ public static class ProgramExtensions
     {
         app
             .UseHttpsRedirection()
+            .UseCors()
             .UseAuthentication()
             .UseAuthorization();
 

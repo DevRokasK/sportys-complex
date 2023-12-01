@@ -1,6 +1,6 @@
 ﻿namespace sports_complex_DOMAIN.Models.Auth;
 
-public class UserLogin
+public class LoginRequest
 {
     public string? Email { get; set; }
 

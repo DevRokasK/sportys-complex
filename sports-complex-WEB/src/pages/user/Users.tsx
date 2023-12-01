@@ -6,7 +6,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog, DialogContent, IconButton } from '@mui/material';
 
-import CreateForm from '../../components/user/forms/CreateForm';
+import CreateForm from '../../components/user/CreateForm';
 import UserRow from '../../components/user/UserRow';
 import UserStore from '../../stores/UserStore';
 
@@ -49,7 +49,7 @@ class Users extends Component<UsersProperties, UsersState> {
     };
 
     render() {
-        const values = this.props.store.users.filter((u) => this.isSimilar(u.username));
+        const values = this.props.store.users.filter((u) => this.isSimilar(u.userName));
 
         return (
             <>
@@ -81,8 +81,8 @@ class Users extends Component<UsersProperties, UsersState> {
                     <Table className='w-75 mt-3' striped bordered hover>
                         <TableHeader>
                             <TableRow>
-                                <TableHeaderCell>Name</TableHeaderCell>
-                                <TableHeaderCell>Surname</TableHeaderCell>
+                                <TableHeaderCell>First Name</TableHeaderCell>
+                                <TableHeaderCell>Last Name</TableHeaderCell>
                                 <TableHeaderCell>Username</TableHeaderCell>
                                 <TableHeaderCell>Email</TableHeaderCell>
                                 <TableHeaderCell>Birth Date</TableHeaderCell>
@@ -92,7 +92,7 @@ class Users extends Component<UsersProperties, UsersState> {
 
                         <TableBody>
                             {values.length > 0 ? (
-                                values.map((user) => <UserRow key={user.username} user={user} />)
+                                values.map((user) => <UserRow key={user.userName} user={user} />)
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={6}>No users found</TableCell>

@@ -9,10 +9,10 @@ import { Link } from 'react-router-dom';
 
 import { Divider } from '@fluentui/react-components';
 
-import AuthStore from '../../stores/AuthStore';
+import { AuthContextStore } from '../../stores/AuthContextStore';
 
 type SidebarProperties = {
-    store: AuthStore;
+    store: AuthContextStore;
 };
 
 type SidebarState = {
@@ -20,21 +20,29 @@ type SidebarState = {
 };
 
 class Sidebar extends Component<SidebarProperties, SidebarState> {
+    constructor(properties: SidebarProperties) {
+        super(properties);
 
-    state: SidebarState = {
-        collapsed: false
-    };
+        this.state = {
+            collapsed: localStorage.getItem("sd-state-collapse") === "true" || false
+        };
+    }
 
     toggle = () => {
-        this.setState((x) => ({ collapsed: !x.collapsed }));
+        this.setState((x) => {
+            localStorage.setItem("sd-state-collapse", (!this.state.collapsed).toString());
+
+            return { collapsed: !x.collapsed };
+        });
     };
 
     render() {
         return (
             <SidebarComponent
-                collapsed={this.state.collapsed}
                 breakPoint={"sm"}
                 className='sidebar'
+                collapsed={this.state.collapsed}
+                transitionDuration={500}
             >
                 <div className='part'>
                     <div className='ceiling'>
@@ -46,7 +54,7 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
 
                         <Divider />
 
-                        <Menu>
+                        <Menu closeOnClick={true}>
                             <MenuItem icon={<FaHome />} component={<Link to='/page/home' />}>
                                 Home
                             </MenuItem>
@@ -58,32 +66,33 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
                                 Rooms
                             </MenuItem>
 
-                            {(this.props.store.context.isAuthenticated && this.props.store.context.getUser.emailVerified && (
-                                <SubMenu label='Reservations' icon={<FaCalendarAlt />}>
-                                    <MenuItem
-                                        icon={<FaCalendarCheck />}
-                                        component={<Link to='/page/reservations_all' />}
-                                    >
-                                        All reservations
-                                    </MenuItem>
-
-                                    <MenuItem
-                                        icon={<FaBookOpen />}
-                                        component={<Link to='/page/reservations' />}
-                                    >
-                                        Your reservations
-                                    </MenuItem>
-
-                                    {this.props.store.context.isAdmin && (
+                            {(this.props.store.isAuthenticated &&
+                                this.props.store.getUser.emailVerified && (
+                                    <SubMenu label='Reservations' icon={<FaCalendarAlt />}>
                                         <MenuItem
-                                            icon={<FaBookmark />}
-                                            component={<Link to='/page/reservation_create' />}
+                                            icon={<FaCalendarCheck />}
+                                            component={<Link to='/page/reservations_all' />}
                                         >
-                                            Create a reservation
+                                            All reservations
                                         </MenuItem>
-                                    )}
-                                </SubMenu>
-                            )) || (
+
+                                        <MenuItem
+                                            icon={<FaBookOpen />}
+                                            component={<Link to='/page/reservations' />}
+                                        >
+                                            Your reservations
+                                        </MenuItem>
+
+                                        {this.props.store.isAdmin && (
+                                            <MenuItem
+                                                icon={<FaBookmark />}
+                                                component={<Link to='/page/reservation_create' />}
+                                            >
+                                                Create a reservation
+                                            </MenuItem>
+                                        )}
+                                    </SubMenu>
+                                )) || (
                                 <MenuItem
                                     icon={<FaCalendarCheck />}
                                     component={<Link to='/page/reservations_all' />}
@@ -92,7 +101,7 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
                                 </MenuItem>
                             )}
 
-                            {this.props.store.context.isAdmin && (
+                            {this.props.store.isAdmin && (
                                 <>
                                     <MenuItem
                                         icon={<FaPeopleArrows />}
@@ -117,8 +126,8 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
                     <div className='ground'>
                         <Divider />
 
-                        <Menu>
-                            {this.props.store.context.isAuthenticated ? (
+                        <Menu closeOnClick={true}>
+                            {this.props.store.isAuthenticated ? (
                                 <>
                                     <SubMenu label='Profile' icon={<FaHeadSideMask />}>
                                         <MenuItem
@@ -130,7 +139,7 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
 
                                         <MenuItem
                                             icon={<FaDoorClosed />}
-                                            component={<Link to='/page/user/logout' />}
+                                            component={<Link to='/page/auth/logout' />}
                                         >
                                             Logout
                                         </MenuItem>
@@ -139,7 +148,7 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
                             ) : (
                                 <MenuItem
                                     icon={<FaUser />}
-                                    component={<Link to='/page/user/login' />}
+                                    component={<Link to='/page/auth/login' />}
                                 >
                                     Login or Register
                                 </MenuItem>

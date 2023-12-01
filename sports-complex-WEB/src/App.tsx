@@ -4,6 +4,7 @@ import { Outlet, Route, Routes } from 'react-router-dom';
 import Footer from './components/page-content/Footer';
 import Sidebar from './components/page-content/Sidebar';
 import { AllReservations } from './pages/All_reservations';
+import AuthPageBoostrap from './pages/auth/AuthPageBoostrap';
 import { CreateReservation } from './pages/Create_reservation';
 import { EditRoom } from './pages/EditRoom';
 import { Home } from './pages/Home';
@@ -14,7 +15,7 @@ import { NewReviewForm } from './pages/review/New';
 import { ReviewRaport } from './pages/Reviews';
 import { RoomInfo } from './pages/Room';
 import { Rooms } from './pages/Rooms';
-import UserLayout from './pages/user/UserLayout';
+import UserPageBootstrap from './pages/user/UserPageBootstrap';
 import { UserReservations } from './pages/User_reservations';
 import { RootStore } from './stores/RootStore';
 
@@ -31,7 +32,7 @@ class App extends Component {
     public render(): ReactNode {
         return (
             <div className={"app"}>
-                <Sidebar store={this.store.authStore} />
+                <Sidebar store={this.store.authContextStore} />
 
                 <main className='main'>
                     <div className={"content"}>
@@ -39,11 +40,13 @@ class App extends Component {
                             <Route path='/' element={<Home />} />
 
                             <Route path='/page' element={<Outlet />}>
+                                <Route path='auth/*' element={<AuthPageBoostrap store={this.store.authContextStore} />} />
+
                                 <Route path='home/*' element={<Home />} />
 
                                 <Route
                                     path='user/*'
-                                    element={<UserLayout store={this.store.userStore} />}
+                                    element={<UserPageBootstrap store={this.store.authContextStore} />}
                                 />
 
                                 <Route

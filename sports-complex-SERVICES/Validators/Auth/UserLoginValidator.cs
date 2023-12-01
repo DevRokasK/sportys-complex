@@ -3,7 +3,7 @@ using sports_complex_DOMAIN.Models.Auth;
 
 namespace sports_complex_SERVICES.Validators.Auth;
 
-public class UserLoginValidator : AbstractValidator<UserLogin>
+public class UserLoginValidator : AbstractValidator<LoginRequest>
 {
     public UserLoginValidator()
     {

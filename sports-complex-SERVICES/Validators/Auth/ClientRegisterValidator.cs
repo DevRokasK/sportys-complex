@@ -3,7 +3,7 @@ using sports_complex_DOMAIN.Models.Auth;
 
 namespace sports_complex_SERVICES.Validators.Auth;
 
-public class ClientRegisterValidator : AbstractValidator<ClientRegister>
+public class ClientRegisterValidator : AbstractValidator<RegisterRequest>
 {
     public ClientRegisterValidator()
     {

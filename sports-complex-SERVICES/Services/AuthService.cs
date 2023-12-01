@@ -95,7 +95,7 @@ public class AuthService : IAuthService
         });
     }
 
-    public async Task<Result<User>> RegisterAdminAsync(AdministratorCreate model)
+    public async Task<Result<User>> RegisterAdminAsync(AdministratorCreateRequest model)
     {
         var user = new User
         {
@@ -164,7 +164,7 @@ public class AuthService : IAuthService
         }
     }
 
-    public async Task<Result<UserTokenMapped>> RegisterAsync(ClientRegister model)
+    public async Task<Result<UserTokenMapped>> RegisterAsync(RegisterRequest model)
     {
         var user = new User
         {

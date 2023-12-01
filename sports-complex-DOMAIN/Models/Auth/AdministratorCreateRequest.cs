@@ -1,6 +1,6 @@
 ﻿namespace sports_complex_DOMAIN.Models.Auth;
 
-public class AdministratorCreate
+public class AdministratorCreateRequest
 {
     public string Address { get; set; }
 
@@ -8,5 +8,5 @@ public class AdministratorCreate
 
     public string PersonalCode { get; set; }
 
-    public ClientRegister Client { get; set; }
+    public RegisterRequest Client { get; set; }
 }

@@ -1,6 +1,6 @@
 import { Component } from 'react';
 
-import ProfileForm from '../../components/user/forms/ProfileForm';
+import ProfileForm from '../../components/user/ProfileForm';
 import { IUser } from '../../models/user/User';
 
 type ProfileProperties = {

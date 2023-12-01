@@ -21,21 +21,21 @@ namespace sports_complex_API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
-    private readonly IValidator<ClientRegister> _clientRegisterValidator;
+    private readonly IValidator<RegisterRequest> _clientRegisterValidator;
     private readonly IConfiguration _configuration;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
-    private readonly IValidator<UserLogin> _userLoginValidator;
+    private readonly IValidator<LoginRequest> _userLoginValidator;
 
     public AuthController(
         IAuthService authService,
-        IValidator<ClientRegister> clientRegisterValidator,
+        IValidator<RegisterRequest> clientRegisterValidator,
         IConfiguration configuration,
         SportsContext context,
         IMapper mapper,
         UserManager<User> userManager,
-        IValidator<UserLogin> userLoginValidator
+        IValidator<LoginRequest> userLoginValidator
     )
     {
         _authService = authService;
@@ -79,9 +79,38 @@ public class AuthController : ControllerBase
 
         return Ok();
     }
+    
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> GetUserFromRequestAsync()
+    {
+        var userName = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (userName is null)
+        {
+            return BadRequest();
+        }
+
+        var user = await _context.Users
+            .Where(u => u.UserName == userName)
+            .Include(u => u.Administrator)
+            .Include(u => u.Client)
+            .FirstOrDefaultAsync();
+
+        if (user is null)
+        {
+            return BadRequest();
+        }
+
+        return Ok(new AuthSuccessResponse
+        {
+            TokenJwt = _authService.GenerateJwtToken(user),
+            User = _mapper.Map<UserView>(user)
+        });
+    }
 
     [HttpPost("login")]
-    public async Task<IActionResult> LoginAsync([FromBody] UserLogin model)
+    public async Task<IActionResult> LoginAsync([FromBody] LoginRequest model)
     {
         if (model is null)
         {
@@ -118,7 +147,7 @@ public class AuthController : ControllerBase
 
         var tokenRefresh = new TokenRefresh
         {
-            Expires = user.TokenRefreshExpires!.Value,
+            Expires = user.TokenRefreshExpires,
             Token = user.TokenRefresh!
         };
 
@@ -134,11 +163,40 @@ public class AuthController : ControllerBase
 
         PutRefreshTokenToCookies(tokenRefresh);
 
-        return Ok(new AuthSuccess
+        return Ok(new AuthSuccessResponse
         {
             TokenJwt = _authService.GenerateJwtToken(user),
             User = _mapper.Map<UserView>(user)
         });
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> LogoutAsync()
+    {
+        var userName = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var tokenRefresh = HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!];
+
+        if (userName is null || tokenRefresh is null)
+        {
+            return BadRequest();
+        }
+        
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
+        
+        if (user is null || user.TokenRefresh != tokenRefresh)
+        {
+            return BadRequest();
+        }
+        
+        user.TokenRefresh = null;
+        user.TokenRefreshExpires = null;
+        
+        await _context.SaveChangesAsync();
+        
+        Response.Cookies.Delete(_configuration["Jwt:RefreshTokenId"]!);
+        
+        return Ok();
     }
 
     [Authorize]
@@ -162,14 +220,11 @@ public class AuthController : ControllerBase
 
         PutRefreshTokenToCookies(result.Value!.TokenRefresh);
 
-        return Ok(new TokenJwt
-        {
-            Token = _authService.GenerateJwtToken(result.Value!.User)
-        });
+        return Ok(_authService.GenerateJwtToken(result.Value!.User));
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> RegisterAsync([FromBody] ClientRegister model)
+    public async Task<IActionResult> RegisterAsync([FromBody] RegisterRequest model)
     {
         if (model is null)
         {
@@ -199,7 +254,7 @@ public class AuthController : ControllerBase
 
         var user = resultRegister.Value!.User;
 
-        return Ok(new AuthSuccess
+        return Ok(new AuthSuccessResponse
         {
             TokenJwt = _authService.GenerateJwtToken(user),
             User = _mapper.Map<UserView>(user)
@@ -210,8 +265,10 @@ public class AuthController : ControllerBase
     {
         Response.Cookies.Append(_configuration["Jwt:RefreshTokenId"]!, token.Token!, new CookieOptions
         {
+            Expires = token.Expires,
             HttpOnly = true,
-            Expires = token.Expires
+            SameSite = SameSiteMode.Lax,
+            Secure = true
         });
     }
 }
