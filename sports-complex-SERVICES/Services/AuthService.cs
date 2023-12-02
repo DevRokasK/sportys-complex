@@ -164,18 +164,7 @@ public class AuthService : IAuthService
                 .Include(u => u.Client)
                 .First();
 
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-
-            await _emailService.SendEmailAsync(
-                client.User.Email!,
-                "[SPORTS-COMPLEX] Confirm your email",
-                $"""
-                 Please confirm your account by <a href='
-                 {HtmlEncoder.Default.Encode($"https://localhost:8088/api/auth/confirmEmail?id={client.Id}&code={code}")}
-                 '>clicking here</a>.
-                 """
-            );
+            await SendEmailConfirmationTokenAsync(user);
 
             return Result<UserTokenMapped>.Ok(new UserTokenMapped
             {
@@ -201,5 +190,31 @@ public class AuthService : IAuthService
 
             return Result<UserTokenMapped>.Failure(exception.Message);
         }
+    }
+
+    public async Task SendEmailConfirmationTokenAsync(User user)
+    {
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+        var url = HtmlEncoder.Default.Encode(
+            $"https://localhost:8088/api/auth/confirmEmail?id={user.Id}&code={code}");
+
+        await _emailService.SendEmailAsync(
+            user.Email!,
+            "[SPORTS-COMPLEX] Welcome! Please, confirm your account",
+            $"""
+             <h1>Welcome to SPORTS-COMPLEX!</h1>
+
+             <p>
+                 Please confirm your account by <a href='{url}'>clicking here</a>. If you can't click on the link,
+                 please copy and paste the following URL in your browser: {url}
+             </p>
+
+             <p>
+                 If you didn't register on our website, please ignore this message. Have a nice day! 🏀
+             </p>
+             """
+        );
     }
 }

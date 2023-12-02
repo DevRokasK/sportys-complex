@@ -2,13 +2,13 @@ import { AxiosInstance } from 'axios';
 import { action, computed, makeObservable, observable, runInAction } from 'mobx';
 
 import AuthSuccess from '../models/auth/AuthSuccess';
-import { BaseItem } from '../models/BaseItem';
+import { BaseItem, IBaseItem } from '../models/BaseItem';
 import { IUser } from '../models/user/User';
 import backendAxios from '../services/axios';
 import { IConfigurationStore } from './ConfigurationStore';
 import { IUserStore } from './UserStore';
 
-interface IAuthContext {
+interface IAuthContextStore extends IBaseItem {
     /**
      * @returns the JWT token if authenticated, undefined otherwise
      */
@@ -50,7 +50,7 @@ interface IAuthContext {
     performLogout(): void;
 }
 
-class AuthContextStore extends BaseItem implements IAuthContext {
+class AuthContextStore extends BaseItem implements IAuthContextStore {
     private configurationStore: IConfigurationStore;
     private userStore: IUserStore;
 
@@ -255,4 +255,4 @@ class AuthContextStore extends BaseItem implements IAuthContext {
 
 export { AuthContextStore };
 export default AuthContextStore;
-export type { IAuthContext };
+export type { IAuthContextStore };

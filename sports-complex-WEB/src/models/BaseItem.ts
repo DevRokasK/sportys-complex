@@ -1,6 +1,12 @@
 import { action, observable } from 'mobx';
 
-export class BaseItem {
+interface IBaseItem {
+    loading: boolean;
+    startLoading(): void;
+    endLoading(): void;
+}
+
+export class BaseItem implements IBaseItem {
     @observable public loading: boolean = false;
 
     @action
@@ -13,3 +19,6 @@ export class BaseItem {
         this.loading = false;
     }
 }
+
+export default BaseItem;
+export type { IBaseItem };

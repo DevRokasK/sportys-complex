@@ -41,18 +41,24 @@ class ProfileForm extends Component<ProfileFormProperties> {
                                 <li>
                                     <strong>Email:</strong> {user.email}
                                     {!user.emailVerified && (
-                                        <p className='small'>
-                                            ❌ Verify your email to fully unlock our system
-                                        </p>
+                                        <>
+                                            <br />
+
+                                            <span className='small'>
+                                                ❌ Verify your email to fully unlock our system
+                                            </span>
+                                        </>
                                     )}
                                 </li>
 
                                 <li>
-                                    <strong>First Name:</strong> {user.firstName ?? unknown}
+                                    <strong>First Name:</strong>{" "}
+                                    {user.firstName?.length > 0 ? user.firstName : unknown}
                                 </li>
 
                                 <li>
-                                    <strong>Last Name:</strong> {user.lastName ?? unknown}
+                                    <strong>Last Name:</strong>{" "}
+                                    {user.lastName?.length > 0 ? user.lastName : unknown}
                                 </li>
 
                                 <li>

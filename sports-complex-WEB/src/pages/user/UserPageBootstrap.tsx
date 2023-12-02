@@ -2,16 +2,16 @@ import { observer } from 'mobx-react';
 import { Component } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import DeleteForm from '../../components/user/DeleteForm';
-import EditForm from '../../components/user/EditForm';
-import AuthContextStore from '../../stores/AuthContextStore';
-import UserStore from '../../stores/UserStore';
+import { IAuthContextStore } from '../../stores/AuthContextStore';
+import { IConfigurationStore } from '../../stores/ConfigurationStore';
+import { IUserStore } from '../../stores/UserStore';
 import Profile from './Profile';
 import Users from './Users';
 
 type UserPageBootstrapProperties = {
-    authContextStore: AuthContextStore;
-    userStore: UserStore;
+    authContextStore: IAuthContextStore;
+    configurationStore: IConfigurationStore;
+    userStore: IUserStore;
 };
 
 class UserPageBootstrap extends Component<UserPageBootstrapProperties> {
@@ -26,22 +26,19 @@ class UserPageBootstrap extends Component<UserPageBootstrapProperties> {
             <div className='h-100'>
                 <Routes>
                     {this.props.authContextStore.isAuthenticated && (
-                        <>
-                            <Route path='/profile' element={<Profile user={user} />} />
-                        </>
+                        <Route path='/profile' element={<Profile user={user} />} />
                     )}
 
                     {this.props.authContextStore.isAdmin && (
-                        <>
-                            <Route
-                                path='/list'
-                                element={<Users store={this.props.userStore} />}
-                            />
-
-                            <Route path='/:id/delete' element={<DeleteForm user={user} />} />
-
-                            <Route path='/:id/edit' element={<EditForm user={user} />} />
-                        </>
+                        <Route
+                            path='/list'
+                            element={
+                                <Users
+                                    configurationStore={this.props.configurationStore}
+                                    userStore={this.props.userStore}
+                                />
+                            }
+                        />
                     )}
 
                     <Route path='*' element={<Navigate to={"/page/home"} replace={true} />} />

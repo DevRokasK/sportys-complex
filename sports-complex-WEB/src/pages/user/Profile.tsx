@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react';
 import { Component } from 'react';
 
 import ProfileForm from '../../components/user/ProfileForm';
@@ -8,10 +9,13 @@ type ProfileProperties = {
 };
 
 class Profile extends Component<ProfileProperties> {
-    
     render() {
-        return <ProfileForm user={this.props.user} />;
-    };
+        return (
+            <div className='h-100 w-100'>
+                <ProfileForm user={this.props.user} />
+            </div>
+        );
+    }
 }
 
-export default Profile;
+export default observer(Profile);

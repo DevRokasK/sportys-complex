@@ -7,13 +7,15 @@ import { Switch } from '@mui/material';
 import { IUser } from '../../models/user/User';
 import userEditScheme, { UserEditScheme } from '../../models/user/UserEditScheme';
 import { toLocalDateString } from '../../services/dateHandler';
+import { IConfigurationStore } from '../../stores/ConfigurationStore';
 
 type EditFormProperties = {
+    configurationStore: IConfigurationStore;
     onSubmit: (data: UserEditScheme) => void;
     user: IUser;
 };
 
-const EditForm = ({ onSubmit, user }: EditFormProperties) => {
+const EditForm = ({ configurationStore, onSubmit, user }: EditFormProperties) => {
     const {
         formState: { errors },
         handleSubmit,
@@ -23,6 +25,10 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
         resolver: zodResolver(userEditScheme),
         defaultValues: {
             ...user,
+            avatarUrl:
+                user.avatarUrl === configurationStore.DEFAULT_AVATAR_URL
+                    ? undefined
+                    : user.avatarUrl,
             administrator: user.administrator ?? undefined,
             client: user.client ?? undefined,
             // because form requires string. making TS happy.
@@ -234,7 +240,7 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
 
                                     <Form.Control
                                         type='text'
-                                        placeholder='Enter address'
+                                        placeholder='Enter personal code'
                                         {...register("administrator.personalCode")}
                                     />
 

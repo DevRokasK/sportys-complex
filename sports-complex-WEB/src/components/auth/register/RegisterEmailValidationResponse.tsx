@@ -1,11 +1,15 @@
-const LoginEmailValidationResponse = () => {
-    return (
-        <div className={"text-wrap"}>
-            Your account was successfully created. To activate the account and use our services, you
-            must verify your email address. To do so, click on the link you received by your
-            registration email.
-        </div>
-    );
-};
+import { Component } from 'react';
 
-export default LoginEmailValidationResponse;
+class RegisterEmailValidationResponse extends Component {
+    render() {
+        return (
+            <div className={"text-wrap"}>
+                Your account was successfully created. To activate the account and use our services,
+                you must confirm your email address. To do so, click on the link you received by
+                your registration email.
+            </div>
+        );
+    }
+}
+
+export default RegisterEmailValidationResponse;

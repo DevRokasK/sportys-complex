@@ -8,12 +8,12 @@ import AuthSuccess from '../../models/auth/AuthSuccess';
 import { RegisterScheme } from '../../models/auth/RegisterScheme';
 import Result, { resultOfError } from '../../models/Result';
 import backendAxios from '../../services/axios';
-import { AuthContextStore } from '../../stores/AuthContextStore';
+import { IAuthContextStore } from '../../stores/AuthContextStore';
 
 type RegisterProperties = {
     redirectUrl: string;
     replace: boolean;
-    store: AuthContextStore;
+    store: IAuthContextStore;
 };
 
 type RegisterState = {

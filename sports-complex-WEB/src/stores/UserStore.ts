@@ -1,6 +1,6 @@
 import { action, makeObservable, observable, runInAction } from 'mobx';
 
-import { BaseItem } from '../models/BaseItem';
+import { BaseItem, IBaseItem } from '../models/BaseItem';
 import { Result, resultOfError, resultOfSuccess } from '../models/Result';
 import { IUser } from '../models/user/User';
 import { UserCreateScheme } from '../models/user/UserCreateScheme';
@@ -8,7 +8,7 @@ import { UserEditScheme } from '../models/user/UserEditScheme';
 import backendAxios from '../services/axios';
 import { IConfigurationStore } from './ConfigurationStore';
 
-interface IUserStore {
+interface IUserStore extends IBaseItem {
     users: IUser[];
     create(user: IUser): Promise<Result | undefined>;
     delete(id: number): Promise<Result | undefined>;

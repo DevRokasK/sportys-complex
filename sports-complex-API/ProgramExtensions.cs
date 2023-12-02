@@ -41,6 +41,11 @@ public static class ProgramExtensions
                         .AllowAnyMethod()
                         .AllowCredentials()
                 );
+
+                o.AddPolicy("AllowAllGet", b => b
+                    .AllowAnyOrigin()
+                    .AllowAnyHeader()
+                    .WithMethods("OPTIONS", "GET"));
             })
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(o =>
@@ -62,6 +67,7 @@ public static class ProgramExtensions
         services
             .Configure<EmailConfiguration>(configuration.GetSection(EmailConfiguration.Section))
             .Configure<JwtConfiguration>(configuration.GetSection(JwtConfiguration.Section))
+            .Configure<FrontendEndpointsConfiguration>(configuration.GetSection(FrontendEndpointsConfiguration.Section))
             .AddControllers();
 
         return services;

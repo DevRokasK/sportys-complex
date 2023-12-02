@@ -52,6 +52,7 @@ class App extends Component {
                                     path='user/*'
                                     element={
                                         <UserPageBootstrap
+                                            configurationStore={this.store.configurationStore}
                                             authContextStore={this.store.authContextStore}
                                             userStore={this.store.userStore}
                                         />

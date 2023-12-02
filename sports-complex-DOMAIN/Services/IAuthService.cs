@@ -16,4 +16,6 @@ public interface IAuthService
     Task<Result<UserTokenMapped>> RefreshTokenAsync(string token, string userName);
 
     Task<Result<UserTokenMapped>> RegisterAsync(RegisterRequest model);
+    
+    Task SendEmailConfirmationTokenAsync(User user);
 }

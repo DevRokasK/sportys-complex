@@ -4,11 +4,15 @@ using System.Text;
 using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using sports_complex_DOMAIN;
+using sports_complex_DOMAIN.Configurations;
+using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Auth;
@@ -23,7 +27,8 @@ public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
     private readonly IValidator<RegisterRequest> _clientRegisterValidator;
-    private readonly IConfiguration _configuration;
+    private readonly FrontendEndpointsConfiguration _configurationFrontendEndpoints;
+    private readonly JwtConfiguration _configurationJwt;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
@@ -32,7 +37,8 @@ public class AuthController : ControllerBase
     public AuthController(
         IAuthService authService,
         IValidator<RegisterRequest> clientRegisterValidator,
-        IConfiguration configuration,
+        IOptions<FrontendEndpointsConfiguration> configurationFrontendEndpoints,
+        IOptions<JwtConfiguration> configurationJwt,
         SportsContext context,
         IMapper mapper,
         UserManager<User> userManager,
@@ -41,7 +47,8 @@ public class AuthController : ControllerBase
     {
         _authService = authService;
         _clientRegisterValidator = clientRegisterValidator;
-        _configuration = configuration;
+        _configurationFrontendEndpoints = configurationFrontendEndpoints.Value;
+        _configurationJwt = configurationJwt.Value;
         _context = context;
         _mapper = mapper;
         _userManager = userManager;
@@ -49,7 +56,27 @@ public class AuthController : ControllerBase
         _clientRegisterValidator = clientRegisterValidator;
     }
 
-    [HttpPost("confirmEmail")]
+    [HttpPost("{id:int}/sendEmailConfirmation")]
+    [Authorize(Roles = Role.Client + "," + Role.Administrator)]
+    public async Task<IActionResult> SendEmailConfirmationAsync(int id)
+    {
+        var user = _context.Users.FirstOrDefault(u => u.Id == id);
+
+        if (user is null)
+        {
+            return BadRequest(new Result
+            {
+                Message = "User was not found"
+            });
+        }
+
+        await _authService.SendEmailConfirmationTokenAsync(user);
+
+        return Ok();
+    }
+
+    [HttpGet("confirmEmail")]
+    [EnableCors("AllowAllGet")]
     public async Task<IActionResult> ConfirmEmailAsync([FromQuery] string id, [FromQuery] string code)
     {
         var user = await _userManager.FindByIdAsync(id);
@@ -64,7 +91,7 @@ public class AuthController : ControllerBase
 
         if (user.EmailConfirmed)
         {
-            return Ok();
+            return Redirect(_configurationFrontendEndpoints.Home);
         }
 
         var token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
@@ -78,7 +105,7 @@ public class AuthController : ControllerBase
             });
         }
 
-        return Ok();
+        return Redirect(_configurationFrontendEndpoints.Logout);
     }
 
     [Authorize]
@@ -170,7 +197,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> LogoutAsync()
     {
         var userName = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var tokenRefresh = HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!];
+        var tokenRefresh = HttpContext.Request.Cookies[_configurationJwt.RefreshTokenId];
 
         if (userName is null || tokenRefresh is null)
         {
@@ -189,7 +216,7 @@ public class AuthController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        Response.Cookies.Delete(_configuration["Jwt:RefreshTokenId"]!);
+        Response.Cookies.Delete(_configurationJwt.RefreshTokenId);
 
         return Ok();
     }
@@ -205,7 +232,7 @@ public class AuthController : ControllerBase
         var handler = new JwtSecurityTokenHandler();
         var jsonToken = handler.ReadToken(tokenJwt);
         var userName = (jsonToken as JwtSecurityToken)?.Claims.First(c => c.Type == ClaimTypes.NameIdentifier).Value;
-        var tokenRefresh = HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!];
+        var tokenRefresh = HttpContext.Request.Cookies[_configurationJwt.RefreshTokenId];
 
         if (userName is null || tokenRefresh is null)
         {
@@ -259,7 +286,7 @@ public class AuthController : ControllerBase
 
     private void PutRefreshTokenToCookies(TokenRefresh token)
     {
-        Response.Cookies.Append(_configuration["Jwt:RefreshTokenId"]!, token.Token!, new CookieOptions
+        Response.Cookies.Append(_configurationJwt.RefreshTokenId, token.Token!, new CookieOptions
         {
             Expires = token.Expires,
             HttpOnly = true,

@@ -9,6 +9,7 @@ import { Dialog, DialogContent } from '@mui/material';
 import Result from '../../models/Result';
 import { IUser } from '../../models/user/User';
 import { UserEditScheme } from '../../models/user/UserEditScheme';
+import { IConfigurationStore } from '../../stores/ConfigurationStore';
 import { IUserStore } from '../../stores/UserStore';
 import DeleteForm from './DeleteForm';
 import EditForm from './EditForm';
@@ -19,8 +20,9 @@ const actionType = ["view", "edit", "delete", "none"] as const;
 type ActionType = (typeof actionType)[number];
 
 type UserRowProperties = {
+    configurationStore: IConfigurationStore;
     user: IUser;
-    store: IUserStore;
+    userStore: IUserStore;
 };
 
 type UserRowState = {
@@ -54,6 +56,9 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
         return (
             <>
                 <TableRow key={user.userName}>
+                    <TableCell>
+                        {user.client ? "🧑 Client" : user.administrator ? "🎩 Administrator" : unknown}
+                    </TableCell>
                     <TableCell>{user.firstName?.length > 0 ? user.firstName : unknown}</TableCell>
                     <TableCell>{user.lastName?.length > 0 ? user.lastName : unknown}</TableCell>
                     <TableCell>{user.userName}</TableCell>
@@ -117,8 +122,9 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
                                     case "edit":
                                         return (
                                             <EditForm
+                                                configurationStore={this.props.configurationStore}
                                                 onSubmit={(editForm: UserEditScheme) => {
-                                                    this.props.store
+                                                    this.props.userStore
                                                         .edit(editForm, this.props.user)
                                                         .then((result) => {
                                                             if (!result) {
@@ -141,7 +147,7 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
                                             <DeleteForm
                                                 onCancel={this.handleClose}
                                                 onDelete={(user) => {
-                                                    this.props.store
+                                                    this.props.userStore
                                                         .delete(user.id)
                                                         .then((result) => {
                                                             if (!result) {

@@ -8,12 +8,12 @@ import AuthSuccess from '../../models/auth/AuthSuccess';
 import { LoginScheme } from '../../models/auth/LoginScheme';
 import Result, { resultOfError } from '../../models/Result';
 import backendAxios from '../../services/axios';
-import { AuthContextStore } from '../../stores/AuthContextStore';
+import { IAuthContextStore } from '../../stores/AuthContextStore';
 
 type LoginProperties = {
     redirectUrl: string;
     replace: boolean;
-    store: AuthContextStore;
+    store: IAuthContextStore;
 };
 
 type LoginState = {
@@ -73,12 +73,12 @@ class Login extends Component<LoginProperties, LoginState> {
                                         username: isEmail ? undefined : loginForm.emailOrUsername
                                     })
                                     .then((response) => {
-                                        if (response.data.user.emailVerified) {
-                                            this.props.store.performLogin(
-                                                response.data.tokenJwt,
-                                                response.data.user
-                                            );
-                                        } else {
+                                        this.props.store.performLogin(
+                                            response.data.tokenJwt,
+                                            response.data.user
+                                        );
+                                        
+                                        if (!response.data.user.emailVerified) {
                                             this.redirect();
                                         }
                                     })

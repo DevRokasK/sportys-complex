@@ -2,10 +2,10 @@ import { observer } from 'mobx-react';
 import { Component } from 'react';
 
 import LogoutForm from '../../components/auth/LogoutForm';
-import AuthContextStore from '../../stores/AuthContextStore';
+import { IAuthContextStore } from '../../stores/AuthContextStore';
 
 type LogoutProperties = {
-    store: AuthContextStore;
+    store: IAuthContextStore;
 };
 
 class Logout extends Component<LogoutProperties> {
@@ -19,7 +19,7 @@ class Logout extends Component<LogoutProperties> {
 
     render() {
         return !this.props.store.isAuthenticated ? undefined : (
-            <div>
+            <div className='w-100 h-100'>
                 <LogoutForm
                     onCancel={() => history.back()}
                     onSubmit={() => {

@@ -2,7 +2,8 @@ import { observer } from 'mobx-react';
 import { Component } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 
-import AuthContextStore from '../../stores/AuthContextStore';
+import LogoutConfirm from '../../components/auth/LogoutConfirm';
+import { IAuthContextStore } from '../../stores/AuthContextStore';
 import Login from '../auth/Login';
 import LoginNotVerified from '../auth/LoginNotVerified';
 import Logout from '../auth/Logout';
@@ -10,7 +11,7 @@ import Register from '../auth/Register';
 import RegisterNotVerified from '../auth/RegisterNotVerified';
 
 type AuthPageBootstrapProperties = {
-    store: AuthContextStore;
+    store: IAuthContextStore;
 };
 
 class AuthPageBootstrap extends Component<AuthPageBootstrapProperties> {
@@ -36,7 +37,9 @@ class AuthPageBootstrap extends Component<AuthPageBootstrapProperties> {
                                     }
                                 />
 
-                                <Route path='not-verified' element={<RegisterNotVerified />} />
+                                {!this.props.store.getUser?.emailVerified && (
+                                    <Route path='not-verified' element={<RegisterNotVerified />} />
+                                )}
                             </Route>
 
                             <Route path='login' element={<Outlet />}>
@@ -51,13 +54,27 @@ class AuthPageBootstrap extends Component<AuthPageBootstrapProperties> {
                                     }
                                 />
 
-                                <Route path='not-verified' element={<LoginNotVerified />} />
+                                {!this.props.store.getUser?.emailVerified && (
+                                    <Route
+                                        path='not-verified'
+                                        element={
+                                            <LoginNotVerified id={this.props.store.getUser?.id} />
+                                        }
+                                    />
+                                )}
                             </Route>
                         </>
                     )}
 
                     {(this.props.store.isAuthenticated && (
-                        <Route path='/logout' element={<Logout store={this.props.store} />} />
+                        <>
+                            <Route path='/logout' element={<Logout store={this.props.store} />} />
+
+                            <Route
+                                path='/logout/confirm'
+                                element={<LogoutConfirm store={this.props.store} />}
+                            />
+                        </>
                     )) || (
                         <Route
                             path='*'

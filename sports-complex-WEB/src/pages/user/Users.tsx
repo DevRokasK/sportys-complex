@@ -10,10 +10,12 @@ import { Dialog, DialogContent, Input } from '@mui/material';
 import CreateForm from '../../components/user/CreateForm';
 import UserRow from '../../components/user/UserRow';
 import { UserCreateScheme } from '../../models/user/UserCreateScheme';
-import UserStore from '../../stores/UserStore';
+import { IConfigurationStore } from '../../stores/ConfigurationStore';
+import { IUserStore } from '../../stores/UserStore';
 
 type UsersProperties = {
-    store: UserStore;
+    configurationStore: IConfigurationStore;
+    userStore: IUserStore;
 };
 
 type UsersState = {
@@ -30,7 +32,7 @@ class Users extends Component<UsersProperties, UsersState> {
             input: ""
         };
 
-        this.props.store.load();
+        this.props.userStore.load();
     }
 
     changeInput = (event: ChangeEvent<HTMLInputElement>) => {
@@ -52,7 +54,7 @@ class Users extends Component<UsersProperties, UsersState> {
     };
 
     render() {
-        const values = this.props.store.users.filter((u) => this.isSimilar(u.userName));
+        const values = this.props.userStore.users.filter((u) => this.isSimilar(u.userName));
 
         return (
             <>
@@ -61,7 +63,7 @@ class Users extends Component<UsersProperties, UsersState> {
                 </Row>
 
                 <Row className='d-flex h-75 mh-75 w-100 flex-column justify-content-center align-items-center bg-accent-light rounded-1'>
-                    {(this.props.store.loading && (
+                    {(this.props.userStore.loading && (
                         <div className='d-flex w-75 justify-content-center align-items-center'>
                             <h1>Loading...</h1>
                         </div>
@@ -90,6 +92,7 @@ class Users extends Component<UsersProperties, UsersState> {
                             <Table className='w-75 mt-3' striped bordered hover>
                                 <TableHeader>
                                     <TableRow>
+                                        <TableHeaderCell>Role</TableHeaderCell>
                                         <TableHeaderCell>First Name</TableHeaderCell>
                                         <TableHeaderCell>Last Name</TableHeaderCell>
                                         <TableHeaderCell>Username</TableHeaderCell>
@@ -103,9 +106,10 @@ class Users extends Component<UsersProperties, UsersState> {
                                     {values.length > 0 ? (
                                         values.map((user) => (
                                             <UserRow
+                                                configurationStore={this.props.configurationStore}
                                                 key={user.userName}
                                                 user={user}
-                                                store={this.props.store}
+                                                userStore={this.props.userStore}
                                             />
                                         ))
                                     ) : (
@@ -131,7 +135,7 @@ class Users extends Component<UsersProperties, UsersState> {
                     <DialogContent>
                         <CreateForm
                             onSubmit={(form: UserCreateScheme) => {
-                                this.props.store.create(undefined).then((result) => {
+                                this.props.userStore.create(undefined).then((result) => {
                                     if (!result) {
                                         this.handleClose();
 

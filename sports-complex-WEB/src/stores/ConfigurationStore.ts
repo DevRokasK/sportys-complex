@@ -1,7 +1,7 @@
 import DefaultAvatarImage from '../assets/images/default-avatar.png';
-import { BaseItem } from '../models/BaseItem';
+import { BaseItem, IBaseItem } from '../models/BaseItem';
 
-interface IConfigurationStore {
+interface IConfigurationStore extends IBaseItem {
     COOKIE_REFRESH_ID: string;
     DEFAULT_AVATAR_URL: string;
     SERVER_ENDPOINT_API: string;

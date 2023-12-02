@@ -10,7 +10,6 @@ type LogoutFormProperties = {
 };
 
 class LogoutForm extends Component<LogoutFormProperties> {
-    
     render() {
         return (
             <>
@@ -48,7 +47,7 @@ class LogoutForm extends Component<LogoutFormProperties> {
                 </div>
             </>
         );
-    };
+    }
 }
 
 export default LogoutForm;
