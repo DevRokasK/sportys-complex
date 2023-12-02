@@ -56,7 +56,7 @@ public class Result
 
     public IEnumerable<string>? Messages { get; set; } = Enumerable.Empty<string>();
 
-    public bool Success { get; protected init; }
+    public bool Success { get; set; }
 
     public static Result Failure()
     {

@@ -1,12 +1,6 @@
 import z from 'zod';
 
-const getDateYearsBefore = (years: number) => {
-    const date = new Date();
-
-    date.setFullYear(date.getFullYear() - years);
-
-    return date;
-};
+import { toDateBeforeYears } from '../../services/dateHandler';
 
 const registerScheme = z
     .object({
@@ -15,7 +9,7 @@ const registerScheme = z
             .date({
                 required_error: "Birth date is required"
             })
-            .max(getDateYearsBefore(14), {
+            .max(toDateBeforeYears(14), {
                 message: "You are too young to use our services"
             }),
         email: z

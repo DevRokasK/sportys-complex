@@ -48,20 +48,19 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
     };
 
     render() {
-        const unknown = <p className='text-danger'>N/A</p>;
+        const user = this.props.user;
+        const unknown = <span className='text-danger'>N/A</span>;
 
         return (
             <>
-                <TableRow key={this.props.user.userName}>
-                    <TableCell>{this.props.user.firstName ?? unknown}</TableCell>
-                    <TableCell>{this.props.user.lastName ?? unknown}</TableCell>
-                    <TableCell>{this.props.user.userName}</TableCell>
-                    <TableCell>{this.props.user.email}</TableCell>
+                <TableRow key={user.userName}>
+                    <TableCell>{user.firstName?.length > 0 ? user.firstName : unknown}</TableCell>
+                    <TableCell>{user.lastName?.length > 0 ? user.lastName : unknown}</TableCell>
+                    <TableCell>{user.userName}</TableCell>
+                    <TableCell>{user.email}</TableCell>
 
                     <TableCell>
-                        {this.props.user.dateBirth
-                            ? this.props.user.dateBirth.toISOString().substring(0, 10)
-                            : unknown}
+                        {user.dateBirth ? user.dateBirth.toLocaleDateString() : unknown}
                     </TableCell>
 
                     <TableCell>
@@ -120,10 +119,12 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
                                             <EditForm
                                                 onSubmit={(editForm: UserEditScheme) => {
                                                     this.props.store
-                                                        .edit(this.props.user)
+                                                        .edit(editForm, this.props.user)
                                                         .then((result) => {
                                                             if (!result) {
                                                                 this.handleClose();
+
+                                                                return;
                                                             }
 
                                                             this.setState(() => ({
@@ -145,6 +146,8 @@ class UserRow extends Component<UserRowProperties, UserRowState> {
                                                         .then((result) => {
                                                             if (!result) {
                                                                 this.handleClose();
+
+                                                                return;
                                                             }
 
                                                             this.setState(() => ({

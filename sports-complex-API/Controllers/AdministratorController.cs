@@ -4,8 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Models;
-using sports_complex_DOMAIN.Models.Auth;
-using sports_complex_DOMAIN.Models.User;
+using sports_complex_DOMAIN.Models.User.Create;
 using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_API.Controllers;

@@ -17,6 +17,15 @@ const resultOfError = <T = unknown>(
     };
 };
 
-export { resultOfError };
+const resultOfSuccess = <T = unknown>(value: T): Result<T> => {
+    return {
+        message: undefined,
+        messages: undefined,
+        success: true,
+        value: value
+    };
+}
+
+export { resultOfError, resultOfSuccess };
 export default Result;
 export type { Result };

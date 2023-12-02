@@ -3,11 +3,11 @@ import { Component } from 'react';
 import { Col, Image, Row } from 'react-bootstrap';
 import { Navigate } from 'react-router-dom';
 
-import backendAxios from '../../api/axios';
 import RegisterForm from '../../components/auth/register/RegisterForm';
 import AuthSuccess from '../../models/auth/AuthSuccess';
 import { RegisterScheme } from '../../models/auth/RegisterScheme';
 import Result, { resultOfError } from '../../models/Result';
+import backendAxios from '../../services/axios';
 import { AuthContextStore } from '../../stores/AuthContextStore';
 
 type RegisterProperties = {

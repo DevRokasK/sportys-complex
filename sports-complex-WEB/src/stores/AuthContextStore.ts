@@ -1,10 +1,10 @@
 import { AxiosInstance } from 'axios';
 import { action, computed, makeObservable, observable, runInAction } from 'mobx';
 
-import backendAxios from '../api/axios';
 import AuthSuccess from '../models/auth/AuthSuccess';
 import { BaseItem } from '../models/BaseItem';
 import { IUser } from '../models/user/User';
+import backendAxios from '../services/axios';
 import { IConfigurationStore } from './ConfigurationStore';
 
 interface IAuthContext {
@@ -108,11 +108,15 @@ class AuthContextStore extends BaseItem implements IAuthContext {
 
                 const requestOld = error.config;
 
-                if (error.response?.status === 401 && !requestOld?.sent) {
+                if (
+                    requestOld.url !== "/auth/refresh" &&
+                    error.response?.status === 401 &&
+                    !requestOld?.sent
+                ) {
                     requestOld.sent = true;
 
                     await axios
-                        .get<string>("/auth/refresh")
+                        .post<string>("/auth/refresh")
                         .then(async (r) => {
                             this.tokenJwt = r.data;
                             requestOld.headers.Authorization = `Bearer ${this.tokenJwt}`;
@@ -127,8 +131,6 @@ class AuthContextStore extends BaseItem implements IAuthContext {
                             if (responseOld.status === 200) {
                                 return responseOld;
                             }
-
-                            this.performLogout();
 
                             return Promise.reject(responseOld);
                         })
@@ -198,16 +200,19 @@ class AuthContextStore extends BaseItem implements IAuthContext {
     async performLogout() {
         this.startLoading();
 
-        await backendAxios.post("/auth/logout").catch(() => {});
+        await backendAxios
+            .post("/auth/logout")
+            .catch(() => {})
+            .finally(() => {
+                runInAction(() => {
+                    this.tokenJwt = undefined;
+                    this.user = undefined;
+                    localStorage.removeItem(this.configurationStore.TOKEN_JWT_ID);
+                });
 
-        runInAction(() => {
-            this.tokenJwt = undefined;
-            this.user = undefined;
-            localStorage.removeItem(this.configurationStore.TOKEN_JWT_ID);
-        });
-
-        this.unassignInterceptors();
-        this.endLoading();
+                this.unassignInterceptors();
+                this.endLoading();
+            });
     }
 
     private async resolveOldSession(): Promise<void> {
@@ -260,9 +265,10 @@ class AuthContextStore extends BaseItem implements IAuthContext {
     }
 
     private unassignInterceptors(): void {
-        this.interceptors.forEach((interceptor) =>
-            backendAxios.interceptors.request.eject(interceptor)
-        );
+        this.interceptors.forEach((interceptor) => {
+            backendAxios.interceptors.request.eject(interceptor);
+            backendAxios.interceptors.response.eject(interceptor);
+        });
     }
 }
 

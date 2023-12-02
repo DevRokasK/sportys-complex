@@ -1,11 +1,12 @@
-﻿using System.Security.Claims;
-using AutoMapper;
+﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Models;
-using sports_complex_DOMAIN.Models.User;
+using sports_complex_DOMAIN.Models.User.Edit;
+using sports_complex_DOMAIN.Models.User.View;
+using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_API.Controllers;
 
@@ -14,31 +15,22 @@ namespace sports_complex_API.Controllers;
 [Authorize(Roles = "Administrator")]
 public class UserController : ControllerBase
 {
+    private readonly IConfiguration _configuration;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
+    private readonly IUserService _userService;
 
-    public UserController(SportsContext context, IMapper mapper)
+    public UserController(IConfiguration configuration, SportsContext context, IMapper mapper, IUserService userService)
     {
+        _configuration = configuration;
         _context = context;
         _mapper = mapper;
+        _userService = userService;
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteAsync(int id)
     {
-        var requesterUserName = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (requesterUserName is not null)
-        {
-            if (await _context.Users.Where(u => u.Id == id && u.UserName == requesterUserName).AnyAsync())
-            {
-                return BadRequest(new Result
-                {
-                    Message = "You cannot delete yourself"
-                });
-            }
-        }
-
         var user = await _context.Users
             .Include(u => u.Administrator)
             .Include(u => u.Client)
@@ -49,6 +41,14 @@ public class UserController : ControllerBase
             return NotFound(new Result
             {
                 Message = "User not found"
+            });
+        }
+
+        if (user.TokenRefresh == HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!])
+        {
+            return BadRequest(new Result
+            {
+                Message = "You cannot delete yourself"
             });
         }
 
@@ -63,7 +63,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> EditAsync(int id, [FromBody] UserView model)
+    public async Task<IActionResult> EditAsync(int id, [FromBody] UserEditRequest model)
     {
         if (id != model.Id)
         {
@@ -73,60 +73,14 @@ public class UserController : ControllerBase
             });
         }
 
-        var user = await _context.Users
-            .Include(u => u.Administrator)
-            .Include(u => u.Client)
-            .FirstOrDefaultAsync(u => u.Id == model.Id);
+        var result = await _userService.EditUserAsync(id, model);
 
-        if (user == null)
+        if (!result.Success)
         {
-            return NotFound(new Result
-            {
-                Message = "User not found"
-            });
+            return BadRequest(result);
         }
 
-        if (model.UserName != user.UserName)
-        {
-            if (await _context.Users.AnyAsync(u => u.UserName == model.UserName))
-            {
-                return BadRequest(new Result
-                {
-                    Message = "Username already exists"
-                });
-            }
-        }
-
-        if (model.Email != user.Email)
-        {
-            if (await _context.Users.AnyAsync(u => u.Email == model.Email))
-            {
-                return BadRequest(new Result
-                {
-                    Message = "Email already exists"
-                });
-            }
-        }
-
-        _mapper.Map(model, user);
-
-        // TODO: Find out why userId is reset to 0 for administrator and client
-        // Mapper may be at fault for removing references
-        if (user.Administrator != null)
-        {
-            user.Administrator.UserId = user.Id;
-        }
-        else if (user.Client != null)
-        {
-            user.Client.UserId = user.Id;
-        }
-        
-        await _context.SaveChangesAsync();
-
-        return Ok(new Result
-        {
-            Message = "User updated successfully"
-        });
+        return Ok();
     }
 
     [HttpGet]

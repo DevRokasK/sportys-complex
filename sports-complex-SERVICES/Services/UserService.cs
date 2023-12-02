@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using AutoMapper;
+using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,8 @@ using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
-using sports_complex_DOMAIN.Models.User;
+using sports_complex_DOMAIN.Models.User.Create;
+using sports_complex_DOMAIN.Models.User.Edit;
 using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_SERVICES.Services;
@@ -18,12 +20,15 @@ public class UserService : IUserService
     private readonly SportsContext _context;
     private readonly ILogger<UserService> _logger;
     private readonly IMapper _mapper;
+    private readonly IValidator<UserEditRequest> _userEditValidator;
 
-    public UserService(SportsContext context, ILogger<UserService> logger, IMapper mapper)
+    public UserService(SportsContext context, ILogger<UserService> logger, IMapper mapper,
+        IValidator<UserEditRequest> userEditValidator)
     {
         _context = context;
         _logger = logger;
         _mapper = mapper;
+        _userEditValidator = userEditValidator;
     }
 
     public async Task<Result<User>> CreateAdminAsync(AdministratorCreateRequest model)
@@ -56,17 +61,7 @@ public class UserService : IUserService
         }
         catch (Exception exception)
         {
-            var exceptionInner = exception;
-
-            while (exceptionInner.InnerException is not null)
-            {
-                exceptionInner = exceptionInner.InnerException;
-
-                if (exceptionInner is SqliteException sqliteException)
-                {
-                    return Result<User>.Failure(sqliteException.Message);
-                }
-            }
+            exception = ResolveException(exception);
 
             _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
 
@@ -104,22 +99,84 @@ public class UserService : IUserService
         }
         catch (Exception exception)
         {
-            var exceptionInner = exception;
-
-            while (exceptionInner.InnerException is not null)
-            {
-                exceptionInner = exceptionInner.InnerException;
-
-                if (exceptionInner is SqliteException sqliteException)
-                {
-                    return Result<User>.Failure(sqliteException.Message);
-                }
-            }
+            exception = ResolveException(exception);
 
             _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
 
             return Result<User>.Failure(exception.Message);
         }
+    }
+
+    public async Task<Result> EditUserAsync(int id, UserEditRequest model)
+    {
+        var user = await _context.Users
+            .Include(u => u.Administrator)
+            .Include(u => u.Client)
+            .FirstOrDefaultAsync(u => u.Id == model.Id);
+
+        if (user == null)
+        {
+            return new Result
+            {
+                Message = "User not found"
+            };
+        }
+
+        var resultValidator = await _userEditValidator.ValidateAsync(model);
+
+        if (!resultValidator.IsValid)
+        {
+            return new Result
+            {
+                Messages = resultValidator.Errors
+                    .Select(e => e.ErrorMessage)
+                    .ToList()
+            };
+        }
+
+        if (model.UserName != user.UserName)
+        {
+            if (await _context.Users.AnyAsync(u => u.UserName == model.UserName))
+            {
+                return new Result
+                {
+                    Message = "Username already exists"
+                };
+            }
+        }
+
+        if (model.Email != user.Email)
+        {
+            if (await _context.Users.AnyAsync(u => u.Email == model.Email))
+            {
+                return new Result
+                {
+                    Message = "Email already exists"
+                };
+            }
+        }
+
+        _mapper.Map(model, user);
+
+        if (!String.IsNullOrWhiteSpace(model.Password))
+        {
+            user.PasswordHash = new PasswordHasher<User>().HashPassword(user, model.Password);
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception exception)
+        {
+            exception = ResolveException(exception);
+
+            _logger.LogError($"{nameof(User)} edit failed: {{0}}", exception.Message);
+
+            return Result.Failure(exception.Message);
+        }
+
+        return Result.Ok();
     }
 
     public string GetRole(User user)
@@ -138,5 +195,22 @@ public class UserService : IUserService
 
         return await _context.Users.AnyAsync(u =>
             u.NormalizedUserName == userNameUpper || u.NormalizedEmail == emailUpper);
+    }
+
+    private static Exception ResolveException(Exception exception)
+    {
+        var exceptionInner = exception;
+
+        while (exceptionInner.InnerException is not null)
+        {
+            exceptionInner = exceptionInner.InnerException;
+
+            if (exceptionInner is SqliteException sqliteException)
+            {
+                return sqliteException;
+            }
+        }
+
+        return exception;
     }
 }

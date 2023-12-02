@@ -5,10 +5,11 @@ import { CloseButton, Row, Table } from 'react-bootstrap';
 import {
     TableBody, TableCell, TableHeader, TableHeaderCell, TableRow
 } from '@fluentui/react-components';
-import { Dialog, DialogContent, IconButton, Input } from '@mui/material';
+import { Dialog, DialogContent, Input } from '@mui/material';
 
 import CreateForm from '../../components/user/CreateForm';
 import UserRow from '../../components/user/UserRow';
+import { UserCreateScheme } from '../../models/user/UserCreateScheme';
 import UserStore from '../../stores/UserStore';
 
 type UsersProperties = {
@@ -16,7 +17,7 @@ type UsersProperties = {
 };
 
 type UsersState = {
-    creatingNew: boolean;
+    creating: boolean;
     input: string;
 };
 
@@ -25,7 +26,7 @@ class Users extends Component<UsersProperties, UsersState> {
         super(properties);
 
         this.state = {
-            creatingNew: false,
+            creating: false,
             input: ""
         };
 
@@ -38,16 +39,16 @@ class Users extends Component<UsersProperties, UsersState> {
         this.setState((s) => ({ ...s, input: value }));
     };
 
-    closeDialog = () => {
-        this.setState((s) => ({ ...s, creatingNew: false }));
+    handleClose = () => {
+        this.setState((s) => ({ ...s, creating: false }));
+    };
+
+    handleOpen = () => {
+        this.setState((s) => ({ ...s, creating: true }));
     };
 
     isSimilar = (a: string) => {
         return a.toLowerCase().includes(this.state.input.trim().toLowerCase());
-    };
-
-    openDialog = () => {
-        this.setState((s) => ({ ...s, creatingNew: true }));
     };
 
     render() {
@@ -79,7 +80,7 @@ class Users extends Component<UsersProperties, UsersState> {
                                 <div className='d-flex w-75 justify-content-end'>
                                     <button
                                         className='d-flex w-25 justify-content-center align-items-center bg-accent-primary-hoverable p-1 rounded-1 fw-bold'
-                                        onClick={this.openDialog}
+                                        onClick={this.handleOpen}
                                     >
                                         📌 Create New
                                     </button>
@@ -101,7 +102,11 @@ class Users extends Component<UsersProperties, UsersState> {
                                 <TableBody>
                                     {values.length > 0 ? (
                                         values.map((user) => (
-                                            <UserRow key={user.userName} user={user} store={this.props.store} />
+                                            <UserRow
+                                                key={user.userName}
+                                                user={user}
+                                                store={this.props.store}
+                                            />
                                         ))
                                     ) : (
                                         <TableRow>
@@ -114,16 +119,32 @@ class Users extends Component<UsersProperties, UsersState> {
                     )}
                 </Row>
 
-                <Dialog open={this.state.creatingNew} onClose={this.closeDialog}>
-                    <IconButton
-                        onClick={this.closeDialog}
-                        style={{ position: "absolute", right: "0", top: "0" }}
-                    >
-                        <CloseButton />
-                    </IconButton>
+                <Dialog open={this.state.creating} onClose={this.handleClose}>
+                    <CloseButton
+                        onClick={this.handleClose}
+                        className='position-absolute top-0 end-0 m-2'
+                        style={{
+                            zIndex: 999
+                        }}
+                    />
 
                     <DialogContent>
-                        <CreateForm />
+                        <CreateForm
+                            onSubmit={(form: UserCreateScheme) => {
+                                this.props.store.create(undefined).then((result) => {
+                                    if (!result) {
+                                        this.handleClose();
+
+                                        return;
+                                    }
+
+                                    this.setState(() => ({
+                                        ...this.state,
+                                        result: result
+                                    }));
+                                });
+                            }}
+                        />
                     </DialogContent>
                 </Dialog>
             </>

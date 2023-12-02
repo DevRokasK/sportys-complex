@@ -1,12 +1,6 @@
 import z from 'zod';
 
-const getDateYearsBefore = (years: number) => {
-    const date = new Date();
-
-    date.setFullYear(date.getFullYear() - years);
-
-    return date;
-};
+import { toDateBeforeYears } from '../../services/dateHandler';
 
 const userEditScheme = z
     .object({
@@ -17,18 +11,22 @@ const userEditScheme = z
                 personalCode: z.string()
             })
             .optional(),
-        avatarUrl: z.string().trim().optional(),
+        avatarUrl: z
+            .string()
+            .trim()
+            .optional()
+            .transform((x) => x || ""),
         client: z
             .object({
                 blocked: z.boolean().optional(),
-                damageUnpaid: z.number().optional()
+                damageUnpaid: z.coerce.number().optional()
             })
             .optional(),
         dateBirth: z.coerce
             .date({
                 required_error: "Birth date is required"
             })
-            .max(getDateYearsBefore(14), {
+            .max(toDateBeforeYears(14), {
                 message: "You are too young to use our services"
             }),
         email: z
@@ -37,6 +35,7 @@ const userEditScheme = z
             .min(5, "Email is invalid")
             .max(320, { message: "Email is too long" }),
         firstName: z.string().trim().optional(),
+        id: z.number().optional(),
         lastName: z.string().trim().optional(),
         password: z
             .string()

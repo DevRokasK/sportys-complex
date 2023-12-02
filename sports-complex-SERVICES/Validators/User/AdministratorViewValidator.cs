@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using sports_complex_DOMAIN.Models.User;
+using sports_complex_DOMAIN.Models.User.View;
 
 namespace sports_complex_SERVICES.Validators.User;
 

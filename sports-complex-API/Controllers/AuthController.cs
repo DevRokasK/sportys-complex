@@ -11,7 +11,7 @@ using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Auth;
-using sports_complex_DOMAIN.Models.User;
+using sports_complex_DOMAIN.Models.User.View;
 using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_API.Controllers;
@@ -79,7 +79,7 @@ public class AuthController : ControllerBase
 
         return Ok();
     }
-    
+
     [Authorize]
     [HttpGet("me")]
     public async Task<IActionResult> GetUserFromRequestAsync()
@@ -140,23 +140,22 @@ public class AuthController : ControllerBase
             });
         }
 
-        var tokenRefresh = new TokenRefresh
+        if (user.Client?.Blocked ?? false)
         {
-            Expires = user.TokenRefreshExpires,
-            Token = user.TokenRefresh!
-        };
+            return Unauthorized(new Result
+            {
+                Message = "Your account is blocked"
+            });
+        }
+        
+        var resultLogin = await _authService.LoginAsync(user);
 
-        if (tokenRefresh.Token == null || tokenRefresh.Expires == null || tokenRefresh.Expires < DateTime.Now)
+        if (!resultLogin.Success)
         {
-            tokenRefresh = _authService.GenerateRefreshToken();
-
-            user.TokenRefresh = tokenRefresh.Token;
-            user.TokenRefreshExpires = tokenRefresh.Expires;
-
-            await _context.SaveChangesAsync();
+            return BadRequest(resultLogin);
         }
 
-        PutRefreshTokenToCookies(tokenRefresh);
+        PutRefreshTokenToCookies(resultLogin.Value!);
 
         return Ok(new AuthSuccessResponse
         {
@@ -176,21 +175,21 @@ public class AuthController : ControllerBase
         {
             return BadRequest();
         }
-        
+
         var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
-        
+
         if (user is null || user.TokenRefresh != tokenRefresh)
         {
             return BadRequest();
         }
-        
+
         user.TokenRefresh = null;
         user.TokenRefreshExpires = null;
-        
+
         await _context.SaveChangesAsync();
-        
+
         Response.Cookies.Delete(_configuration["Jwt:RefreshTokenId"]!);
-        
+
         return Ok();
     }
 

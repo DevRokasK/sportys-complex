@@ -10,6 +10,8 @@ public interface IAuthService
     string GenerateJwtToken(User user);
 
     TokenRefresh GenerateRefreshToken();
+    
+    Task<Result<TokenRefresh>> LoginAsync(User user);
 
     Task<Result<UserTokenMapped>> RefreshTokenAsync(string token, string userName);
 

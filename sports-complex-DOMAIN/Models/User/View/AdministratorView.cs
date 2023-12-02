@@ -1,4 +1,4 @@
-﻿namespace sports_complex_DOMAIN.Models.User;
+﻿namespace sports_complex_DOMAIN.Models.User.View;
 
 public class AdministratorView
 {

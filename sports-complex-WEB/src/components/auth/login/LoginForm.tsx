@@ -16,11 +16,18 @@ const LoginForm = ({ onSubmit }: LoginFormProperties) => {
     const {
         formState: { errors },
         handleSubmit,
-        register
+        register,
+        resetField
     } = useForm<LoginScheme>({
         mode: "all",
         resolver: zodResolver(loginScheme)
     });
+
+    const wrapSubmitCallback = (form: LoginScheme) => {
+        onSubmit(form);
+
+        resetField("password");
+    };
 
     return (
         <Container>
@@ -29,7 +36,7 @@ const LoginForm = ({ onSubmit }: LoginFormProperties) => {
             </Row>
 
             <Row>
-                <Form className='form-gapped' onSubmit={handleSubmit(onSubmit)}>
+                <Form className='form-gapped' onSubmit={handleSubmit(wrapSubmitCallback)}>
                     <Form.Group>
                         <Form.Label>Email or Username</Form.Label>
 

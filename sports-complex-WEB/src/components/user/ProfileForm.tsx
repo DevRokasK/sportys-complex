@@ -67,12 +67,12 @@ class ProfileForm extends Component<ProfileFormProperties> {
                                     <ul>
                                         <li>
                                             <strong>Last Login:</strong>{" "}
-                                            {user.client.dateLastLogin.toUTCString()}
+                                            {user.client.dateLastLogin.toLocaleString()}
                                         </li>
 
                                         <li>
                                             <strong>Register Date:</strong>{" "}
-                                            {user.client.dateRegister.toUTCString()}
+                                            {user.client.dateRegister.toLocaleString()}
                                         </li>
 
                                         <li>

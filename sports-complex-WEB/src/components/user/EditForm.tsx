@@ -2,9 +2,11 @@ import { Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Switch } from '@mui/material';
 
 import { IUser } from '../../models/user/User';
 import userEditScheme, { UserEditScheme } from '../../models/user/UserEditScheme';
+import { toLocalDateString } from '../../services/dateHandler';
 
 type EditFormProperties = {
     onSubmit: (data: UserEditScheme) => void;
@@ -18,7 +20,14 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
         register
     } = useForm<UserEditScheme>({
         mode: "all",
-        resolver: zodResolver(userEditScheme)
+        resolver: zodResolver(userEditScheme),
+        defaultValues: {
+            ...user,
+            administrator: user.administrator ?? undefined,
+            client: user.client ?? undefined,
+            // because form requires string. making TS happy.
+            dateBirth: toLocalDateString(user.dateBirth) as any
+        }
     });
 
     return (
@@ -36,8 +45,6 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                             <Form.Control
                                 type='text'
                                 placeholder='Enter first name'
-                                defaultValue={user.firstName}
-                                required
                                 {...register("firstName")}
                             />
 
@@ -56,8 +63,6 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                             <Form.Control
                                 type='text'
                                 placeholder='Enter last name'
-                                defaultValue={user.lastName}
-                                required
                                 {...register("lastName")}
                             />
 
@@ -78,7 +83,6 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                             <Form.Control
                                 type='text'
                                 placeholder='Enter username'
-                                defaultValue={user.userName}
                                 required
                                 {...register("userName")}
                             />
@@ -138,7 +142,6 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                             <Form.Control
                                 type='email'
                                 placeholder='Enter email'
-                                defaultValue={user.email}
                                 required
                                 {...register("email")}
                             />
@@ -155,12 +158,7 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                         <Form.Group>
                             <Form.Label>Birth Date</Form.Label>
 
-                            <Form.Control
-                                type='date'
-                                defaultValue={user.dateBirth.toISOString().substring(0, 10)}
-                                required
-                                {...register("dateBirth")}
-                            />
+                            <Form.Control type='date' required {...register("dateBirth")} />
 
                             {errors.dateBirth && (
                                 <Form.Text className='text-danger'>
@@ -179,7 +177,6 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                             <Form.Control
                                 type='tel'
                                 placeholder='Enter phone number (+370 6X XXX XXX)'
-                                defaultValue={user.phone}
                                 {...register("phone")}
                             />
 
@@ -198,7 +195,6 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                             <Form.Control
                                 type='url'
                                 placeholder='Enter avatar URL'
-                                defaultValue={user.avatarUrl}
                                 {...register("avatarUrl")}
                             />
 
@@ -210,6 +206,107 @@ const EditForm = ({ onSubmit, user }: EditFormProperties) => {
                         </Form.Group>
                     </Col>
                 </Row>
+
+                {user.administrator && (
+                    <>
+                        <Row>
+                            <Col>
+                                <Form.Group>
+                                    <Form.Label>Address</Form.Label>
+
+                                    <Form.Control
+                                        type='text'
+                                        placeholder='Enter address'
+                                        {...register("administrator.address")}
+                                    />
+
+                                    {errors.administrator?.address && (
+                                        <Form.Text className='text-danger'>
+                                            {errors.administrator?.address.message}
+                                        </Form.Text>
+                                    )}
+                                </Form.Group>
+                            </Col>
+
+                            <Col>
+                                <Form.Group>
+                                    <Form.Label>Personal Code</Form.Label>
+
+                                    <Form.Control
+                                        type='text'
+                                        placeholder='Enter address'
+                                        {...register("administrator.personalCode")}
+                                    />
+
+                                    {errors.administrator?.personalCode && (
+                                        <Form.Text className='text-danger'>
+                                            {errors.administrator?.personalCode.message}
+                                        </Form.Text>
+                                    )}
+                                </Form.Group>
+                            </Col>
+                        </Row>
+
+                        <Row>
+                            <Col>
+                                <Form.Group>
+                                    <Form.Label>Bank Number</Form.Label>
+
+                                    <Form.Control
+                                        type='text'
+                                        placeholder='Enter bank number (IBAN)'
+                                        {...register("administrator.bankNumber")}
+                                    />
+
+                                    {errors.administrator?.bankNumber && (
+                                        <Form.Text className='text-danger'>
+                                            {errors.administrator?.bankNumber.message}
+                                        </Form.Text>
+                                    )}
+                                </Form.Group>
+                            </Col>
+                        </Row>
+                    </>
+                )}
+
+                {user.client && (
+                    <Row>
+                        <Col>
+                            <Form.Group>
+                                <Form.Label>Blocked</Form.Label>
+                                <br />
+                                <Switch
+                                    defaultChecked={user.client.blocked}
+                                    {...register("client.blocked")}
+                                />
+
+                                {errors.client?.blocked && (
+                                    <Form.Text className='text-danger'>
+                                        {errors.client?.blocked.message}
+                                    </Form.Text>
+                                )}
+                            </Form.Group>
+                        </Col>
+
+                        <Col>
+                            <Form.Group>
+                                <Form.Label>Damage Unpaid</Form.Label>
+
+                                <Form.Control
+                                    type='number'
+                                    placeholder='Enter damage €'
+                                    {...register("client.damageUnpaid")}
+                                />
+
+                                {errors.client?.damageUnpaid && (
+                                    <Form.Text className='text-danger'>
+                                        {errors.client?.damageUnpaid.message}
+                                    </Form.Text>
+                                )}
+                            </Form.Group>
+                        </Col>
+                    </Row>
+                )}
 
                 <button className='bg-accent-primary-hoverable' type='submit'>
                     Save Changes

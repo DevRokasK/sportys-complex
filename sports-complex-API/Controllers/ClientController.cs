@@ -1,14 +1,11 @@
 ﻿using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Constants;
-using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
-using sports_complex_DOMAIN.Models.User;
+using sports_complex_DOMAIN.Models.User.Create;
 using sports_complex_DOMAIN.Services;
 
 namespace sports_complex_API.Controllers;

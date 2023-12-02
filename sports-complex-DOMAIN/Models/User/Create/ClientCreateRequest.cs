@@ -1,6 +1,6 @@
 ﻿using sports_complex_DOMAIN.Models.Auth;
 
-namespace sports_complex_DOMAIN.Models.User;
+namespace sports_complex_DOMAIN.Models.User.Create;
 
 public class ClientCreateRequest
 {

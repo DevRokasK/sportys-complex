@@ -28,7 +28,7 @@ class ViewForm extends Component<ViewFormProperties> {
                     </Col>
                 </Row>
 
-                <Row className='bg-accent-primary h-100 w-100 rounded p-3 m-0'>
+                <Row className='bg-accent-primary h-100 w-100 rounded p-3 m-0 mt-3'>
                     <Col className='d-flex w-25 flex-column align-items-start justify-content-center'>
                         <strong>User Details</strong>
 
@@ -62,12 +62,12 @@ class ViewForm extends Component<ViewFormProperties> {
                                 <ul>
                                     <li>
                                         <strong>Last Login:</strong>{" "}
-                                        {user.client.dateLastLogin.toLocaleTimeString()}
+                                        {user.client.dateLastLogin.toLocaleString()}
                                     </li>
 
                                     <li>
                                         <strong>Register Date:</strong>{" "}
-                                        {user.client.dateRegister.toLocaleTimeString()}
+                                        {user.client.dateRegister.toLocaleString()}
                                     </li>
 
                                     <li>

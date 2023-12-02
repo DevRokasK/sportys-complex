@@ -75,6 +75,41 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<Result<TokenRefresh>> LoginAsync(User user)
+    {
+        var tokenRefresh = new TokenRefresh
+        {
+            Expires = user.TokenRefreshExpires,
+            Token = user.TokenRefresh!
+        };
+
+        if (tokenRefresh.Token == null || tokenRefresh.Expires == null || tokenRefresh.Expires < DateTime.Now)
+        {
+            tokenRefresh = GenerateRefreshToken();
+
+            user.TokenRefresh = tokenRefresh.Token;
+            user.TokenRefreshExpires = tokenRefresh.Expires;
+        }
+
+        if (user.Client is not null)
+        {
+            user.Client.DateLastLogin = DateTime.UtcNow;
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError($"{nameof(User)} login failed: {{0}}", exception.Message);
+
+            return Result<TokenRefresh>.Failure(exception.Message);
+        }
+
+        return Result<TokenRefresh>.Ok(tokenRefresh);
+    }
+
     public async Task<Result<UserTokenMapped>> RefreshTokenAsync(string token, string userName)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
