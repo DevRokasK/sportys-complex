@@ -6,6 +6,7 @@ import { IUser } from '../models/user/User';
 import { UserCreateScheme } from '../models/user/UserCreateScheme';
 import { UserEditScheme } from '../models/user/UserEditScheme';
 import backendAxios from '../services/axios';
+import { IConfigurationStore } from './ConfigurationStore';
 
 interface IUserStore {
     users: IUser[];
@@ -14,17 +15,21 @@ interface IUserStore {
     edit(editRequest: UserEditScheme, user: IUser): Promise<Result | undefined>;
     get(id: number): Promise<Result<IUser> | undefined>;
     load(): Promise<void>;
+    mapDefaults(user: IUser): IUser;
 }
 
 class UserStore extends BaseItem implements IUserStore {
+    private configurationStore: IConfigurationStore;
+
     @observable public users: IUser[];
 
-    public constructor() {
+    public constructor(configurationStore: IConfigurationStore) {
         super();
 
-        makeObservable(this);
-
+        this.configurationStore = configurationStore;
         this.users = [];
+
+        makeObservable(this);
     }
 
     @action
@@ -102,17 +107,7 @@ class UserStore extends BaseItem implements IUserStore {
         return await backendAxios
             .get<IUser>(`/users/${id}`)
             .then((response) => {
-                return resultOfSuccess({
-                    ...response.data,
-                    dateBirth: new Date(response.data.dateBirth),
-                    client: !response.data.client
-                        ? undefined
-                        : {
-                              ...response.data.client,
-                              dateLastLogin: new Date(response.data.client.dateLastLogin),
-                              dateRegister: new Date(response.data.client.dateRegister)
-                          }
-                });
+                return resultOfSuccess(this.mapDefaults(response.data));
             })
             .catch((e) => {
                 return resultOfError(e);
@@ -127,22 +122,31 @@ class UserStore extends BaseItem implements IUserStore {
             .get<IUser[]>("/users")
             .then((response) => {
                 runInAction(() => {
-                    this.users = response.data.map((u) => ({
-                        ...u,
-                        dateBirth: new Date(u.dateBirth),
-                        client: !u.client
-                            ? undefined
-                            : {
-                                  ...u.client,
-                                  dateLastLogin: new Date(u.client.dateLastLogin),
-                                  dateRegister: new Date(u.client.dateRegister)
-                              }
-                    }));
+                    this.users = response.data.map(this.mapDefaults);
                 });
             })
-            .catch(() => {});
+            .catch(console.log)
+            .finally(() => this.endLoading());
+    }
 
-        this.endLoading();
+    mapDefaults = (user: IUser): IUser => {
+        if (!user) {
+            return user;
+        }
+
+        user.avatarUrl =
+            (user.avatarUrl ?? "") === ""
+                ? this.configurationStore.DEFAULT_AVATAR_URL
+                : user.avatarUrl;
+
+        if (user.client) {
+            user.client.dateLastLogin = new Date(user.client?.dateLastLogin);
+            user.client.dateRegister = new Date(user.client?.dateRegister);
+        }
+
+        user.dateBirth = new Date(user.dateBirth);
+
+        return user;
     }
 }
 

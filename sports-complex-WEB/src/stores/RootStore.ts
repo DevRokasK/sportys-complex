@@ -17,9 +17,11 @@ export class RootStore {
         makeObservable(this);
 
         this.configurationStore = new ConfigurationStore();
-        this.authContextStore = new AuthContextStore(this.configurationStore);
+
+        this.userStore = new UserStore(this.configurationStore);
+        this.authContextStore = new AuthContextStore(this.configurationStore, this.userStore);
+
         this.reservationStore = new ReservationStore(this);
         this.roomStore = new RoomStore(this);
-        this.userStore = new UserStore();
     }
 }

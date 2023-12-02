@@ -6,6 +6,7 @@ import { BaseItem } from '../models/BaseItem';
 import { IUser } from '../models/user/User';
 import backendAxios from '../services/axios';
 import { IConfigurationStore } from './ConfigurationStore';
+import { IUserStore } from './UserStore';
 
 interface IAuthContext {
     /**
@@ -50,41 +51,24 @@ interface IAuthContext {
 }
 
 class AuthContextStore extends BaseItem implements IAuthContext {
-    public configurationStore: IConfigurationStore;
+    private configurationStore: IConfigurationStore;
+    private userStore: IUserStore;
 
     @observable public tokenJwt?: string = undefined;
     @observable public user?: IUser = undefined;
 
     private interceptors: any[] = [];
 
-    public constructor(configurationStore: IConfigurationStore) {
+    public constructor(configurationStore: IConfigurationStore, userStore: IUserStore) {
         super();
 
         makeObservable(this);
 
         this.configurationStore = configurationStore;
         this.tokenJwt = localStorage.getItem(this.configurationStore.TOKEN_JWT_ID);
+        this.userStore = userStore;
 
         this.resolveOldSession();
-    }
-
-    private assignUserDefaults() {
-        if (!this.user) {
-            return;
-        }
-
-        if (!this.user.avatarUrl) {
-            this.user.avatarUrl = `${this.configurationStore.DEFAULT_AVATAR_URL}`;
-        }
-
-        if (this.user.client) {
-            this.user.client.dateLastLogin = new Date(this.user.client.dateLastLogin);
-            this.user.client.dateRegister = new Date(this.user.client.dateRegister);
-        }
-
-        if (this.user.dateBirth) {
-            this.user.dateBirth = new Date(this.user.dateBirth);
-        }
     }
 
     private assignInterceptors(axios: AxiosInstance): void {
@@ -188,10 +172,9 @@ class AuthContextStore extends BaseItem implements IAuthContext {
         this.startLoading();
 
         this.tokenJwt = tokenJwt;
-        this.user = user;
+        this.user = this.userStore.mapDefaults(user);
         localStorage.setItem(this.configurationStore.TOKEN_JWT_ID, this.tokenJwt);
 
-        this.assignUserDefaults();
         this.assignInterceptors(backendAxios);
         this.endLoading();
     }
@@ -237,9 +220,7 @@ class AuthContextStore extends BaseItem implements IAuthContext {
         const onSuccess = (response: AuthSuccess) => {
             runInAction(() => {
                 this.tokenJwt = response.tokenJwt;
-                this.user = response.user;
-
-                this.assignUserDefaults();
+                this.user = this.userStore.mapDefaults(response.user);
             });
 
             this.assignInterceptors(backendAxios);

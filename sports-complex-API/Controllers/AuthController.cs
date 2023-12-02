@@ -24,6 +24,7 @@ public class AuthController : ControllerBase
     private readonly IValidator<RegisterRequest> _clientRegisterValidator;
     private readonly IConfiguration _configuration;
     private readonly SportsContext _context;
+    private readonly ILogger<AuthController> _logger;
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
     private readonly IValidator<LoginRequest> _userLoginValidator;
@@ -33,6 +34,7 @@ public class AuthController : ControllerBase
         IValidator<RegisterRequest> clientRegisterValidator,
         IConfiguration configuration,
         SportsContext context,
+        ILogger<AuthController> logger,
         IMapper mapper,
         UserManager<User> userManager,
         IValidator<LoginRequest> userLoginValidator
@@ -43,6 +45,7 @@ public class AuthController : ControllerBase
         _configuration = configuration;
         _context = context;
         _mapper = mapper;
+        _logger = logger;
         _userManager = userManager;
         _userLoginValidator = userLoginValidator;
         _clientRegisterValidator = clientRegisterValidator;
@@ -197,7 +200,12 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> RefreshTokenAsync()
     {
         var userName = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        
+        _logger.LogInformation($"User {userName} is trying to refresh token");
+        
         var tokenRefresh = HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!];
+        
+        _logger.LogInformation($"User {userName} has token refresh {tokenRefresh}");
 
         if (userName is null || tokenRefresh is null)
         {
@@ -205,6 +213,8 @@ public class AuthController : ControllerBase
         }
 
         var result = await _authService.RefreshTokenAsync(tokenRefresh, userName);
+        
+        _logger.LogInformation($"User {userName} token refresh result: {result.Success}");
 
         if (!result.Success)
         {
