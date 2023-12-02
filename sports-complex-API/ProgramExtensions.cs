@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using sports_complex_DOMAIN;
+using sports_complex_DOMAIN.Configurations;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Services;
 using sports_complex_SERVICES.Mappers;
@@ -24,7 +25,8 @@ public static class ProgramExtensions
             .AddScoped<IUserService, UserService>();
     }
 
-    public static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAuthorizedControllersWithConfigurations(this IServiceCollection services,
+        IConfiguration configuration)
     {
         services
             .AddCors(o =>
@@ -57,12 +59,10 @@ public static class ProgramExtensions
                 };
             });
 
-        return services;
-    }
-
-    public static IServiceCollection AddControllersEndpoints(this IServiceCollection services)
-    {
-        services.AddControllers();
+        services
+            .Configure<EmailConfiguration>(configuration.GetSection(EmailConfiguration.Section))
+            .Configure<JwtConfiguration>(configuration.GetSection(JwtConfiguration.Section))
+            .AddControllers();
 
         return services;
     }

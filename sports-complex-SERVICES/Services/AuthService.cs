@@ -8,10 +8,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using sports_complex_DOMAIN;
+using sports_complex_DOMAIN.Configurations;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Auth;
@@ -22,7 +23,7 @@ namespace sports_complex_SERVICES.Services;
 
 public class AuthService : IAuthService
 {
-    private readonly IConfiguration _configuration;
+    private readonly JwtConfiguration _configuration;
     private readonly SportsContext _context;
     private readonly IEmailService _emailService;
     private readonly ILogger<AuthService> _logger;
@@ -30,11 +31,11 @@ public class AuthService : IAuthService
     private readonly UserManager<User> _userManager;
     private readonly IUserService _userService;
 
-    public AuthService(SportsContext context, IConfiguration configuration, IEmailService emailService,
+    public AuthService(SportsContext context, IOptions<JwtConfiguration> configuration, IEmailService emailService,
         ILogger<AuthService> logger, IMapper mapper, UserManager<User> userManager, IUserService userService)
     {
         _context = context;
-        _configuration = configuration;
+        _configuration = configuration.Value;
         _emailService = emailService;
         _logger = logger;
         _mapper = mapper;
@@ -51,13 +52,13 @@ public class AuthService : IAuthService
         };
 
         var credentials = new SigningCredentials(
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!)),
+            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration.Key)),
             SecurityAlgorithms.HmacSha256
         );
 
         var token = new JwtSecurityToken(
-            _configuration["Jwt:Issuer"]!,
-            _configuration["Jwt:Audience"]!,
+            _configuration.Issuer,
+            _configuration.Audience,
             claims,
             expires: DateTime.UtcNow.AddMinutes(15),
             signingCredentials: credentials

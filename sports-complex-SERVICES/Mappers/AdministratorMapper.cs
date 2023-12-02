@@ -56,7 +56,9 @@ public class AdministratorMapper : Profile
                 Id = model.Id,
                 LastName = model.LastName,
                 PhoneNumber = model.PhoneNumber,
-                UserName = model.UserName
+                UserName = model.UserName,
+                NormalizedEmail = model.NormalizedEmail,
+                NormalizedUserName = model.NormalizedUserName
             };
     }
 
@@ -73,7 +75,9 @@ public class AdministratorMapper : Profile
                 FirstName = model.FirstName,
                 LastName = model.LastName,
                 PhoneNumber = model.Phone,
-                UserName = model.UserName
+                UserName = model.UserName,
+                NormalizedEmail = model.Email.ToUpper(),
+                NormalizedUserName = model.UserName.ToUpper()
             };
     }
 }

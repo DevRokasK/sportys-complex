@@ -34,7 +34,9 @@ public class UserMapper : Profile
             .ForMember(d => d.FirstName, o => o.MapFrom(s => s.FirstName))
             .ForMember(d => d.LastName, o => o.MapFrom(s => s.LastName))
             .ForMember(d => d.PhoneNumber, o => o.MapFrom(s => s.Phone))
-            .ForMember(d => d.UserName, o => o.MapFrom(s => s.UserName));
+            .ForMember(d => d.UserName, o => o.MapFrom(s => s.UserName))
+            .ForMember(d => d.NormalizedUserName, o => o.MapFrom(s => s.UserName.ToUpper()))
+            .ForMember(d => d.NormalizedEmail, o => o.MapFrom(s => s.Email.ToUpper()));
 
         // Administrator and Client mappings would create circular mappings, so we need to extract User reference from them
         CreateMap<User, UserView>()

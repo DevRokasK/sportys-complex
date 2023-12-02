@@ -2,7 +2,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using sports_complex_DOMAIN;
+using sports_complex_DOMAIN.Configurations;
+using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.User.Edit;
 using sports_complex_DOMAIN.Models.User.View;
@@ -12,17 +15,17 @@ namespace sports_complex_API.Controllers;
 
 [ApiController]
 [Route("/api/users")]
-[Authorize(Roles = "Administrator")]
+[Authorize(Roles = Role.Administrator)]
 public class UserController : ControllerBase
 {
-    private readonly IConfiguration _configuration;
+    private readonly JwtConfiguration _configuration;
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
     private readonly IUserService _userService;
 
-    public UserController(IConfiguration configuration, SportsContext context, IMapper mapper, IUserService userService)
+    public UserController(IOptions<JwtConfiguration> configuration, SportsContext context, IMapper mapper, IUserService userService)
     {
-        _configuration = configuration;
+        _configuration = configuration.Value;
         _context = context;
         _mapper = mapper;
         _userService = userService;
@@ -44,7 +47,7 @@ public class UserController : ControllerBase
             });
         }
 
-        if (user.TokenRefresh == HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!])
+        if (user.TokenRefresh == HttpContext.Request.Cookies[_configuration.RefreshTokenId])
         {
             return BadRequest(new Result
             {

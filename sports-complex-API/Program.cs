@@ -9,8 +9,7 @@ public static class Program
         builder.Services
             .AddApplicationServices()
             // ^-- New services go into this method
-            .AddAuth(builder.Configuration)
-            .AddControllersEndpoints()
+            .AddAuthorizedControllersWithConfigurations(builder.Configuration)
             .AddMappersWithValidators()
             .AddSqliteWithIdentities()
             .AddSwagger();

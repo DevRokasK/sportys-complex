@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using FluentValidation;
+﻿using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using sports_complex_DOMAIN.Constants;
@@ -15,16 +14,12 @@ namespace sports_complex_API.Controllers;
 public class AdministratorController : ControllerBase
 {
     private readonly IValidator<AdministratorCreateRequest> _adminCreateValidator;
-    private readonly IAuthService _authService;
-    private readonly IMapper _mapper;
     private readonly IUserService _userService;
 
     public AdministratorController(IValidator<AdministratorCreateRequest> adminCreateValidator,
-        IAuthService authService, IMapper mapper, IUserService userService)
+        IUserService userService)
     {
         _adminCreateValidator = adminCreateValidator;
-        _authService = authService;
-        _mapper = mapper;
         _userService = userService;
     }
 

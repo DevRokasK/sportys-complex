@@ -1,8 +1,6 @@
-﻿using AutoMapper;
-using FluentValidation;
+﻿using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.User.Create;
@@ -16,16 +14,11 @@ namespace sports_complex_API.Controllers;
 public class ClientController : ControllerBase
 {
     private readonly IValidator<ClientCreateRequest> _clientCreateValidator;
-    private readonly SportsContext _context;
-    private readonly IMapper _mapper;
     private readonly IUserService _userService;
 
-    public ClientController(IValidator<ClientCreateRequest> clientCreateValidator, SportsContext context,
-        IMapper mapper, IUserService userService)
+    public ClientController(IValidator<ClientCreateRequest> clientCreateValidator, IUserService userService)
     {
         _clientCreateValidator = clientCreateValidator;
-        _context = context;
-        _mapper = mapper;
         _userService = userService;
     }
 
