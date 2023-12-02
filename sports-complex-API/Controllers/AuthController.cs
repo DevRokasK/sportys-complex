@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using AutoMapper;
@@ -150,7 +151,7 @@ public class AuthController : ControllerBase
                 Message = "Your account is blocked"
             });
         }
-        
+
         var resultLogin = await _authService.LoginAsync(user);
 
         if (!resultLogin.Success)
@@ -199,13 +200,15 @@ public class AuthController : ControllerBase
     [HttpPost("refresh")]
     public async Task<IActionResult> RefreshTokenAsync()
     {
-        var userName = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        
-        _logger.LogInformation($"User {userName} is trying to refresh token");
-        
+        var tokenJwt = HttpContext.Request.Headers["Authorization"]
+            .ToString()
+            .Substring("Bearer ".Length)
+            .Trim();
+
+        var handler = new JwtSecurityTokenHandler();
+        var jsonToken = handler.ReadToken(tokenJwt);
+        var userName = (jsonToken as JwtSecurityToken)?.Claims.First(c => c.Type == ClaimTypes.NameIdentifier).Value;
         var tokenRefresh = HttpContext.Request.Cookies[_configuration["Jwt:RefreshTokenId"]!];
-        
-        _logger.LogInformation($"User {userName} has token refresh {tokenRefresh}");
 
         if (userName is null || tokenRefresh is null)
         {
@@ -213,8 +216,6 @@ public class AuthController : ControllerBase
         }
 
         var result = await _authService.RefreshTokenAsync(tokenRefresh, userName);
-        
-        _logger.LogInformation($"User {userName} token refresh result: {result.Success}");
 
         if (!result.Success)
         {

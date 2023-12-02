@@ -125,7 +125,7 @@ class UserStore extends BaseItem implements IUserStore {
                     this.users = response.data.map(this.mapDefaults);
                 });
             })
-            .catch(console.log)
+            .catch(() => {})
             .finally(() => this.endLoading());
     }
 
