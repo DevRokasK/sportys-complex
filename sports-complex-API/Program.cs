@@ -13,7 +13,7 @@ public static class Program
             .AddMappersWithValidators()
             .AddSqliteWithIdentities()
             .AddSwagger();
-
+        
         var application = builder.Build();
 
         await application.RunMigrations();
