@@ -10,7 +10,7 @@ import { IConfigurationStore } from './ConfigurationStore';
 
 interface IUserStore extends IBaseItem {
     users: IUser[];
-    create(user: IUser): Promise<Result | undefined>;
+    create(user: UserCreateScheme): Promise<Result | undefined>;
     delete(id: number): Promise<Result | undefined>;
     edit(editRequest: UserEditScheme, user: IUser): Promise<Result | undefined>;
     get(id: number): Promise<Result<IUser> | undefined>;

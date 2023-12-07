@@ -72,7 +72,7 @@ class Register extends Component<RegisterProperties, RegisterState> {
                                             response.data.user
                                         );
                                         
-                                        if (!response.data.user.emailVerified) {
+                                        if (!response.data.user.emailConfirmed) {
                                             this.redirect();
                                         }
                                     })

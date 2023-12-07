@@ -78,7 +78,7 @@ class Login extends Component<LoginProperties, LoginState> {
                                             response.data.user
                                         );
                                         
-                                        if (!response.data.user.emailVerified) {
+                                        if (!response.data.user.emailConfirmed) {
                                             this.redirect();
                                         }
                                     })

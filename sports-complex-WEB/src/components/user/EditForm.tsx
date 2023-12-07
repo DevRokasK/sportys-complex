@@ -2,7 +2,7 @@ import { Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Switch } from '@mui/material';
+import { Divider, Switch } from '@mui/material';
 
 import { IUser } from '../../models/user/User';
 import userEditScheme, { UserEditScheme } from '../../models/user/UserEditScheme';
@@ -25,11 +25,11 @@ const EditForm = ({ configurationStore, onSubmit, user }: EditFormProperties) =>
         resolver: zodResolver(userEditScheme),
         defaultValues: {
             ...user,
+            administrator: user.administrator ?? undefined,
             avatarUrl:
                 user.avatarUrl === configurationStore.DEFAULT_AVATAR_URL
                     ? undefined
                     : user.avatarUrl,
-            administrator: user.administrator ?? undefined,
             client: user.client ?? undefined,
             // because form requires string. making TS happy.
             dateBirth: toLocalDateString(user.dateBirth) as any
@@ -162,6 +162,27 @@ const EditForm = ({ configurationStore, onSubmit, user }: EditFormProperties) =>
 
                     <Col>
                         <Form.Group>
+                            <Form.Label>Email Confirmed</Form.Label>
+
+                            <br />
+
+                            <Switch
+                                defaultChecked={user.emailConfirmed}
+                                {...register("emailConfirmed")}
+                            />
+
+                            {errors.emailConfirmed && (
+                                <Form.Text className='text-danger'>
+                                    {errors.emailConfirmed.message}
+                                </Form.Text>
+                            )}
+                        </Form.Group>
+                    </Col>
+                </Row>
+
+                <Row>
+                    <Col>
+                        <Form.Group>
                             <Form.Label>Birth Date</Form.Label>
 
                             <Form.Control type='date' required {...register("dateBirth")} />
@@ -212,6 +233,8 @@ const EditForm = ({ configurationStore, onSubmit, user }: EditFormProperties) =>
                         </Form.Group>
                     </Col>
                 </Row>
+
+                <Divider />
 
                 {user.administrator && (
                     <>
