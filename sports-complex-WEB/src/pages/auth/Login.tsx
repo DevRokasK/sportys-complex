@@ -63,7 +63,7 @@ class Login extends Component<LoginProperties, LoginState> {
                         )}
 
                         <LoginForm
-                            onSubmit={async (loginForm: LoginScheme) => {
+                            onSubmit={async (loginForm: LoginScheme, resetPassword: () => void) => {
                                 const isEmail = loginForm.emailOrUsername.includes("@");
 
                                 backendAxios
@@ -87,7 +87,8 @@ class Login extends Component<LoginProperties, LoginState> {
                                             ...this.state,
                                             result: resultOfError(e)
                                         });
-                                    });
+                                    })
+                                    .finally(resetPassword);
                             }}
                         />
                     </Col>

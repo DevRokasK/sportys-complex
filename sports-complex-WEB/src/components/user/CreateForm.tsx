@@ -17,13 +17,26 @@ const CreateForm = ({ onSubmit }: CreateFormProperties) => {
     const [creatingType, setCreatingType] = useState<UserType>("client");
 
     const toggleType = () => {
-        setCreatingType((type) => (type === "client" ? "administrator" : "client"));
+        setCreatingType((type) => {
+            switch (type) {
+                case "administrator":
+                    setValue("administrator", undefined);
+
+                    return "client";
+
+                case "client":
+                    setValue("client", undefined);
+
+                    return "administrator";
+            }
+        });
     };
 
     const {
         formState: { errors },
         handleSubmit,
-        register
+        register,
+        setValue
     } = useForm<UserCreateScheme>({
         mode: "all",
         resolver: zodResolver(userCreateScheme)
