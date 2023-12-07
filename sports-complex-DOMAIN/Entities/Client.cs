@@ -20,4 +20,5 @@ public class Client
     public virtual User User { get; set; }
 
     public int UserId { get; set; }
+    public ICollection<Reservation> Reservations { get; set; }
 }

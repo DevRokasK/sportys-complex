@@ -12,6 +12,9 @@ public sealed class SportsContext : IdentityDbContext<User, IdentityRole<int>, i
     public DbSet<Administrator> Administrators { get; set; }
     public DbSet<Client> Clients { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Reservation> Reservations { get; set; }
+    public DbSet<ReservedActivity> ReservedActivities { get; set; }
+    public DbSet<ReservationStatus> ReservationsStatus { get; set; }
 
     public SportsContext() { }
 
@@ -64,6 +67,35 @@ public sealed class SportsContext : IdentityDbContext<User, IdentityRole<int>, i
                 Address = "Kaunas",
                 IBAN = "LT25688641516199914",
                 PersonalCode = "39307145517"
+            });
+
+        builder
+            .Entity<ReservationStatus>()
+            .HasData(
+            new ReservationStatus
+            {
+                Id = 1,
+                Name = "Nauja"
+            },
+            new ReservationStatus
+            {
+                Id = 2,
+                Name = "Patvirtinta"
+            },
+            new ReservationStatus
+            {
+                Id = 3,
+                Name = "Baigta"
+            },
+            new ReservationStatus
+            {
+                Id = 4,
+                Name = "Atšaukta"
+            },
+            new ReservationStatus
+            {
+                Id = 5,
+                Name = "Neatvykta"
             });
     }
 }
