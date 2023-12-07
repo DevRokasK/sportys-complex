@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { Col, Image, Row } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
 
 import { IUser } from '../../models/user/User';
 
@@ -21,8 +21,8 @@ class LogoutForm extends Component<LogoutFormProperties> {
 
                 <div className='h-50 d-flex flex-column justify-content-center'>
                     <Row className='bg-accent-primary h-50 w-100 p-3 rounded'>
-                        <Col className='d-flex w-25 flex-column align-items-center justify-content-center'>
-                            <Image src={this.props.user.avatarUrl} roundedCircle />
+                        <Col className='d-flex w-25 h-100 flex-column align-items-center justify-content-center'>
+                            <img src={this.props.user.avatarUrl} className='h-100 rounded' />
                         </Col>
                     </Row>
 
