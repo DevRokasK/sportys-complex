@@ -60,7 +60,7 @@ public class AuthController : ControllerBase
 
         if (!result.Success)
         {
-            return BadRequest(result);
+            return Redirect(_configurationFrontendEndpoints.Home);
         }
 
         return result.Value switch

@@ -64,7 +64,7 @@ public class AuthService : IAuthService
 
         if (user is null)
         {
-            return Result<EmailConfirmState>.Failure("User was not found");
+            return Result<EmailConfirmState>.Failure();
         }
 
         if (user.EmailConfirmed)
@@ -148,7 +148,7 @@ public class AuthService : IAuthService
             Token = user.TokenRefresh!
         };
 
-        if (tokenRefresh.Token == null || tokenRefresh.Expires == null || tokenRefresh.Expires < DateTime.Now)
+        if (tokenRefresh.Token == null || tokenRefresh.Expires == null || tokenRefresh.Expires < DateTime.UtcNow)
         {
             tokenRefresh = GenerateRefreshToken();
 
@@ -198,7 +198,7 @@ public class AuthService : IAuthService
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
 
-        if (user is null || user.TokenRefresh != token || user.TokenRefreshExpires < DateTime.Now)
+        if (user is null || user.TokenRefresh != token || user.TokenRefreshExpires < DateTime.UtcNow)
         {
             return Result<UserTokenMapped>.Failure();
         }

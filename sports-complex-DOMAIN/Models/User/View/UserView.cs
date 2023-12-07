@@ -12,7 +12,7 @@ public class UserView
 
     public string Email { get; set; }
 
-    public bool EmailVerified { get; set; }
+    public bool EmailConfirmed { get; set; }
 
     public string? FirstName { get; set; }
 
