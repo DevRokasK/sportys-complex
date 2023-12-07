@@ -2,7 +2,6 @@
 using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using sports_complex_DOMAIN;
@@ -20,95 +19,104 @@ public class UserService : IUserService
     private readonly SportsContext _context;
     private readonly ILogger<UserService> _logger;
     private readonly IMapper _mapper;
+    private readonly IValidator<UserCreateRequest> _userCreateValidator;
     private readonly IValidator<UserEditRequest> _userEditValidator;
 
     public UserService(SportsContext context, ILogger<UserService> logger, IMapper mapper,
-        IValidator<UserEditRequest> userEditValidator)
+        IValidator<UserCreateRequest> userCreateValidator, IValidator<UserEditRequest> userEditValidator)
     {
         _context = context;
         _logger = logger;
         _mapper = mapper;
+        _userCreateValidator = userCreateValidator;
         _userEditValidator = userEditValidator;
     }
 
-    public async Task<Result<User>> CreateAdminAsync(AdministratorCreateRequest model)
+    public async Task<Result<int>> CreateUserAsync(UserCreateRequest model)
     {
-        if (await IsAlreadyRegisteredAsync(model.UserRegisterRequest.Email, model.UserRegisterRequest.UserName))
+        if (await IsAlreadyRegisteredAsync(model.Email, model.UserName))
         {
-            return Result<User>.Failure("User with these credentials already exists");
+            return Result<int>.Failure("User with these credentials already exists");
         }
 
-        var administrator = _mapper.Map<Administrator>(model);
+        var resultValidate = await _userCreateValidator.ValidateAsync(model);
 
-        administrator.User.SecurityStamp = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        if (!resultValidate.IsValid)
+        {
+            return Result<int>.Failure(resultValidate.Errors
+                .Select(e => e.ErrorMessage)
+                .ToList());
+        }
 
-        administrator.User.PasswordHash = new PasswordHasher<User>().HashPassword(
-            administrator.User,
-            model.UserRegisterRequest.Password
+        var user = _mapper.Map<User>(model);
+
+        user.SecurityStamp = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+        user.PasswordHash = new PasswordHasher<User>().HashPassword(
+            user,
+            model.Password
         );
 
-        try
+        await _context.Users.AddAsync(user);
+
+        var result = await SaveContextWrapped($"User {model.UserName} creation failed");
+
+        if (!result.Success)
         {
-            await _context.Administrators.AddAsync(administrator);
-            await _context.SaveChangesAsync();
-
-            return Result<User>.Ok(
-                _context.Users
-                    .Where(u => u.UserName == model.UserRegisterRequest.UserName)
-                    .Include(u => u.Administrator)
-                    .First()
-            );
+            return Result<int>.Failure(result.Message!);
         }
-        catch (Exception exception)
-        {
-            exception = ResolveException(exception);
 
-            _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
-
-            return Result<User>.Failure(exception.Message);
-        }
+        return Result<int>.Ok(
+            _context.Users
+                .Where(u => u.UserName == model.UserName)
+                .Include(u => u.Administrator)
+                .Include(u => u.Client)
+                .First()
+                .Id
+        );
     }
 
-    public async Task<Result<User>> CreateClientAsync(ClientCreateRequest model)
+    public async Task<Result> DeleteUserAsync(int id, string requesterRefreshToken)
     {
-        if (await IsAlreadyRegisteredAsync(model.UserRegisterRequest.Email, model.UserRegisterRequest.UserName))
+        var user = await _context.Users
+            .Where(u => u.Id == id)
+            .Include(u => u.Administrator)
+            .Include(u => u.Client)
+            .FirstOrDefaultAsync();
+
+        if (user == null)
         {
-            return Result<User>.Failure("User with these credentials already exists");
+            return new Result
+            {
+                Message = "User was not found"
+            };
         }
 
-        var client = _mapper.Map<Client>(model);
-
-        client.User.SecurityStamp = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-
-        client.User.PasswordHash = new PasswordHasher<User>().HashPassword(
-            client.User,
-            model.UserRegisterRequest.Password
-        );
-
-        try
+        if (user.TokenRefresh == requesterRefreshToken)
         {
-            await _context.Clients.AddAsync(client);
-            await _context.SaveChangesAsync();
-
-            return Result<User>.Ok(
-                _context.Users
-                    .Where(u => u.UserName == model.UserRegisterRequest.UserName)
-                    .Include(u => u.Client)
-                    .First()
-            );
+            return new Result
+            {
+                Message = "You cannot delete yourself"
+            };
         }
-        catch (Exception exception)
-        {
-            exception = ResolveException(exception);
 
-            _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
+        _context.Users.Remove(user);
 
-            return Result<User>.Failure(exception.Message);
-        }
+        var result = await SaveContextWrapped($"User #{id} deletion failed");
+
+        return !result.Success ? Result<User>.Failure(result.Message!) : Result.Ok();
     }
 
     public async Task<Result> EditUserAsync(int id, UserEditRequest model)
     {
+        if (id != model.Id)
+        {
+            return new Result
+            {
+                Message = "User id mismatch"
+            };
+        }
+
         var user = await _context.Users
             .Include(u => u.Administrator)
             .Include(u => u.Client)
@@ -118,7 +126,7 @@ public class UserService : IUserService
         {
             return new Result
             {
-                Message = "User not found"
+                Message = "User was not found"
             };
         }
 
@@ -163,20 +171,39 @@ public class UserService : IUserService
             user.PasswordHash = new PasswordHasher<User>().HashPassword(user, model.Password);
         }
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (Exception exception)
-        {
-            exception = ResolveException(exception);
+        var result = await SaveContextWrapped($"User {model.UserName} edit failed");
 
-            _logger.LogError($"{nameof(User)} edit failed: {{0}}", exception.Message);
+        return !result.Success ? Result<User>.Failure(result.Message!) : Result.Ok();
+    }
 
-            return Result.Failure(exception.Message);
-        }
+    public async Task<IEnumerable<User>> GetAllAsync()
+    {
+        return await _context.Users
+            .Include(u => u.Administrator)
+            .Include(u => u.Client)
+            .ToListAsync();
+    }
 
-        return Result.Ok();
+    public async Task<Result<User>> GetByIdAsync(int id)
+    {
+        var user = await _context.Users
+            .Where(u => u.Id == id)
+            .Include(u => u.Administrator)
+            .Include(u => u.Client)
+            .FirstOrDefaultAsync();
+
+        return user is null ? Result<User>.Failure("User was not found") : Result<User>.Ok(user);
+    }
+
+    public async Task<Result<User>> GetByUserNameAsync(string userName)
+    {
+        var user = await _context.Users
+            .Where(u => u.UserName == userName)
+            .Include(u => u.Administrator)
+            .Include(u => u.Client)
+            .FirstOrDefaultAsync();
+
+        return user is null ? Result<User>.Failure("User was not found") : Result<User>.Ok(user);
     }
 
     public string GetRole(User user)
@@ -194,23 +221,28 @@ public class UserService : IUserService
         var userNameUpper = userName.ToUpper();
 
         return await _context.Users.AnyAsync(u =>
-            u.NormalizedUserName == userNameUpper || u.NormalizedEmail == emailUpper);
+            u.NormalizedUserName == userNameUpper ||
+            u.NormalizedEmail == emailUpper
+        );
     }
 
-    private static Exception ResolveException(Exception exception)
+    private async Task<Result> SaveContextWrapped(string? logErrorMessage = null)
     {
-        var exceptionInner = exception;
-
-        while (exceptionInner.InnerException is not null)
+        try
         {
-            exceptionInner = exceptionInner.InnerException;
+            await _context.SaveChangesAsync();
 
-            if (exceptionInner is SqliteException sqliteException)
-            {
-                return sqliteException;
-            }
+            return Result.Ok();
         }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                "{LogMessage}: {Message}",
+                logErrorMessage ?? "Operation failed",
+                exception.Message
+            );
 
-        return exception;
+            return Result.Failure(exception.Message);
+        }
     }
 }

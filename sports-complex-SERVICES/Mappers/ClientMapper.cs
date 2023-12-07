@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models.Auth;
-using sports_complex_DOMAIN.Models.User;
 using sports_complex_DOMAIN.Models.User.Create;
 using sports_complex_DOMAIN.Models.User.Edit;
 using sports_complex_DOMAIN.Models.User.View;
@@ -24,16 +23,17 @@ public class ClientMapper : Profile
         CreateMap<RegisterRequest, Client>()
             .ForMember(d => d.Blocked, o => o.MapFrom(s => false))
             .ForMember(d => d.DamageUnpaid, o => o.MapFrom(s => 0))
+            // Mapping last-login, because on success we are authenticating user in the system
             .ForMember(d => d.DateLastLogin, o => o.MapFrom(s => DateTime.UtcNow))
             .ForMember(d => d.DateRegister, o => o.MapFrom(s => DateTime.UtcNow))
             .ForMember(d => d.User, o => o.MapFrom(s => ResolveUser(s, false)));
 
+        CreateMap<ClientCreateRequest, Client>().ForAllMembers(o => o.Ignore());
+
         CreateMap<ClientCreateRequest, Client>()
             .ForMember(d => d.Blocked, o => o.MapFrom(s => s.Blocked))
             .ForMember(d => d.DamageUnpaid, o => o.MapFrom(s => s.DamageUnpaid))
-            .ForMember(d => d.DateLastLogin, o => o.MapFrom(s => s.DateLastLogin))
-            .ForMember(d => d.DateRegister, o => o.MapFrom(s => s.DateRegister))
-            .ForMember(d => d.User, o => o.MapFrom(s => ResolveUser(s.UserRegisterRequest, s.EmailConfirmed)));
+            .ForMember(d => d.DateRegister, o => o.MapFrom(s => DateTime.UtcNow));
 
         CreateMap<ClientEditRequest, Client>().ForAllMembers(o => o.Ignore());
 
@@ -64,10 +64,10 @@ public class ClientMapper : Profile
                 FirstName = model.FirstName,
                 Id = model.Id,
                 LastName = model.LastName,
-                PhoneNumber = model.PhoneNumber,
-                UserName = model.UserName,
                 NormalizedEmail = model.NormalizedEmail,
-                NormalizedUserName = model.NormalizedUserName
+                NormalizedUserName = model.NormalizedUserName,
+                PhoneNumber = model.PhoneNumber,
+                UserName = model.UserName
             };
     }
 
@@ -83,10 +83,10 @@ public class ClientMapper : Profile
                 EmailConfirmed = emailConfirmed,
                 FirstName = model.FirstName,
                 LastName = model.LastName,
-                PhoneNumber = model.Phone,
-                UserName = model.UserName,
                 NormalizedEmail = model.Email.ToUpper(),
-                NormalizedUserName = model.UserName.ToUpper()
+                NormalizedUserName = model.UserName.ToUpper(),
+                PhoneNumber = model.Phone,
+                UserName = model.UserName
             };
     }
 }
