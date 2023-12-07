@@ -134,5 +134,6 @@ _NCrunch*
 
 # Other
 /.idea
+/.vs
 /.vscode
 node_modules
