@@ -28,37 +28,13 @@ namespace sports_complex_API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAsync()
         {
-            return Ok(
-                (await _context.Reservations.ToListAsync())
-                .ToList()
-            );
+            var reservations = _mapper.Map<List<ReservationClean>>(_context.Reservations.ToList());
+            return Ok(reservations);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync(ReservationCreate model)
         {
-            /*var validationResult = await _clientCreateValidator.ValidateAsync(model);
-
-            if (!validationResult.IsValid)
-            {
-                return BadRequest(new Result
-                {
-                    Messages = validationResult.Errors
-                        .Select(e => e.ErrorMessage)
-                        .ToList()
-                });
-            }
-
-            var registrationResult = await _userService.CreateClientAsync(model);
-
-            if (!registrationResult.Success)
-            {
-                return BadRequest(registrationResult);
-            }
-            */
-
-            //Console.WriteLine(model);
-
             var fullModel = _mapper.Map<Reservation>(model);
             _context.Add(fullModel);
             var saved = _context.SaveChanges();
@@ -66,17 +42,22 @@ namespace sports_complex_API.Controllers
             else return StatusCode(500);
         }
 
-        /*[HttpGet]
-        public async Task<IActionResult> GetAsync()
+        [HttpDelete("{reservId}")]
+        public async Task<IActionResult> DeleteReservation(int reservId)
         {
-            return Ok(
-                (await _context.Users
-                    .Include(u => u.Administrator)
-                    .Include(u => u.Client)
-                    .ToListAsync())
-                .Select(u => _mapper.Map<UserView>(u))
-                .ToList()
-            );
-        }*/
+            if(!_context.Reservations.Any(r => r.Id == reservId))
+            {
+                return StatusCode(500, "Reservations does not exist");
+            }
+
+            var reservToDelete = _context.Reservations.Where(r => r.Id == reservId).FirstOrDefault();
+
+            _context.Remove(reservToDelete);
+
+            var saved = _context.SaveChanges();
+            if (saved > 0) return NoContent();
+            else return StatusCode(500);
+        }
+
     }
 }

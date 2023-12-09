@@ -98,7 +98,8 @@ class App extends Component {
 
                                 <Route
                                     path='reservation_create/*'
-                                    element={<CreateReservation reservationStore={this.store.reservationStore}
+                                    element={<CreateReservation authContextStore={this.store.authContextStore}
+                                                                reservationStore={this.store.reservationStore}
                                                                 roomStore={this.store.roomStore}
                                                                 />}
                                 />

@@ -9,10 +9,12 @@ import { Checkbox, FormControlLabel } from '@mui/material';
 import { Room } from '../models/Room';
 import Reservation from '../models/Reservation';
 import { ReservationStore } from '../stores/ReservationStore';
+import { IAuthContextStore } from '../stores/AuthContextStore';
 
 export interface IRoomsProps {
     roomStore: RoomStore;
     reservationStore: ReservationStore;
+    authContextStore: IAuthContextStore;
 }
 
 export class CreateReservation extends React.Component<IRoomsProps>{
@@ -25,7 +27,8 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         count: "",
         request: "",
         date: "",
-        room: ""
+        room: "",
+        user: ""
     }
 
     changeDate(e: { target: { value: any; }; }){
@@ -44,7 +47,8 @@ export class CreateReservation extends React.Component<IRoomsProps>{
             count: "",
             request: "",
             date: new Date().toISOString().substring(0, 10),
-            room: this.roomStore.rooms[0].id.toString()
+            room: this.roomStore.rooms[0].id.toString(),
+            user: this.props.authContextStore.getUser.id.toString()
         }
     }
 
@@ -65,9 +69,6 @@ export class CreateReservation extends React.Component<IRoomsProps>{
 
     handleSelectInput = (e) => {
         this.selected[Number(e.target.name)] = e.target.checked;
-        console.log(e.target.name)
-        console.log(e.target.checked)
-        console.log(this.selected)
     }
 
     public render(){
