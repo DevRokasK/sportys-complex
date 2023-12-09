@@ -3,6 +3,8 @@ import { action, makeObservable, observable } from 'mobx';
 import { BaseItem } from '../models/BaseItem';
 import { Reservation } from '../models/Reservation';
 import { RootStore } from './RootStore';
+import backendAxios from '../services/axios';
+import { Result, resultOfError, resultOfSuccess } from '../models/Result';
 
 export class ReservationStore extends BaseItem {
     public rootStore: RootStore;
@@ -63,5 +65,88 @@ export class ReservationStore extends BaseItem {
         this.reservations.push(reservation3);
 
         this.endLoading();
+    }
+
+    public async CreateReservation(state: any, times: boolean[]): Promise<string>{
+
+        let hourOffset = 8;
+        var start = -1
+        var end = -1
+
+        for (var i = 0; i < 7; i++){
+            if(times[i] == true && start == -1){
+                start = (i * 2) + hourOffset
+                end = (i * 2) + hourOffset + 2
+            }
+            else if(times[i] == true && end != -1 && (i * 2) + hourOffset != end){
+                return "Not continuous"
+            }
+            else if (times[i] == true){
+                end = (i * 2) + hourOffset + 2
+            }
+        }
+
+        if(start == -1){
+            return "No time chosen"
+        }
+
+
+        let count = state["count"]
+        if(isNaN(count) || !Number.isInteger(Number(count))){
+            return "Not an integer"
+        }
+
+        let reservation = new ReservationCreate({
+            name: state["name"],
+            start: new Date(state["date"]),
+            end: new Date(state["date"]),
+            personCnt: Number(state["personCnt"]),
+            price: 10,
+            status: 0,
+            request: state["request"]
+        })
+        //reservation.name = "abc"
+        reservation.start.setHours(start)
+        reservation.end.setHours(end)
+        console.log(reservation.start)
+
+        return await backendAxios
+            .post<number>("/reservations", reservation)
+            .then(async (response) => {
+                //const userNew = await this.get(response.data);
+
+                //if (userNew.success) {
+                //    runInAction(() => {
+                //        this.users.push(userNew.value);
+                //    });
+                //}
+
+                return undefined;
+            })
+            .catch((e) => {
+                return resultOfError(e);
+            });
+    }
+}
+
+
+class ReservationCreate extends BaseItem{
+    public name: string;
+    public start: Date;
+    public end: Date;
+    public personCnt: number;
+    public price: number;
+    public status: number;
+    public request: string;
+
+    public constructor(data: any) {
+        super();
+        this.name = data.name;
+        this.start = data.start;
+        this.end = data.end;
+        this.personCnt = data.personCnt;
+        this.price = data.price;
+        this.status = data.status;
+        this.request = data.request;
     }
 }

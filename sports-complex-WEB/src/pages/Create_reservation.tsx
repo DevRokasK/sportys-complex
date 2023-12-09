@@ -3,64 +3,124 @@ import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 
 import { TimeList } from '../components/reservation_subsystem/timeList';
 import { RoomStore } from '../stores/RoomStore';
+import axios from 'axios'
+import { useState } from 'react'
+import { Checkbox, FormControlLabel } from '@mui/material';
+import { Room } from '../models/Room';
+import Reservation from '../models/Reservation';
+import { ReservationStore } from '../stores/ReservationStore';
 
 export interface IRoomsProps {
-    store: RoomStore;
+    roomStore: RoomStore;
+    reservationStore: ReservationStore;
 }
 
 export class CreateReservation extends React.Component<IRoomsProps>{
     private roomStore: RoomStore;
+    private reservationStore: ReservationStore;
     private isSelected : boolean;
+    private selected : boolean[];
+    state = {
+        name: "",
+        count: "",
+        request: "",
+        date: "",
+        room: ""
+    }
+
+    changeDate(e: { target: { value: any; }; }){
+        this.setState({date: e.target.value})
+    }
 
     public constructor(props: IRoomsProps) {
         super(props);
-        this.roomStore = props.store;
+        this.roomStore = props.roomStore;
+        this.reservationStore = props.reservationStore;
         this.isSelected = false;
-
+        this.selected = [false, false, false, false, false, false, false]
         this.roomStore.init();
+        this.state = {
+            name: "",
+            count: "",
+            request: "",
+            date: new Date().toISOString().substring(0, 10),
+            room: this.roomStore.rooms[0].id.toString()
+        }
     }
 
-    handleChange(event : any){
-        this.isSelected = event.target.value == -1 ? false : true;
+    setInitialRoom(id : number){
+        this.setState({ room: id })
+    }
+
+    onSubmit = (event: { preventDefault: () => void; }) => {
+        event.preventDefault()
+        var response = this.reservationStore.CreateReservation(this.state, this.selected)
+        console.log(response)
+        console.log(this.state)
+    }
+
+    handleInput = (e: { target: { name: any; value: any; }; }) => {
+        this.setState({ [e.target.name]: e.target.value })
+    }
+
+    handleSelectInput = (e) => {
+        this.selected[Number(e.target.name)] = e.target.checked;
+        console.log(e.target.name)
+        console.log(e.target.checked)
+        console.log(this.selected)
     }
 
     public render(){
+        let free = [false, false, false, false, false, false, false];
+        //let selected = [false, false, false, false, false, false, false, false]
+        let hourOffset = 8;
+
+        let currRoom: Room;
+
+        this.roomStore.rooms.forEach((element) =>{
+        if(element.id == Number(this.state["room"])){
+            currRoom = element;
+        }
+        })
+
+        
+        
         return (
             <>
                 <header>
                     <h1>Create a reservation</h1>
                 </header>
                 <Container>
+                    <Form>
                     <Row>
                         <Col xs={9}>
                             <Form.Label>Name of the reservation</Form.Label>
-                            <Form.Control type="text" placeholder="Enter the name" />
+                            <Form.Control type="text" name="name" placeholder="Enter the name" onChange={this.handleInput} />
                         </Col>
                         <Col>
                             <Form.Label>Person count</Form.Label>
-                            <Form.Control type="text" placeholder="Enter how many people" />
+                            <Form.Control type="text" name="count" placeholder="Enter how many people" onChange={this.handleInput}/>
                         </Col>
                     </Row>
                     <Row>
                         <Form.Label>Requests</Form.Label>
-                        <Form.Control as="textarea" aria-label="With textarea" placeholder="Enter requests" />
+                        <Form.Control as="textarea" name="request" aria-label="With textarea" placeholder="Enter requests" onChange={this.handleInput} />
                     </Row>
                     <Row>
                         <Col>
                             <Form.Group>
                                 <Form.Label>Choose a day</Form.Label>
-                                <Form.Control type="date" defaultValue={new Date().toISOString().substring(0, 10)}/>
+                                <Form.Control type="date" name="date" defaultValue={new Date().toISOString().substring(0, 10)} onChange={this.handleInput}/>
                             </Form.Group>
                         </Col>
                         <Col>
                             <Form.Label>Choose a room</Form.Label>
-                            <Form.Select aria-label="Default select example">
-                                <option value="-1"></option>
+                            <Form.Select aria-label="Default select example" name="room" onChange={this.handleInput}>
                                 {!this.roomStore.loading ?
                                 <>
                                 {this.roomStore.rooms.map((room, index) => {
                                      return (
-                                            <option value={index} key={index}>{room.name}</option>
+                                            <option value={room.id} key={index}>{room.name}</option>
                                         );
                                     })}
                                 </>
@@ -74,29 +134,32 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                             </Form.Select>
                         </Col>
                     </Row>
+                    </Form>
                     <Row><h4 style={{marginTop:"20px"}}>Choose a room and time</h4></Row>
-                    {!this.roomStore.loading ?
-                                <>
-                                {this.roomStore.rooms.map((room, index) => {
-                                     return (
-                                            <Row key={index}>
-                                                 <div className="card" id="card">
-                                                    <h5 className="card-title"><b>Room name: </b>{room.name}</h5>
-                                                    <TimeList/>
-                                                 </div>
-                                            </Row>
-                                        );
-                                    })}
-                                </>
-                                :
-                                <div className="text-center">
-                                    <div className="spinner-border" role="status">
-                                        <span className="visually-hidden">Loading...</span>
-                                    </div>
-                                </div>
-                                }
                     <Row>
-                        <Button variant="primary" size="lg">
+                            <div className="card" id="card">
+                            <h5 className="card-title"><b>Room name: </b>{currRoom.name}</h5>
+                            <Row>
+                                {free.map((status, i) =>{
+                                    return(
+                                        <Col key={i}>
+                                        <FormControlLabel
+                                            value="top"
+                                            control={<Checkbox />}
+                                            label={`${(i * 2) + hourOffset}:00 - ${(i * 2) + hourOffset + 2}:00 `}
+                                            disabled={status}
+                                            name={i.toString()}
+                                            labelPlacement="top"
+                                            onChange={this.handleSelectInput}
+                                        />
+                                    </Col>
+                                    )
+                                })}
+                            </Row>
+                            </div>
+                    </Row>
+                    <Row>
+                        <Button variant="primary" size="lg" onClick={this.onSubmit}>
                             Create
                         </Button>
                     </Row>

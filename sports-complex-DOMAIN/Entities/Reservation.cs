@@ -25,7 +25,7 @@ namespace sports_complex_DOMAIN.Entities
         public int StatusId { get; set; }
         
         [ForeignKey("UserId")]
-        public Client ThisUser { get; set; }
+        public User ThisUser { get; set; }
         public int UserId { get; set; }
         public ICollection<ReservedActivity> Activites { get; set; }
         // public Room SelectedRoom { get; set; }

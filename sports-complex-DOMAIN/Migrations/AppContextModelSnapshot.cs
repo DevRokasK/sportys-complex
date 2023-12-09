@@ -400,8 +400,8 @@ namespace sports_complex_DOMAIN.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c5876274-8295-4fff-8246-a46dd106eea9",
-                            DateBirth = new DateTime(1993, 12, 10, 0, 0, 0, 0, DateTimeKind.Local),
+                            ConcurrencyStamp = "d0cdc54a-1244-4aba-9021-e00ab48cd19c",
+                            DateBirth = new DateTime(1993, 12, 16, 0, 0, 0, 0, DateTimeKind.Local),
                             Email = "admin@sportscontext.com",
                             EmailConfirmed = true,
                             FirstName = "Sports",
@@ -412,7 +412,7 @@ namespace sports_complex_DOMAIN.Migrations
                             PasswordHash = "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==",
                             PhoneNumber = "0000000000",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "bf9d1f79-dd80-4e01-bbf2-40748f5791c7",
+                            SecurityStamp = "e5e6d3d7-fdf8-4a96-ba86-2b91bb7b43be",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
                         });
@@ -499,8 +499,8 @@ namespace sports_complex_DOMAIN.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("sports_complex_DOMAIN.Entities.Client", "ThisUser")
-                        .WithMany("Reservations")
+                    b.HasOne("sports_complex_DOMAIN.Entities.User", "ThisUser")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -519,11 +519,6 @@ namespace sports_complex_DOMAIN.Migrations
                         .IsRequired();
 
                     b.Navigation("ThisReservation");
-                });
-
-            modelBuilder.Entity("sports_complex_DOMAIN.Entities.Client", b =>
-                {
-                    b.Navigation("Reservations");
                 });
 
             modelBuilder.Entity("sports_complex_DOMAIN.Entities.Reservation", b =>
