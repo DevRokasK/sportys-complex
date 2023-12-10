@@ -12,4 +12,12 @@ public class Review
     public string comment { get; set; }
     public int score { get; set; }
     public DateTime date { get; set; }
+
+    [ForeignKey("UserId")]
+    public Client ThisUser { get; set; }
+    public int UserId { get; set; }
+
+    [ForeignKey("ReservationId")]
+    public Reservation ThisReservation { get; set; }
+    public int ReservationId { get; set; }
 }
