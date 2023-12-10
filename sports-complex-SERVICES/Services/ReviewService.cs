@@ -1,3 +1,11 @@
+using Microsoft.Extensions.Logging;
+using sports_complex_DOMAIN;
+using sports_complex_DOMAIN.Entities;
+using sports_complex_DOMAIN.Models;
+using sports_complex_DOMAIN.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
+
 namespace sports_complex_SERVICES.Services;
 
 public class ReviewService : IReviewService
@@ -11,12 +19,12 @@ public class ReviewService : IReviewService
         _logger = logger;
     }
 
-    public async Task<Review[]> GetReviewsAsync()
+    public async Task<Result<Review[]>> GetReviewsAsync()
     {
         try
         {
-            var reviews = await _context.Reviews.Where();
-            return reviews;
+            var reviews = await _context.Reviews.ToListAsync();
+            return (Result<Review[]>)Result<Review[]>.Ok(reviews);
         }
         catch (Exception exception)
         {
@@ -24,7 +32,7 @@ public class ReviewService : IReviewService
 
             _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
 
-            return Result<Review>.Failure(exception.Message);
+            return Result<Review[]>.Failure(exception.Message);
         }
     }
 
@@ -55,8 +63,18 @@ public class ReviewService : IReviewService
     {
         try
         {
-            await _context.Reviews.RemoveAsync(id);
+            var reviewToDelete = await _context.Reviews.FindAsync(id);
+
+            if (reviewToDelete == null)
+            {
+                // Handle the case where the review with the specified ID is not found.
+                return Result.Failure("Review not found");
+            }
+
+            _context.Reviews.Remove(reviewToDelete);
             await _context.SaveChangesAsync();
+
+            return Result.Ok();
         }
         catch (Exception exception)
         {
@@ -67,8 +85,6 @@ public class ReviewService : IReviewService
             return Result<Review>.Failure(exception.Message);
         }
     }
-
-    public async Task<Result>
 
     private static Exception ResolveException(Exception exception)
     {
