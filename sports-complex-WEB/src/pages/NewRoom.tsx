@@ -1,5 +1,6 @@
 // NewRoom.tsx
 import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 
 import { RoomStore } from '../stores/RoomStore';
 import RoomForm from './RoomForm';
@@ -39,10 +40,10 @@ export const NewRoom: React.FC<EditRoomProps> = ({ store }) => {
       case "name":
         setName(value);
         break;
-      case "pictureURL":
+      case "pictureUrl": // Fix the field name
         setPictureURL(value);
         break;
-      case "adress":
+      case "address": // Fix the field name
         setAdress(value);
         break;
       case "maxClients":
@@ -68,9 +69,35 @@ export const NewRoom: React.FC<EditRoomProps> = ({ store }) => {
     }
   };
 
-  const handleSaveChanges = () => {
-    // Handle saving changes to the store or wherever it's needed
-    // You can use the values of state variables (name, pictureURL, etc.) here
+  const handleSaveChanges = async () => {
+    try {
+      const roomData = {
+        name,
+        pictureUrl: pictureURL, // Fix the field name
+        address: adress, // Fix the field name
+        peopleLimit: maxClients,
+        pricePerPerson: hourlyRate,
+        description,
+        isAccesable: isAccessible,
+        isAccesableToDisabled: isAccessibleToDisabled,
+        isAdultOnly: isAdultOnly,
+      };
+
+      // Check if it's a new room or an update
+      if (store.selectedRoom) {
+        // If it's an update, send a PUT request
+        await axios.put(`https://localhost:8088/api/rooms/${store.selectedRoom.id}`, roomData);
+      } else {
+        // If it's a new room, send a POST request
+        await axios.post('https://localhost:8088/api/rooms', roomData);
+      }
+
+      // Optionally, you can refresh the list of rooms or perform other actions
+      // ...
+
+    } catch (error) {
+      console.error('Error saving room changes:', error);
+    }
   };
 
   return (
@@ -81,8 +108,8 @@ export const NewRoom: React.FC<EditRoomProps> = ({ store }) => {
 
       <RoomForm
         name={name}
-        pictureURL={pictureURL}
-        adress={adress}
+        pictureUrl={pictureURL}
+        address={adress}
         maxClients={maxClients}
         hourlyRate={hourlyRate}
         description={description}

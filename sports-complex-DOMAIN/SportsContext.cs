@@ -15,6 +15,10 @@ public sealed class SportsContext : IdentityDbContext<User, IdentityRole<int>, i
     public DbSet<Reservation> Reservations { get; set; }
     public DbSet<ReservedActivity> ReservedActivities { get; set; }
     public DbSet<ReservationStatus> ReservationsStatus { get; set; }
+    public DbSet<Room> Rooms { get; set; }
+    public DbSet<RoomReport> RoomReports { get; set; }
+    public DbSet<Activity> Activities { get; set; }
+    public DbSet<RoomActivity> RoomActivities { get; set; }
 
     public SportsContext() { }
 

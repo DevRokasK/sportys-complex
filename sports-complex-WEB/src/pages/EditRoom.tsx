@@ -1,6 +1,7 @@
 // EditRoom.tsx
 import React, { useEffect, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
+import axios from 'axios';
 
 import { RoomStore } from '../stores/RoomStore';
 
@@ -10,8 +11,8 @@ export interface EditRoomProps {
 
 export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
   const [name, setName] = useState<string>("");
-  const [pictureURL, setPictureURL] = useState<string>("");
-  const [adress, setAdress] = useState<string>("");
+  const [pictureUrl, setPictureUrl] = useState<string>("");
+  const [address, setAddress] = useState<string>("");
   const [maxClients, setMaxClients] = useState<number>(0);
   const [hourlyRate, setHourlyRate] = useState<number>(0);
   const [description, setDescription] = useState<string>("");
@@ -21,18 +22,49 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
 
   useEffect(() => {
     // Load the selected room's information into the form when the component mounts
+    const fetchRoomDetails = async () => {
+      if (!store.selectedRoom && store.selectedRoom.id) {
+        try {
+          const response = await axios.get(`https://localhost:8088/api/rooms/${store.selectedRoom.id}`);
+          const roomDetails = response.data;
+
+          setName(roomDetails.name);
+          setPictureUrl(roomDetails.pictureURL);
+          setAddress(roomDetails.adress);
+          setMaxClients(roomDetails.peopleLimit);
+          setHourlyRate(roomDetails.pricePerPerson);
+          setDescription(roomDetails.description);
+          setIsAccessible(roomDetails.isAccesable);
+          setIsAccessibleToDisabled(roomDetails.isAccesableToDisabled);
+          setIsAdultOnly(roomDetails.isAdultOnly);
+        } catch (error) {
+          console.error('Error fetching room details:', error);
+        }
+      }
+    };
+
+    fetchRoomDetails();
+  }, [store.selectedRoom, store.selectedRoom.id]);
+
+  const saveChanges = async () => {
     if (store.selectedRoom) {
-      setName(store.selectedRoom.name);
-      setPictureURL(store.selectedRoom.pictureURL);
-      setAdress(store.selectedRoom.adress);
-      setMaxClients(store.selectedRoom.peopleLimit);
-      setHourlyRate(store.selectedRoom.pricePerPerson);
-      setDescription(store.selectedRoom.description);
-      setIsAccessible(store.selectedRoom.isAccesable);
-      setIsAccessibleToDisabled(store.selectedRoom.isAccesableToDisabled);
-      setIsAdultOnly(store.selectedRoom.isAdultOnly);
+      store.selectedRoom.name = name;
+      store.selectedRoom.pictureURL = pictureUrl;
+      store.selectedRoom.adress = address;
+      store.selectedRoom.peopleLimit = maxClients;
+      store.selectedRoom.pricePerPerson = hourlyRate;
+      store.selectedRoom.description = description;
+      store.selectedRoom.isAccesable = isAccessible;
+      store.selectedRoom.isAccesableToDisabled = isAccessibleToDisabled;
+      store.selectedRoom.isAdultOnly = isAdultOnly;
+
+      // Save changes to the server
+      await store.saveRoom(store.selectedRoom);
+
+      // Redirect to the room details page after saving changes
+      window.location.href = `/page/rooms/${store.selectedRoom.id}`;
     }
-  }, [store.selectedRoom]);
+  };
 
   return (
     <>
@@ -56,18 +88,18 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
           <Form.Control
             type="text"
             placeholder="Enter picture URL"
-            value={pictureURL}
-            onChange={(e) => setPictureURL(e.target.value)}
+            value={pictureUrl}
+            onChange={(e) => setPictureUrl(e.target.value)}
           />
         </Form.Group>
 
-        <Form.Group className="mb-3" controlId="formAdress">
-          <Form.Label>Adress</Form.Label>
+        <Form.Group className="mb-3" controlId="formAddress">
+          <Form.Label>Address</Form.Label>
           <Form.Control
             type="text"
-            placeholder="Enter Adress"
-            value={adress}
-            onChange={(e) => setAdress(e.target.value)}
+            placeholder="Enter address"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
           />
         </Form.Group>
 
@@ -128,10 +160,12 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
           />
         </Form.Group>
 
-        <Button className="report-button" variant="primary">
+        <Button className="report-button" variant="primary" onClick={saveChanges}>
           Save Changes
         </Button>
       </Form>
     </>
   );
 };
+
+export default EditRoom;

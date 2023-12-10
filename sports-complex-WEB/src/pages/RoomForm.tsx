@@ -4,8 +4,8 @@ import { Button, Form } from 'react-bootstrap';
 
 interface RoomFormProps {
   name: string;
-  pictureURL: string;
-  adress: string;
+  pictureUrl: string;
+  address: string;
   maxClients: number;
   hourlyRate: number;
   description: string;
@@ -18,8 +18,8 @@ interface RoomFormProps {
 
 const RoomForm: React.FC<RoomFormProps> = ({
   name,
-  pictureURL,
-  adress,
+  pictureUrl,
+  address,
   maxClients,
   hourlyRate,
   description,
@@ -29,6 +29,42 @@ const RoomForm: React.FC<RoomFormProps> = ({
   onChange,
   onSubmit,
 }) => {
+  const handleSubmit = async () => {
+    const roomData = {
+      RoomName: name,
+      Picture: pictureUrl,
+      Address: address,
+      MaxClients: maxClients,
+      HourlyRate: hourlyRate,
+      Description: description,
+      AdDisabled: isAccessibleToDisabled,
+      IsAccesible: isAccessible,
+      ForAdults: isAdultOnly,
+      // Pridėkite arba pakeiskite laukus pagal poreikį
+      // ...
+
+    };
+
+    try {
+      const response = await fetch('https://localhost:8088/api/rooms', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(roomData),
+      });
+
+      if (response.ok) {
+        console.log('Room created successfully');
+        onSubmit();
+      } else {
+        console.error('Error creating room:', response.statusText);
+      }
+    } catch (error) {
+      console.error('Error creating room:');
+    }
+  };
+
   return (
     <Form>
       <Form.Group className="mb-3" controlId="formRoomName">
@@ -46,18 +82,18 @@ const RoomForm: React.FC<RoomFormProps> = ({
         <Form.Control
           type="text"
           placeholder="Enter picture URL"
-          value={pictureURL}
-          onChange={(e) => onChange("pictureURL", e.target.value)}
+          value={pictureUrl}
+          onChange={(e) => onChange("pictureUrl", e.target.value)}
         />
       </Form.Group>
 
-      <Form.Group className="mb-3" controlId="formAdress">
-        <Form.Label>Adress</Form.Label>
+      <Form.Group className="mb-3" controlId="formAddress">
+        <Form.Label>Address</Form.Label>
         <Form.Control
           type="text"
-          placeholder="Enter Adress"
-          value={adress}
-          onChange={(e) => onChange("adress", e.target.value)}
+          placeholder="Enter address"
+          value={address}
+          onChange={(e) => onChange("address", e.target.value)}
         />
       </Form.Group>
 
@@ -118,7 +154,9 @@ const RoomForm: React.FC<RoomFormProps> = ({
         />
       </Form.Group>
 
-      <Button className="report-button" variant="primary" onClick={onSubmit}>
+      {/* Pridėkite arba pakeiskite kitus laukus pagal poreikį */}
+      
+      <Button className="report-button" variant="primary" onClick={handleSubmit}>
         Save Changes
       </Button>
     </Form>

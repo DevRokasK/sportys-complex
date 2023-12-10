@@ -55,7 +55,6 @@ export class Rooms extends React.Component<IRoomsProps> {
         )}
 
         {this.confirmDeleteIndex !== null && (
-          // Delete confirmation modal
           <Modal show={true} onHide={() => this.cancelDelete()}>
             <Modal.Header closeButton>
               <Modal.Title>Confirm Deletion</Modal.Title>
@@ -75,13 +74,11 @@ export class Rooms extends React.Component<IRoomsProps> {
         )}
 
         {this.generateReportIndex !== null && (
-          // Generate report modal
           <Modal show={true} onHide={() => this.cancelGenerateReport()}>
             <Modal.Header closeButton>
               <Modal.Title>Generate Report</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-              {/* Display room information in the report */}
               {this.generateReportIndex !== null &&
                 this.roomStore.rooms[this.generateReportIndex] && (
                   <div>
@@ -90,7 +87,6 @@ export class Rooms extends React.Component<IRoomsProps> {
                     <p>Occupancy Today: {Math.floor(Math.random() * 101)}%</p>
                     <p>Occupancy Comparison: {Math.floor(Math.random() * 101)}%</p>
                     <p>Occupancy Average: {Math.floor(Math.random() * 101)}%</p>
-                    {/* Add other information as needed */}
                   </div>
                 )}
             </Modal.Body>
@@ -126,7 +122,7 @@ export class Rooms extends React.Component<IRoomsProps> {
             <Menu>
               <MenuItem
                 icon={<FaInfoCircle />}
-                component={<Link to={`/page/room/${index}`} />}
+                component={<Link to={`/page/room/${room.id}`} />}
               >
                 More Information
               </MenuItem>
@@ -141,7 +137,7 @@ export class Rooms extends React.Component<IRoomsProps> {
 
               <MenuItem
                 icon={<FaEdit />}
-                component={<Link to={`/page/edit-room/${index}`} />}
+                component={<Link to={`/page/edit-room/${room.id}`} />}
               >
                 Edit
               </MenuItem>
@@ -180,10 +176,13 @@ export class Rooms extends React.Component<IRoomsProps> {
   };
 
   private handleDelete = () => {
-    // Implement the logic to remove the room
-    // ...
-    // After deletion, reset the confirmation state
-    this.cancelDelete();
+    if (this.confirmDeleteIndex !== null) {
+      const roomId = this.roomStore.rooms[this.confirmDeleteIndex].id;
+      // Implement the logic to remove the room using roomId
+      this.roomStore.rooms.splice(this.confirmDeleteIndex, 1);
+      // After deletion, reset the confirmation state
+      this.cancelDelete();
+    }
   };
 
   private exportToPdf = () => {
