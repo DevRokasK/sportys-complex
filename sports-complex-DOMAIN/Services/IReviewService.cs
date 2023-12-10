@@ -1,0 +1,11 @@
+using sports_complex_DOMAIN.Entities;
+using sports_complex_DOMAIN.Models;
+using sports_complex_DOMAIN.Models.Review;
+
+namespace sports_complex_DOMAIN.Services;
+
+public interface IReviewService
+{
+    Task<Result<Review>> CreateReviewAsync(Review review);
+    Task<Result> DeleteReviewAsync(int id);
+}
