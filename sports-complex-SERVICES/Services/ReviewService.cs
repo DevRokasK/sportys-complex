@@ -19,12 +19,12 @@ public class ReviewService : IReviewService
         _logger = logger;
     }
 
-    public async Task<Result<Review[]>> GetReviewsAsync()
+    public async Task<Result<ICollection<Review>>> GetReviewsAsync()
     {
         try
         {
             var reviews = await _context.Reviews.ToListAsync();
-            return (Result<Review[]>)Result<Review[]>.Ok(reviews);
+            return Result<ICollection<Review>>.Ok(reviews);
         }
         catch (Exception exception)
         {
@@ -32,7 +32,7 @@ public class ReviewService : IReviewService
 
             _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
 
-            return Result<Review[]>.Failure(exception.Message);
+            return Result<ICollection<Review>>.Failure(exception.Message);
         }
     }
 
