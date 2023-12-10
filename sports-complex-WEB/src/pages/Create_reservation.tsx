@@ -10,6 +10,7 @@ import { Room } from '../models/Room';
 import Reservation from '../models/Reservation';
 import { ReservationStore } from '../stores/ReservationStore';
 import { IAuthContextStore } from '../stores/AuthContextStore';
+import { date } from 'zod';
 
 export interface IRoomsProps {
     roomStore: RoomStore;
@@ -20,64 +21,78 @@ export interface IRoomsProps {
 export class CreateReservation extends React.Component<IRoomsProps>{
     private roomStore: RoomStore;
     private reservationStore: ReservationStore;
-    private isSelected : boolean;
     private selected : boolean[];
     state = {
         name: "",
         count: "",
         request: "",
         date: "",
-        room: "",
-        user: ""
-    }
-
-    changeDate(e: { target: { value: any; }; }){
-        this.setState({date: e.target.value})
+        room: "1",
+        user: "1",
+        isLoading: true,
+        isDisabled: false
     }
 
     public constructor(props: IRoomsProps) {
         super(props);
         this.roomStore = props.roomStore;
         this.reservationStore = props.reservationStore;
-        this.isSelected = false;
         this.selected = [false, false, false, false, false, false, false]
-        //this.setup()
+        this.setup()
     }
 
     public async setup(){
         await this.roomStore.init()
+        await this.reservationStore.load()
+        await this.reservationStore.reloadTimes(new Date(), this.roomStore.rooms[0].id)
         this.state = {
             name: "",
             count: "",
             request: "",
             date: new Date().toISOString().substring(0, 10),
             room: this.roomStore.rooms[0].id.toString(),
-            user: this.props.authContextStore.getUser.id.toString()
+            user: this.props.authContextStore.getUser.id.toString(),
+            isLoading: true,
+            isDisabled: false
         }
+        this.setState({isLoading: false})
     }
 
-    setInitialRoom(id : number){
-        this.setState({ room: id })
+    public async reloadTimes(roomId: number, date: Date){
+        await this.reservationStore.reloadTimes(date, roomId)
+        this.setState({loading: false})
     }
+
+    
 
     onSubmit = (event: { preventDefault: () => void; }) => {
         event.preventDefault()
         var response = this.reservationStore.CreateReservation(this.state, this.selected)
-        console.log(response)
-        console.log(this.state)
+        this.setState({isDisabled: true})
     }
 
     handleInput = (e: { target: { name: any; value: any; }; }) => {
         this.setState({ [e.target.name]: e.target.value })
     }
 
+    handleDateChange = (e: { target: { name: any; value: any; }; }) => {
+        this.setState({loading: true})
+        this.setState({ [e.target.name]: e.target.value })
+        this.reloadTimes(Number(this.state["room"]), new Date(e.target.value))
+    }
+
+    handleRoomChange = (e: { target: { name: any; value: any; }; }) => {
+        this.setState({loading: true})
+        this.setState({ [e.target.name]: e.target.value })
+        this.reloadTimes(Number(e.target.value), new Date(this.state["date"]))
+    }
+
     handleSelectInput = (e) => {
         this.selected[Number(e.target.name)] = e.target.checked;
+        console.log(this.selected)
     }
 
     public render(){
-        let free = [false, false, false, false, false, false, false];
-        //let selected = [false, false, false, false, false, false, false, false]
         let hourOffset = 8;
 
         let currRoom: Room;
@@ -87,7 +102,6 @@ export class CreateReservation extends React.Component<IRoomsProps>{
             currRoom = element;
         }
         })
-
         
         
         return (
@@ -95,6 +109,11 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                 <header>
                     <h1>Create a reservation</h1>
                 </header>
+                {(this.state["isLoading"] && (
+                    <div className='d-flex w-75 justify-content-center align-items-center'>
+                    <h1>Loading...</h1>
+                </div>
+                )) || (
                 <Container>
                     <Form>
                     <Row>
@@ -115,12 +134,12 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                         <Col>
                             <Form.Group>
                                 <Form.Label>Choose a day</Form.Label>
-                                <Form.Control type="date" name="date" defaultValue={new Date().toISOString().substring(0, 10)} onChange={this.handleInput}/>
+                                <Form.Control type="date" name="date" defaultValue={new Date().toISOString().substring(0, 10)} onChange={this.handleDateChange}/>
                             </Form.Group>
                         </Col>
                         <Col>
                             <Form.Label>Choose a room</Form.Label>
-                            <Form.Select aria-label="Default select example" name="room" onChange={this.handleInput}>
+                            <Form.Select aria-label="Default select example" name="room" onChange={this.handleRoomChange}>
                                 {!this.roomStore.loading ?
                                 <>
                                 {this.roomStore.rooms.map((room, index) => {
@@ -141,7 +160,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                             <div className="card" id="card">
                             <h5 className="card-title"><b>Room name: </b>{currRoom.name}</h5>
                             <Row>
-                                {free.map((status, i) =>{
+                                {this.reservationStore.occupied.map((status, i) =>{
                                     return(
                                         <Col key={i}>
                                         <FormControlLabel
@@ -160,11 +179,12 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                             </div>
                     </Row>
                     <Row>
-                        <Button variant="primary" size="lg" onClick={this.onSubmit}>
+                        <Button variant="primary" size="lg" disabled={this.state["isDisabled"]} onClick={this.onSubmit}>
                             Create
                         </Button>
                     </Row>
                 </Container>
+                )}
             </>
         )
     }

@@ -4,23 +4,30 @@ import { Link } from 'react-router-dom';
 
 import { ReservationStore } from '../stores/ReservationStore';
 import { IAuthContextStore } from '../stores/AuthContextStore';
+import RoomStore from '../stores/RoomStore';
 
 export interface IReservationProps {
     store: ReservationStore;
+    roomStore: RoomStore
     authContextStore: IAuthContextStore;
 }
 
 export class UserReservations extends React.Component<IReservationProps> {
     private reservationStore: ReservationStore;
+    private roomStore: RoomStore;
+    state = {
+        isLoading: true
+    }
 
     public constructor(props: IReservationProps) {
         super(props);
         this.reservationStore = props.store;
-        
+        this.roomStore = props.roomStore;
         this.setup()
     }
 
     public async setup(){
+        this.roomStore.init()
         await this.reservationStore.loadUsers(this.props.authContextStore.getUser.id)
         this.setState({isLoading: false})
     }
@@ -43,15 +50,15 @@ export class UserReservations extends React.Component<IReservationProps> {
                                             <Container>
                                                 <Row>
                                                     <Col>
-                                                        <b>Date:</b> {reservation.start.getMonth()} - {reservation.start.getDate()}
+                                                        <b>Date:</b> {reservation.start.getMonth()} - {reservation.end.getDate()}
                                                     </Col>
                                                     <Col>
-                                                        <b>Time:</b> {reservation.start.getHours()}:{reservation.start.getMinutes()} - {reservation.end.getHours()}:{reservation.end.getMinutes()}
+                                                        <b>Time:</b> {reservation.start.getHours() + 2}:00 - {reservation.end.getHours() + 2}:00
                                                     </Col>
                                                 </Row>
                                                 <Row>
                                                     <Col>
-                                                        <b>Room:</b> {reservation.roomId}
+                                                        <b>Room:</b> {this.roomStore.rooms.find((element) => element.id == reservation.roomId).name}
                                                     </Col>
                                                     <Col>
                                                         <b>Price:</b> {reservation.price}

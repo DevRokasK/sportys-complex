@@ -94,7 +94,9 @@ class App extends Component {
                                 <Route
                                     path='reservations/*'
                                     element={
-                                        <UserReservations store={this.store.reservationStore} />
+                                        <UserReservations store={this.store.reservationStore}
+                                                            authContextStore={this.store.authContextStore}
+                                                            roomStore={this.store.roomStore} />
                                     }
                                 />
 
@@ -109,7 +111,8 @@ class App extends Component {
                                 <Route
                                     path='reservation/*'
                                     element={
-                                        <ReservationEdit store={this.store.reservationStore} />
+                                        <ReservationEdit reservationStore={this.store.reservationStore}
+                                                            roomStore={this.store.roomStore} />
                                     }
                                 />
 

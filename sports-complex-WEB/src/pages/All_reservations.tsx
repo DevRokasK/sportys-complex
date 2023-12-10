@@ -33,6 +33,15 @@ export class AllReservations extends React.Component<IReservationProps> {
         this.setState({isLoading: false})
     }
 
+    onCancel(e: { target: { value: any; }; }){
+
+    }
+
+    onDelete = (event: { target: { id: any; }; }) =>{
+        this.reservationStore.deleteReservation(Number(event.target.id))
+        window.location.reload();
+    }
+
     public render() {
         const values = this.reservationStore.reservations;
         return(<>
@@ -86,13 +95,13 @@ export class AllReservations extends React.Component<IReservationProps> {
                                         <Container>
                                             <Row>
                                                 <Col>
-                                                    <b>Room:</b> {reservation.roomId.toString()}
+                                                    <b>Room:</b> {this.roomStore.rooms.find((element) => element.id == reservation.roomId).name}
                                                 </Col>
                                                 <Col>
                                                     <b>Date:</b> {reservation.start.getMonth()} - {reservation.end.getDate()}
                                                 </Col>
                                                 <Col>
-                                                    <b>Time:</b> {reservation.start.getHours()}:00 - {reservation.end.getHours()}:00
+                                                    <b>Time:</b> {reservation.start.getHours() + 2}:00 - {reservation.end.getHours() + 2}:00
                                                 </Col>
                                             </Row>
                                         {this.isAdmin ?
@@ -107,7 +116,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                                                     <Button variant="danger">Cancel</Button>
                                                 </Col>
                                                 <Col>
-                                                    <Button variant="danger">Delete</Button>
+                                                    <Button variant="danger" id={index.toString()} onClick={this.onDelete}>Delete</Button>
                                                 </Col>
                                             </Row>
                                         </>

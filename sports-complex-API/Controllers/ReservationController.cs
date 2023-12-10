@@ -9,6 +9,8 @@ using sports_complex_DOMAIN.Models.User.Create;
 using sports_complex_DOMAIN.Models.User.View;
 using sports_complex_SERVICES.Validators.Auth;
 using System.Diagnostics;
+using System.Resources;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace sports_complex_API.Controllers
 {
@@ -39,6 +41,25 @@ namespace sports_complex_API.Controllers
             return Ok(reservations);
         }
 
+        [HttpGet("reservation/{reservId:int}")]
+        public async Task<IActionResult> GetReservation(int reservId)
+        {
+            if (!_context.Reservations.Any(r => r.Id == reservId))
+            {
+                return StatusCode(500, "Reservations does not exist");
+            }
+
+            var reservation = _mapper.Map<ReservationClean>(_context.Reservations.Where(r => r.Id == reservId).First());
+            return Ok(reservation);
+        }
+
+        [HttpGet("date/{roomId:int}")]
+        public async Task<IActionResult> GetRoomReservation(int roomId)
+        {
+            var reservations = _mapper.Map<List<ReservationClean>>(_context.Reservations.Where(r => r.RoomId == roomId).ToList());
+            return Ok(reservations);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreateReservation(ReservationCreate model)
         {
@@ -66,5 +87,24 @@ namespace sports_complex_API.Controllers
             else return StatusCode(500);
         }
 
+        [HttpPut("cancel/{reservId}")]
+        public async Task<IActionResult> CancelReservation(int reservId)
+        {
+            if (!_context.Reservations.Any(r => r.Id == reservId))
+            {
+                return StatusCode(500, "Reservations does not exist");
+            }
+
+            var reservToCancel = _context.Reservations.Where(r => r.Id == reservId).First();
+            reservToCancel.Name = "Test";
+            //_context.Update(reservToCancel);
+            //reservToCancel.CurrentStatus = _context.ReservationsStatus.Where(r => r.Id == 4).First();
+
+            //_context.Attach(reservToCancel);
+
+            var saved = _context.SaveChanges();
+            if (saved > 0) return NoContent();
+            else return StatusCode(500);
+        }
     }
 }

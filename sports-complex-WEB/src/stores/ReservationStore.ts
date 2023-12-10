@@ -10,7 +10,8 @@ import { Result, resultOfError, resultOfSuccess } from '../models/Result';
 export class ReservationStore extends BaseItem {
     public rootStore: RootStore;
     @observable public reservations: Reservation[] = [];
-
+    public occupied: boolean[] = [false, false, false, false, false, false, false];
+    public selected: boolean[] = [false, false, false, false, false, false, false];
 
     public constructor(rootStore: RootStore) {
         super();
@@ -37,7 +38,7 @@ export class ReservationStore extends BaseItem {
                     roomId: data.roomId,
                     userId: data.userId
                 });
-                if(!this.reservations.includes(reservation)){
+                if(this.reservations.find((element) => element.id == reservation.id) == undefined){
                     this.reservations.push(reservation)
                 }
             });
@@ -63,13 +64,12 @@ export class ReservationStore extends BaseItem {
                     roomId: data.roomId,
                     userId: data.userId
                 });
-                if(!this.reservations.includes(reservation)){
+                if(this.reservations.find((element) => element.id == reservation.id) == undefined){
                     this.reservations.push(reservation)
                 }
             });
         }).catch(() => {})
         .finally(() => {this.endLoading()})
-        console.log("Done")
     }
 
 
@@ -106,84 +106,101 @@ export class ReservationStore extends BaseItem {
             name: state["name"],
             start: new Date(state["date"]),
             end: new Date(state["date"]),
-            personCount: Number(state["personCnt"]),
+            personCount: Number(state["count"]),
             price: 10,
             request: state["request"],
             statusId: 1,
             userId: Number(state["user"]),
             roomId: Number(state["room"])
         })
-
+        console.log(reservation)
         reservation.start.setHours(start)
         reservation.end.setHours(end)
-        console.log(reservation.userId)
+        console.log(start)
+        console.log(end)
         console.log(reservation.start)
         console.log(reservation.end)
 
         return await backendAxios
             .post<number>("/reservations", reservation)
             .then(async (response) => {
-                //const userNew = await this.get(response.data);
-
-                //if (userNew.success) {
-                //    runInAction(() => {
-                //        this.users.push(userNew.value);
-                //    });
-                //}
-
                 return undefined;
             })
             .catch((e) => {
                 return resultOfError(e);
             });
     }
-}
 
-
-class ReservationCreate extends BaseItem{
-    public name: string;
-    public start: Date;
-    public end: Date;
-    public personCount: number;
-    public price: number;
-    public request: string;
-    public statusId: number;
-    public userId: number;
-
-    public constructor(data: any) {
-        super();
-        this.name = data.name;
-        this.start = data.start;
-        this.end = data.end;
-        this.personCount = data.personCnt;
-        this.price = data.price;
-        this.request = data.request;
-        this.statusId = data.statusId;
-        this.userId = data.userId
+    @action
+    public async cancelReservation(index: number){
+        let reservationId = this.reservations[index].id;
+        return await backendAxios
+            .put<number>(`/reservations/cancel/${reservationId}`)
+            .then(async (response) => {
+                return undefined;
+            })
+            .catch((e) => {
+                return resultOfError(e);
+            });
     }
-}
 
-class ReservationClean extends BaseItem{
-    public id: number;
-    public name: string;
-    public start: Date;
-    public end: Date;
-    public personCount: number;
-    public price: number;
-    public request: string;
-    public statusId: number;
-    public userId: number;
+    @action
+    public async deleteReservation(index: number){
+        let reservationId = this.reservations[index].id;
+        return await backendAxios
+            .delete<number>(`/reservations/${reservationId}`)
+            .then(async (response) => {
+                return undefined;
+            })
+            .catch((e) => {
+                return resultOfError(e);
+            });
+    }
 
-    public constructor(data: any) {
-        super();
-        this.id = data.id;
-        this.name = data.name;
-        this.start = data.start;
-        this.end = data.end;
-        this.personCount = data.personCnt;
-        this.price = data.price;
-        this.request = data.request;
-        this.statusId = data.statusId;
-        this.userId = data.userId
+
+    @action
+    public async reloadTimes(date: Date, roomId: number){
+        this.occupied = [false, false, false, false, false, false, false];
+        console.log(roomId)
+        await backendAxios.get<Reservation[]>(`/reservations/date/${roomId}`).then((response) =>{
+            response.data.forEach( (data) =>{
+                let start = new Date(data.start)
+                let end = new Date(data.end)
+                if(date.getDate() == start.getDate()){  
+                    console.log(roomId) 
+                    console.log("Doing")
+                    if(start.getHours() == end.getHours() - 2){
+                        this.occupied[(Number(start.getHours()) - 6)/2] = true
+                    }
+                    else{
+                        for(var i = (Number(start.getHours()) - 6)/2; i <= (Number(end.getHours() - 2) - 6)/2; i++){
+                            this.occupied[i] = true
+                        }
+                    }
+                }
+            });
+        }).catch(() => {})
+        .finally(() => {})
+    }
+
+    @action
+    public async reloadSelected(resrvId: number){
+        this.selected = [false, false, false, false, false, false, false];
+        await backendAxios.get<Reservation>(`/reservations/reservation/${resrvId}`).then((response) =>{
+                let start = new Date(response.data.start)
+                let end = new Date(response.data.end)
+
+                if(start.getHours() == end.getHours() - 2){
+                    this.selected[(Number(start.getHours()) - 6)/2] = true
+                    this.occupied[(Number(start.getHours()) - 6)/2] = false
+                }
+                else{
+                    for(var i = (Number(start.getHours()) - 6)/2; i <= (Number(end.getHours() - 2) - 6)/2; i++){
+                        this.selected[i] = true
+                        this.occupied[i] = false
+                    }
+                }
+        }).catch(() => {})
+        .finally(() => {console.log(this.selected)})
     }
 }
