@@ -3,7 +3,7 @@ import { Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Switch } from '@mui/material';
+import { Divider, Switch } from '@mui/material';
 
 import { userCreateScheme, UserCreateScheme } from '../../models/user/UserCreateScheme';
 
@@ -17,13 +17,26 @@ const CreateForm = ({ onSubmit }: CreateFormProperties) => {
     const [creatingType, setCreatingType] = useState<UserType>("client");
 
     const toggleType = () => {
-        setCreatingType((type) => (type === "client" ? "administrator" : "client"));
+        setCreatingType((type) => {
+            switch (type) {
+                case "administrator":
+                    setValue("administrator", undefined);
+
+                    return "client";
+
+                case "client":
+                    setValue("client", undefined);
+
+                    return "administrator";
+            }
+        });
     };
 
     const {
         formState: { errors },
         handleSubmit,
-        register
+        register,
+        setValue
     } = useForm<UserCreateScheme>({
         mode: "all",
         resolver: zodResolver(userCreateScheme)
@@ -155,6 +168,24 @@ const CreateForm = ({ onSubmit }: CreateFormProperties) => {
 
                     <Col>
                         <Form.Group>
+                            <Form.Label>Email Confirmed</Form.Label>
+
+                            <br />
+
+                            <Switch {...register("emailConfirmed")} />
+
+                            {errors.emailConfirmed && (
+                                <Form.Text className='text-danger'>
+                                    {errors.emailConfirmed.message}
+                                </Form.Text>
+                            )}
+                        </Form.Group>
+                    </Col>
+                </Row>
+
+                <Row>
+                    <Col>
+                        <Form.Group>
                             <Form.Label>Birth Date</Form.Label>
 
                             <Form.Control type='date' required {...register("dateBirth")} />
@@ -217,6 +248,8 @@ const CreateForm = ({ onSubmit }: CreateFormProperties) => {
                         </span>
                     </Col>
                 </Row>
+
+                <Divider />
 
                 {creatingType === "administrator" && (
                     <>

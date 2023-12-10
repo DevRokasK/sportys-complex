@@ -23,7 +23,7 @@ class AuthPageBootstrap extends Component<AuthPageBootstrapProperties> {
         return (
             <div className='h-100'>
                 <Routes>
-                    {(this.props.store.isGuest || !this.props.store.getUser.emailVerified) && (
+                    {(this.props.store.isGuest || !this.props.store.getUser.emailConfirmed) && (
                         <>
                             <Route path='register' element={<Outlet />}>
                                 <Route
@@ -37,7 +37,7 @@ class AuthPageBootstrap extends Component<AuthPageBootstrapProperties> {
                                     }
                                 />
 
-                                {!this.props.store.getUser?.emailVerified && (
+                                {!this.props.store.getUser?.emailConfirmed && (
                                     <Route path='not-verified' element={<RegisterNotVerified />} />
                                 )}
                             </Route>
@@ -54,7 +54,7 @@ class AuthPageBootstrap extends Component<AuthPageBootstrapProperties> {
                                     }
                                 />
 
-                                {!this.props.store.getUser?.emailVerified && (
+                                {!this.props.store.getUser?.emailConfirmed && (
                                     <Route
                                         path='not-verified'
                                         element={

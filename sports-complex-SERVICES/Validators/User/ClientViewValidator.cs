@@ -19,6 +19,6 @@ public class ClientViewValidator : AbstractValidator<ClientView>
             .GreaterThan(DateTime.Now)
             .WithMessage("Registration date cannot be in the future");
 
-        RuleFor(c => c.User).SetValidator(new UserViewValidator());
+        RuleFor(c => c.User).SetValidator(new UserViewValidator()!);
     }
 }

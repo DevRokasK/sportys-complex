@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using sports_complex_DOMAIN.Entities;
+using sports_complex_DOMAIN.Models.User.Create;
 using sports_complex_DOMAIN.Models.User.Edit;
 using sports_complex_DOMAIN.Models.User.View;
 
@@ -15,13 +16,29 @@ public class UserMapper : Profile
             .ForMember(d => d.Client, o => o.MapFrom(s => ResolveClient(s.Client)))
             .ForMember(d => d.DateBirth, o => o.MapFrom(s => s.DateBirth))
             .ForMember(d => d.Email, o => o.MapFrom(s => s.Email))
-            .ForMember(d => d.EmailConfirmed, o => o.MapFrom(s => s.EmailVerified))
+            .ForMember(d => d.EmailConfirmed, o => o.MapFrom(s => s.EmailConfirmed))
             .ForMember(d => d.FirstName, o => o.MapFrom(s => s.FirstName))
             .ForMember(d => d.LastName, o => o.MapFrom(s => s.LastName))
             .ForMember(d => d.PhoneNumber, o => o.MapFrom(s => s.Phone))
             .ForMember(d => d.UserName, o => o.MapFrom(s => s.UserName))
             .ForMember(d => d.NormalizedUserName, o => o.MapFrom(s => s.UserName.ToUpper()))
             .ForMember(d => d.NormalizedEmail, o => o.MapFrom(s => s.Email.ToUpper()));
+        
+        CreateMap<UserCreateRequest, User>().ForAllMembers(o => o.Ignore());
+        
+        CreateMap<UserCreateRequest, User>()
+            .ForMember(d => d.Administrator, o => o.MapFrom(s => s.Administrator))
+            .ForMember(d => d.AvatarUrl, o => o.MapFrom(s => s.AvatarUrl))
+            .ForMember(d => d.Client, o => o.MapFrom(s => s.Client))
+            .ForMember(d => d.DateBirth, o => o.MapFrom(s => s.DateBirth))
+            .ForMember(d => d.Email, o => o.MapFrom(s => s.Email))
+            .ForMember(d => d.EmailConfirmed, o => o.MapFrom(s => s.EmailConfirmed))
+            .ForMember(d => d.FirstName, o => o.MapFrom(s => s.FirstName))
+            .ForMember(d => d.LastName, o => o.MapFrom(s => s.LastName))
+            .ForMember(d => d.NormalizedUserName, o => o.MapFrom(s => s.UserName.ToUpper()))
+            .ForMember(d => d.NormalizedEmail, o => o.MapFrom(s => s.Email.ToUpper()))
+            .ForMember(d => d.PhoneNumber, o => o.MapFrom(s => s.Phone))
+            .ForMember(d => d.UserName, o => o.MapFrom(s => s.UserName));
 
         CreateMap<UserEditRequest, User>().ForAllMembers(o => o.Ignore());
 
@@ -31,6 +48,7 @@ public class UserMapper : Profile
             .ForMember(d => d.Client, o => o.MapFrom(s => s.Client))
             .ForMember(d => d.DateBirth, o => o.MapFrom(s => s.DateBirth))
             .ForMember(d => d.Email, o => o.MapFrom(s => s.Email))
+            .ForMember(d => d.EmailConfirmed, o => o.MapFrom(s => s.EmailConfirmed))
             .ForMember(d => d.FirstName, o => o.MapFrom(s => s.FirstName))
             .ForMember(d => d.LastName, o => o.MapFrom(s => s.LastName))
             .ForMember(d => d.PhoneNumber, o => o.MapFrom(s => s.Phone))
@@ -45,7 +63,7 @@ public class UserMapper : Profile
             .ForMember(d => d.Client, o => o.MapFrom(s => ResolveClient(s.Client)))
             .ForMember(d => d.DateBirth, o => o.MapFrom(s => s.DateBirth))
             .ForMember(d => d.Email, o => o.MapFrom(s => s.Email))
-            .ForMember(d => d.EmailVerified, o => o.MapFrom(s => s.EmailConfirmed))
+            .ForMember(d => d.EmailConfirmed, o => o.MapFrom(s => s.EmailConfirmed))
             .ForMember(d => d.FirstName, o => o.MapFrom(s => s.FirstName))
             .ForMember(d => d.Id, o => o.MapFrom(s => s.Id))
             .ForMember(d => d.LastName, o => o.MapFrom(s => s.LastName))

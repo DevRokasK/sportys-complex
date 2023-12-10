@@ -25,6 +25,6 @@ public class AdministratorViewValidator : AbstractValidator<AdministratorView>
             .NotEmpty()
             .WithMessage("Personal code is required");
 
-        RuleFor(a => a.User).SetValidator(new UserViewValidator());
+        RuleFor(a => a.User).SetValidator(new UserViewValidator()!);
     }
 }

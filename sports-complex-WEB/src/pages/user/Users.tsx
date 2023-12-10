@@ -135,7 +135,7 @@ class Users extends Component<UsersProperties, UsersState> {
                     <DialogContent>
                         <CreateForm
                             onSubmit={(form: UserCreateScheme) => {
-                                this.props.userStore.create(undefined).then((result) => {
+                                this.props.userStore.create(form).then((result) => {
                                     if (!result) {
                                         this.handleClose();
 

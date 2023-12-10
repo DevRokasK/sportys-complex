@@ -67,12 +67,12 @@ class Register extends Component<RegisterProperties, RegisterState> {
                                 backendAxios
                                     .post<AuthSuccess>("/auth/register", registerForm)
                                     .then((response) => {
-                                        if (response.data.user.emailVerified) {
-                                            this.props.store.performLogin(
-                                                response.data.tokenJwt,
-                                                response.data.user
-                                            );
-                                        } else {
+                                        this.props.store.performLogin(
+                                            response.data.tokenJwt,
+                                            response.data.user
+                                        );
+                                        
+                                        if (!response.data.user.emailConfirmed) {
                                             this.redirect();
                                         }
                                     })

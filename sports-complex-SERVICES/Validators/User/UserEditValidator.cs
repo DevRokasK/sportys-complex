@@ -17,11 +17,11 @@ public class UserEditValidator : AbstractValidator<UserEditRequest>
             });
 
         RuleFor(u => u.Administrator)
-            .SetValidator(new AdministratorEditValidator())
+            .SetValidator(new AdministratorEditValidator()!)
             .When(u => u.Administrator is not null);
 
         RuleFor(u => u.Client)
-            .SetValidator(new ClientEditValidator())
+            .SetValidator(new ClientEditValidator()!)
             .When(u => u.Client is not null);
 
         RuleFor(u => u.Email)

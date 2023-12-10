@@ -14,7 +14,7 @@ namespace sports_complex_DOMAIN.Migrations
             migrationBuilder.InsertData(
                 table: "Users",
                 columns: new[] { "Id", "AccessFailedCount", "AvatarUrl", "ConcurrencyStamp", "DateBirth", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TokenRefresh", "TokenRefreshExpires", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 1, 0, null, "5700f086-2e99-4dad-b235-be5815742553", new DateTime(1993, 12, 8, 0, 0, 0, 0, DateTimeKind.Local), "admin@sportscontext.com", true, "Sports", "Complex", false, null, "ADMIN@SPORTSCONTEXT.COM", "ADMIN", "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==", "0000000000", true, "9cf272/...", null, null, false, "Admin" });
+                values: new object[] { 1, 0, null, "5700f086-2e99-4dad-b235-be5815742553", new DateTime(1993, 12, 8, 0, 0, 0, 0, DateTimeKind.Local), "sports-complex@outlook.com", true, "Sports", "Complex", false, null, "SPORTS-COMPLEX@OUTLOOK.COM", "ADMIN", "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==", "0000000000", true, "9cf272/...", null, null, false, "Admin" });
 
             migrationBuilder.InsertData(
                 table: "Administrators",
