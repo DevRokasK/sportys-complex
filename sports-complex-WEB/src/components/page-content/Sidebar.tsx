@@ -67,7 +67,7 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
                             </MenuItem>
 
                             {(this.props.store.isAuthenticated &&
-                                this.props.store.getUser.emailVerified && (
+                                this.props.store.getUser.emailConfirmed && (
                                     <SubMenu label='Reservations' icon={<FaCalendarAlt />}>
                                         <MenuItem
                                             icon={<FaCalendarCheck />}

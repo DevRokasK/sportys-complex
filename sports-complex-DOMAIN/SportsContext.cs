@@ -19,6 +19,7 @@ public sealed class SportsContext : IdentityDbContext<User, IdentityRole<int>, i
     public DbSet<RoomReport> RoomReports { get; set; }
     public DbSet<Activity> Activities { get; set; }
     public DbSet<RoomActivity> RoomActivities { get; set; }
+    public DbSet<Review> Reviews { get; set; }
 
     public SportsContext() { }
 
@@ -76,30 +77,30 @@ public sealed class SportsContext : IdentityDbContext<User, IdentityRole<int>, i
         builder
             .Entity<ReservationStatus>()
             .HasData(
-            new ReservationStatus
-            {
-                Id = 1,
-                Name = "Nauja"
-            },
-            new ReservationStatus
-            {
-                Id = 2,
-                Name = "Patvirtinta"
-            },
-            new ReservationStatus
-            {
-                Id = 3,
-                Name = "Baigta"
-            },
-            new ReservationStatus
-            {
-                Id = 4,
-                Name = "Atšaukta"
-            },
-            new ReservationStatus
-            {
-                Id = 5,
-                Name = "Neatvykta"
-            });
+                new ReservationStatus
+                {
+                    Id = 1,
+                    Name = "Nauja"
+                },
+                new ReservationStatus
+                {
+                    Id = 2,
+                    Name = "Patvirtinta"
+                },
+                new ReservationStatus
+                {
+                    Id = 3,
+                    Name = "Baigta"
+                },
+                new ReservationStatus
+                {
+                    Id = 4,
+                    Name = "Atšaukta"
+                },
+                new ReservationStatus
+                {
+                    Id = 5,
+                    Name = "Neatvykta"
+                });
     }
 }

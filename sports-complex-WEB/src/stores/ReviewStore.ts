@@ -1,4 +1,4 @@
-import { action, computed, makeObservable, observable } from 'mobx';
+import { makeObservable, observable, runInAction } from 'mobx';
 
 import { BaseItem } from '../models/BaseItem';
 import { Review } from '../models/Review';
@@ -7,6 +7,7 @@ import { RootStore } from './RootStore';
 export class ReviewStore extends BaseItem {
     public rootStore: RootStore;
     @observable public reviews: Review[] = [];
+    @observable public newReview: Review = null;
 
     public constructor(rootStore: RootStore) {
         super();
@@ -16,12 +17,10 @@ export class ReviewStore extends BaseItem {
         this.init();
     }
 
-    @computed
     public get score(): number {
         return (this.reviews.reduce((sum, review) => sum + review.score, 0) / this.reviews.length);
     }
 
-    @action
     private init() {
         this.startLoading();
         this.reviews = [];
@@ -48,5 +47,16 @@ export class ReviewStore extends BaseItem {
         }
 
         this.endLoading();
+    }
+
+    public addReview(newReview: Review) {
+        this.reviews.push(newReview);
+    }
+
+    public deleteReview(id: number) {
+        const reviewId = this.reviews[id].id;
+        runInAction(() => {
+            this.reviews.splice(id, 1);
+        });
     }
 }

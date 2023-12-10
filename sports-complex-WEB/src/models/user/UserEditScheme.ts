@@ -34,6 +34,7 @@ const userEditScheme = z
             .email("Email is invalid")
             .min(5, "Email is invalid")
             .max(320, { message: "Email is too long" }),
+        emailConfirmed: z.boolean(),
         firstName: z.string().trim().optional(),
         id: z.number().optional(),
         lastName: z.string().trim().optional(),

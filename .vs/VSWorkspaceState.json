@@ -1,0 +1,13 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\public\\build",
+    "\\public\\build\\assets",
+    "\\sports-complex-API\\Controllers",
+    "\\sports-complex-DOMAIN\\Models",
+    "\\sports-complex-DOMAIN\\Models\\User",
+    "\\sports-complex-DOMAIN\\Models\\User\\Create",
+    "\\sports-complex-DOMAIN\\Models\\User\\View"
+  ],
+  "PreviewInSolutionExplorer": false
+}

@@ -40,7 +40,7 @@ class ProfileForm extends Component<ProfileFormProperties> {
 
                                 <li>
                                     <strong>Email:</strong> {user.email}
-                                    {!user.emailVerified && (
+                                    {!user.emailConfirmed && (
                                         <>
                                             <br />
 

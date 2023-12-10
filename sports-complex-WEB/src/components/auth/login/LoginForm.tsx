@@ -9,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import loginScheme, { LoginScheme } from '../../../models/auth/LoginScheme';
 
 type LoginFormProperties = {
-    onSubmit: (request: LoginScheme) => void;
+    onSubmit: (request: LoginScheme, resetPassword: () => void) => void;
 };
 
 const LoginForm = ({ onSubmit }: LoginFormProperties) => {
@@ -24,9 +24,7 @@ const LoginForm = ({ onSubmit }: LoginFormProperties) => {
     });
 
     const wrapSubmitCallback = (form: LoginScheme) => {
-        onSubmit(form);
-
-        resetField("password");
+        onSubmit(form, () => resetField("password"));
     };
 
     return (

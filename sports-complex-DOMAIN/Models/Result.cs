@@ -94,11 +94,16 @@ public class Result
         };
     }
 
-    public static Result Ok()
+    public static Result Ok(List<Entities.Review> reviews)
     {
         return new Result
         {
             Success = true
         };
+    }
+
+    public static Result Ok()
+    {
+        throw new NotImplementedException();
     }
 }

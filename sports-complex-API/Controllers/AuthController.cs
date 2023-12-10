@@ -1,20 +1,12 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using AutoMapper;
-using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Configurations;
 using sports_complex_DOMAIN.Constants;
-using sports_complex_DOMAIN.Entities;
-using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Auth;
 using sports_complex_DOMAIN.Models.User.View;
 using sports_complex_DOMAIN.Services;
@@ -26,86 +18,57 @@ namespace sports_complex_API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
-    private readonly IValidator<RegisterRequest> _clientRegisterValidator;
     private readonly FrontendEndpointsConfiguration _configurationFrontendEndpoints;
     private readonly JwtConfiguration _configurationJwt;
-    private readonly SportsContext _context;
     private readonly IMapper _mapper;
-    private readonly UserManager<User> _userManager;
-    private readonly IValidator<LoginRequest> _userLoginValidator;
+    private readonly IUserService _userService;
 
     public AuthController(
         IAuthService authService,
-        IValidator<RegisterRequest> clientRegisterValidator,
         IOptions<FrontendEndpointsConfiguration> configurationFrontendEndpoints,
         IOptions<JwtConfiguration> configurationJwt,
-        SportsContext context,
         IMapper mapper,
-        UserManager<User> userManager,
-        IValidator<LoginRequest> userLoginValidator
+        IUserService userService
     )
     {
         _authService = authService;
-        _clientRegisterValidator = clientRegisterValidator;
         _configurationFrontendEndpoints = configurationFrontendEndpoints.Value;
         _configurationJwt = configurationJwt.Value;
-        _context = context;
         _mapper = mapper;
-        _userManager = userManager;
-        _userLoginValidator = userLoginValidator;
-        _clientRegisterValidator = clientRegisterValidator;
+        _userService = userService;
     }
 
+    [Authorize]
     [HttpPost("{id:int}/sendEmailConfirmation")]
-    [Authorize(Roles = Role.Client + "," + Role.Administrator)]
     public async Task<IActionResult> SendEmailConfirmationAsync(int id)
     {
-        var user = _context.Users.FirstOrDefault(u => u.Id == id);
+        var result = await _authService.SendEmailConfirmationTokenAsync(id);
 
-        if (user is null)
+        if (!result.Success)
         {
-            return BadRequest(new Result
-            {
-                Message = "User was not found"
-            });
+            return BadRequest(result);
         }
-
-        await _authService.SendEmailConfirmationTokenAsync(user);
 
         return Ok();
     }
 
     [HttpGet("confirmEmail")]
     [EnableCors("AllowAllGet")]
-    public async Task<IActionResult> ConfirmEmailAsync([FromQuery] string id, [FromQuery] string code)
+    public async Task<IActionResult> ConfirmEmailAsync([FromQuery] int id, [FromQuery] string code)
     {
-        var user = await _userManager.FindByIdAsync(id);
+        var result = await _authService.ConfirmEmailAsync(id, code);
 
-        if (user is null)
-        {
-            return BadRequest(new Result
-            {
-                Message = "User was not found"
-            });
-        }
-
-        if (user.EmailConfirmed)
+        if (!result.Success)
         {
             return Redirect(_configurationFrontendEndpoints.Home);
         }
 
-        var token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-        var result = await _userManager.ConfirmEmailAsync(user, token);
-
-        if (!result.Succeeded)
+        return result.Value switch
         {
-            return BadRequest(new Result
-            {
-                Message = "Confirmation failed, provided token is not valid"
-            });
-        }
-
-        return Redirect(_configurationFrontendEndpoints.Logout);
+            EmailConfirmState.Confirmed => Redirect(_configurationFrontendEndpoints.Logout),
+            EmailConfirmState.AlreadyConfirmed => Redirect(_configurationFrontendEndpoints.Home),
+            _ => Redirect(_configurationFrontendEndpoints.Home)
+        };
     }
 
     [Authorize]
@@ -119,76 +82,36 @@ public class AuthController : ControllerBase
             return BadRequest();
         }
 
-        var user = await _context.Users
-            .Where(u => u.UserName == userName)
-            .Include(u => u.Administrator)
-            .Include(u => u.Client)
-            .FirstOrDefaultAsync();
+        var result = await _userService.GetByUserNameAsync(userName);
 
-        if (user is null)
+        if (!result.Success)
         {
-            return BadRequest();
+            return BadRequest(result);
         }
 
         return Ok(new AuthSuccessResponse
         {
-            TokenJwt = _authService.GenerateJwtToken(user),
-            User = _mapper.Map<UserView>(user)
+            TokenJwt = _authService.GenerateJwtToken(result.Value!),
+            User = _mapper.Map<UserView>(result.Value)
         });
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> LoginAsync([FromBody] LoginRequest model)
     {
-        var result = await _userLoginValidator.ValidateAsync(model);
+        var result = await _authService.LoginAsync(model);
 
-        if (!result.IsValid)
+        if (!result.Success)
         {
-            return BadRequest(new Result
-            {
-                Messages = result.Errors
-                    .Select(e => e.ErrorMessage)
-                    .ToList()
-            });
+            return BadRequest(result);
         }
 
-        var emailProvided = !String.IsNullOrWhiteSpace(model.Email);
-
-        var user = _context.Users
-            .Where(u => emailProvided ? u.Email == model.Email : u.UserName == model.UserName)
-            .Include(u => u.Administrator)
-            .Include(u => u.Client)
-            .FirstOrDefault();
-
-        if (user is null || !await _userManager.CheckPasswordAsync(user, model.Password))
-        {
-            return BadRequest(new Result
-            {
-                Message = "Wrong credentials provided or user was not found"
-            });
-        }
-
-        if (user.Client?.Blocked ?? false)
-        {
-            return Unauthorized(new Result
-            {
-                Message = "Your account is blocked"
-            });
-        }
-
-        var resultLogin = await _authService.LoginAsync(user);
-
-        if (!resultLogin.Success)
-        {
-            return BadRequest(resultLogin);
-        }
-
-        PutRefreshTokenToCookies(resultLogin.Value!);
+        PutRefreshTokenToCookies(result.Value!.RefreshToken);
 
         return Ok(new AuthSuccessResponse
         {
-            TokenJwt = _authService.GenerateJwtToken(user),
-            User = _mapper.Map<UserView>(user)
+            TokenJwt = _authService.GenerateJwtToken(result.Value.User),
+            User = _mapper.Map<UserView>(result.Value.User)
         });
     }
 
@@ -204,17 +127,12 @@ public class AuthController : ControllerBase
             return BadRequest();
         }
 
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
+        var result = await _authService.LogoutAsync(userName, tokenRefresh);
 
-        if (user is null || user.TokenRefresh != tokenRefresh)
+        if (!result.Success)
         {
             return BadRequest();
         }
-
-        user.TokenRefresh = null;
-        user.TokenRefreshExpires = null;
-
-        await _context.SaveChangesAsync();
 
         Response.Cookies.Delete(_configurationJwt.RefreshTokenId);
 
@@ -254,28 +172,16 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> RegisterAsync([FromBody] RegisterRequest model)
     {
-        var resultValidate = await _clientRegisterValidator.ValidateAsync(model);
+        var result = await _authService.RegisterAsync(model);
 
-        if (!resultValidate.IsValid)
+        if (!result.Success)
         {
-            return BadRequest(new Result
-            {
-                Messages = resultValidate.Errors
-                    .Select(e => e.ErrorMessage)
-                    .ToList()
-            });
+            return BadRequest(result);
         }
 
-        var resultRegister = await _authService.RegisterAsync(model);
+        PutRefreshTokenToCookies(result.Value!.TokenRefresh);
 
-        if (!resultRegister.Success)
-        {
-            return BadRequest(resultRegister);
-        }
-
-        PutRefreshTokenToCookies(resultRegister.Value!.TokenRefresh);
-
-        var user = resultRegister.Value!.User;
+        var user = result.Value!.User;
 
         return Ok(new AuthSuccessResponse
         {

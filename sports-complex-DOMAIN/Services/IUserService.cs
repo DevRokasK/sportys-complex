@@ -7,12 +7,18 @@ namespace sports_complex_DOMAIN.Services;
 
 public interface IUserService
 {
-    Task<Result<User>> CreateAdminAsync(AdministratorCreateRequest model);
-
-    Task<Result<User>> CreateClientAsync(ClientCreateRequest model);
+    Task<Result<int>> CreateUserAsync(UserCreateRequest model);
+    
+    Task<Result> DeleteUserAsync(int id, string requesterRefreshToken);
     
     Task<Result> EditUserAsync(int id, UserEditRequest model);
-
+    
+    Task<IEnumerable<User>> GetAllAsync();
+    
+    Task<Result<User>> GetByIdAsync(int id);
+    
+    Task<Result<User>> GetByUserNameAsync(string userName);
+    
     string GetRole(User user);
 
     Task<bool> IsAlreadyRegisteredAsync(string email, string userName);

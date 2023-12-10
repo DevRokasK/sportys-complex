@@ -10,7 +10,7 @@ interface IUser {
     dateBirth: Date;
     client?: IClient;
     email: string;
-    emailVerified?: boolean;
+    emailConfirmed?: boolean;
     firstName: string;
     id: number;
     lastName: string;
@@ -24,7 +24,7 @@ class User extends BaseItem implements IUser {
     @observable public dateBirth: Date;
     @observable public client?: IClient;
     @observable public email: string;
-    @observable public emailVerified?: boolean;
+    @observable public emailConfirmed?: boolean;
     @observable public firstName: string;
     @observable public id: number;
     @observable public lastName: string;
@@ -39,7 +39,7 @@ class User extends BaseItem implements IUser {
         this.client = user.client;
         this.dateBirth = user.dateBirth;
         this.email = user.email;
-        this.emailVerified = user.emailVerified ?? false;
+        this.emailConfirmed = user.emailConfirmed ?? false;
         this.id = user.id;
         this.firstName = user.firstName;
         this.lastName = user.lastName;

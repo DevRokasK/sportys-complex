@@ -11,8 +11,7 @@ import { Home } from './pages/Home';
 import { NewRoom } from './pages/NewRoom';
 import NotFound from './pages/NotFound';
 import { ReservationEdit } from './pages/ReservationEdit';
-import { NewReviewForm } from './pages/review/New';
-import { ReviewRaport } from './pages/Reviews';
+import { ReviewRaport } from './pages/review/Reviews';
 import { RoomInfo } from './pages/Room';
 import { Rooms } from './pages/Rooms';
 import UserPageBootstrap from './pages/user/UserPageBootstrap';
@@ -66,7 +65,10 @@ class App extends Component {
 
                                 <Route
                                     path='room/*'
-                                    element={<RoomInfo store={this.store.roomStore} />}
+                                    element={<RoomInfo
+                                        store={this.store.roomStore}
+                                        isAdmin={this.store.authContextStore.isAdmin}
+                                    />}
                                 />
 
                                 <Route
@@ -98,7 +100,10 @@ class App extends Component {
 
                                 <Route
                                     path='reservation_create/*'
-                                    element={<CreateReservation store={this.store.roomStore} />}
+                                    element={<CreateReservation authContextStore={this.store.authContextStore}
+                                                                reservationStore={this.store.reservationStore}
+                                                                roomStore={this.store.roomStore}
+                                                                />}
                                 />
 
                                 <Route
@@ -110,10 +115,11 @@ class App extends Component {
 
                                 <Route
                                     path='reviews/*'
-                                    element={<ReviewRaport store={this.store.roomStore} />}
+                                    element={<ReviewRaport
+                                        store={this.store.roomStore}
+                                        isAdmin={this.store.authContextStore.isAdmin}
+                                    />}
                                 />
-
-                                <Route path='review/new' element={<NewReviewForm />} />
 
                                 <Route path='*' element={<NotFound />} />
                             </Route>

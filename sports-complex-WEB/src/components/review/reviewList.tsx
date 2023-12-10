@@ -1,99 +1,110 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { FaStar, FaTrash } from 'react-icons/fa';
 import { Menu, MenuItem } from 'react-pro-sidebar';
-import { Link } from 'react-router-dom';
 
 import { ReviewStore } from '../../stores/ReviewStore';
+import { NewReviewForm } from './createForm';
 
 export interface IReviewListProps {
     reviewStore: ReviewStore;
+    isAdmin: boolean;
 }
 
-export class ReviewList extends React.Component<IReviewListProps> {
-    private confirmDeleteIndex: number | null = null;
+export const ReviewList: React.FC<IReviewListProps> = ({ reviewStore, isAdmin }) => {
+    const [isNewFormOpen, setNewFormOpen] = useState(false);
+    const [confirmDeleteIndex, setConfirmDeleteIndex] = useState<number | null>(null);
 
-    public render() {
-        let store = this.props.reviewStore;
+    const showDeleteConfirmation = (index: number) => {
+        setConfirmDeleteIndex(index);
+    };
 
-        return (
-            <div>
+    const cancelDelete = () => {
+        setConfirmDeleteIndex(null);
+    };
+
+    const handleDelete = () => {
+        if (confirmDeleteIndex !== null) {
+            reviewStore.deleteReview(confirmDeleteIndex);
+            cancelDelete();
+        }
+    };
+
+    const openNewForm = () => {
+        setNewFormOpen(true);
+    };
+
+    const closeNewForm = () => {
+        //reviewStore.
+        setNewFormOpen(false);
+    };
+    
+    return (
+        <div>
+            {!isNewFormOpen && (
                 <Menu>
                     <MenuItem
                         icon={<FaStar />}
-                        component={<Link to={`/page/review/new`} />}
+                        onClick={openNewForm}
                     >
                         Leave a review
                     </MenuItem>
                 </Menu>
-                {store.reviews.map((review, index) => {
-                    return (
-                        <>
-                            <div className="reviewContainer">
-                                <div className="flexItemLarge">
-                                    <p className="field">{review.name}</p>
-                                </div>
-                                <div className="flexItemSmall">
-                                    <p className="field">Score: {review.score}</p>
-                                </div>
-                                <div className="flexItemSmall">
-                                    <p className="field">Review date: {review.date.toDateString()}</p>
-                                </div>
-                                <div className="flexItemLarge">
-                                    <p className="field">{review.comment}</p>
-                                </div>
-                                <div className="flexItemSmall">
-                                    <Menu>
-                                        <MenuItem
-                                            icon={<FaTrash />}
-                                            className="action-button"
-                                            onClick={() => this.showDeleteConfirmation(index)}
-                                        >
-                                            Delete
-                                        </MenuItem>
-                                    </Menu>
-                                </div>
+            )}
+            {isNewFormOpen && (
+                <div>
+                    <NewReviewForm store={reviewStore} onSubmit={closeNewForm} />
+                </div>
+            )}
+            {reviewStore.reviews.map((review, index) => (
+                <div key={index}>
+                    <div className="reviewContainer">
+                        <div className="flexItemLarge">
+                            <p className="field">{review.name}</p>
+                        </div>
+                        <div className="flexItemSmall">
+                            <p className="field">Score: {review.score}</p>
+                        </div>
+                        <div className="flexItemSmall">
+                            <p className="field">Review date: {review.date.toDateString()}</p>
+                        </div>
+                        <div className="flexItemLarge">
+                            <p className="field">{review.comment}</p>
+                        </div>
+                        {//isAdmin && 
+                            <div className="flexItemSmall">
+                                <Menu>
+                                    <MenuItem
+                                        icon={<FaTrash />}
+                                        className="action-button"
+                                        onClick={() => showDeleteConfirmation(index)}
+                                    >
+                                        Delete
+                                    </MenuItem>
+                                </Menu>
                             </div>
-                            {this.confirmDeleteIndex !== null && (
-                                // Delete confirmation modal
-                                <Modal show={true} onHide={() => this.cancelDelete()}>
-                                    <Modal.Header closeButton>
-                                        <Modal.Title>Confirm Deletion</Modal.Title>
-                                    </Modal.Header>
-                                    <Modal.Body>
-                                        <p>Are you sure you want to delete this room?</p>
-                                    </Modal.Body>
-                                    <Modal.Footer>
-                                        <Button variant="secondary" onClick={() => this.cancelDelete()}>
-                                            No
-                                        </Button>
-                                        <Button variant="primary" onClick={() => this.handleDelete()}>
-                                            Yes
-                                        </Button>
-                                    </Modal.Footer>
-                                </Modal>
-                            )}
-                        </>
-                    );
-                })}
-            </div>
-        );
-    }
-
-    private showDeleteConfirmation = (index: number) => {
-        this.confirmDeleteIndex = index;
-        this.forceUpdate();
-    };
-
-    private cancelDelete = () => {
-        this.confirmDeleteIndex = null;
-        this.forceUpdate();
-    };
-
-    private handleDelete = () => {
-        // Implement the logic to remove the room
-        // ...
-        // After deletion, reset the confirmation state
-        this.cancelDelete();
-    };
-}
+                        }
+                    </div>
+                    {confirmDeleteIndex !== null && (
+                        <Modal show={true} onHide={cancelDelete}>
+                            <Modal.Header closeButton>
+                                <Modal.Title>Confirm Deletion</Modal.Title>
+                            </Modal.Header>
+                            <Modal.Body>
+                                <p>Are you sure you want to delete this review?</p>
+                            </Modal.Body>
+                            <Modal.Footer>
+                                <Button variant="secondary" onClick={() => cancelDelete()}>
+                                    No
+                                </Button>
+                                <Button variant="primary" onClick={() => handleDelete()}>
+                                    Yes
+                                </Button>
+                            </Modal.Footer>
+                        </Modal>
+                    )}
+                </div>
+            ))}
+        </div>
+    );
+};

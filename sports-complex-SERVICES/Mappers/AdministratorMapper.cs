@@ -1,7 +1,5 @@
 ﻿using AutoMapper;
 using sports_complex_DOMAIN.Entities;
-using sports_complex_DOMAIN.Models.Auth;
-using sports_complex_DOMAIN.Models.User;
 using sports_complex_DOMAIN.Models.User.Create;
 using sports_complex_DOMAIN.Models.User.Edit;
 using sports_complex_DOMAIN.Models.User.View;
@@ -23,8 +21,7 @@ public class AdministratorMapper : Profile
         CreateMap<AdministratorCreateRequest, Administrator>()
             .ForMember(d => d.Address, o => o.MapFrom(s => s.Address))
             .ForMember(d => d.IBAN, o => o.MapFrom(s => s.BankNumber))
-            .ForMember(d => d.PersonalCode, o => o.MapFrom(s => s.PersonalCode))
-            .ForMember(d => d.User, o => o.MapFrom(s => ResolveUser(s.UserRegisterRequest, s.EmailConfirmed)));
+            .ForMember(d => d.PersonalCode, o => o.MapFrom(s => s.PersonalCode));
 
         CreateMap<AdministratorEditRequest, Administrator>().ForAllMembers(o => o.Ignore());
 
@@ -59,25 +56,6 @@ public class AdministratorMapper : Profile
                 UserName = model.UserName,
                 NormalizedEmail = model.NormalizedEmail,
                 NormalizedUserName = model.NormalizedUserName
-            };
-    }
-
-    private static User? ResolveUser(RegisterRequest? model, bool emailConfirmed)
-    {
-        return model is null
-            ? null
-            : new User
-            {
-                AvatarUrl = model.AvatarUrl,
-                DateBirth = model.DateBirth,
-                Email = model.Email,
-                EmailConfirmed = emailConfirmed,
-                FirstName = model.FirstName,
-                LastName = model.LastName,
-                PhoneNumber = model.Phone,
-                UserName = model.UserName,
-                NormalizedEmail = model.Email.ToUpper(),
-                NormalizedUserName = model.UserName.ToUpper()
             };
     }
 }

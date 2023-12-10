@@ -39,7 +39,7 @@ class ViewForm extends Component<ViewFormProperties> {
 
                             <li>
                                 <strong>Email:</strong> {user.email}
-                                {!user.emailVerified && <p className='small'>❌ Not verified</p>}
+                                {!user.emailConfirmed && <p className='small'>❌ Not verified</p>}
                             </li>
 
                             <li>
