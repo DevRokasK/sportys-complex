@@ -3,9 +3,11 @@ import { Button, Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
 import { ReservationStore } from '../stores/ReservationStore';
+import { IAuthContextStore } from '../stores/AuthContextStore';
 
 export interface IReservationProps {
     store: ReservationStore;
+    authContextStore: IAuthContextStore;
 }
 
 export class UserReservations extends React.Component<IReservationProps> {
@@ -14,10 +16,14 @@ export class UserReservations extends React.Component<IReservationProps> {
     public constructor(props: IReservationProps) {
         super(props);
         this.reservationStore = props.store;
-
-        this.reservationStore.init();
+        
+        this.setup()
     }
 
+    public async setup(){
+        await this.reservationStore.loadUsers(this.props.authContextStore.getUser.id)
+        this.setState({isLoading: false})
+    }
 
     public render() {
 
@@ -45,7 +51,7 @@ export class UserReservations extends React.Component<IReservationProps> {
                                                 </Row>
                                                 <Row>
                                                     <Col>
-                                                        <b>Room:</b> {reservation.room}
+                                                        <b>Room:</b> {reservation.roomId}
                                                     </Col>
                                                     <Col>
                                                         <b>Price:</b> {reservation.price}

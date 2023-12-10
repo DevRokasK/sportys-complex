@@ -9,11 +9,12 @@ interface IReservation {
     name: string;
     start: Date;
     end: Date;
-    personCnt: number;
+    personCount: number;
     price: number;
-    status: string;
+    statusId: number;
     request: string;
-    room: string;
+    roomId: number;
+    userId: number;
 }
 
 class Reservation extends BaseItem implements IReservation {
@@ -21,11 +22,12 @@ class Reservation extends BaseItem implements IReservation {
     @observable public name: string;
     @observable public start: Date;
     @observable public end: Date;
-    @observable public personCnt: number;
+    @observable public personCount: number;
     @observable public price: number;
-    @observable public status: string;
+    @observable public statusId: number;
     @observable public request: string;
-    @observable public room : string;
+    @observable public roomId : number;
+    @observable public userId : number;
     
 
     public constructor(data: any) {
@@ -34,11 +36,12 @@ class Reservation extends BaseItem implements IReservation {
         this.name = data.name;
         this.start = data.start;
         this.end = data.end;
-        this.personCnt = data.personCnt;
+        this.personCount = data.personCount;
         this.price = data.price;
-        this.status = data.status;
+        this.statusId = data.statusId;
         this.request = data.request;
-        this.room = data.room;
+        this.roomId = data.roomId;
+        this.userId = data.userId;
     }
 }
 

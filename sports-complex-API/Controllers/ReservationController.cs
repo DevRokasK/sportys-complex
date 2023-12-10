@@ -26,14 +26,21 @@ namespace sports_complex_API.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> GetAsync()
+        public async Task<IActionResult> GetReservations()
         {
             var reservations = _mapper.Map<List<ReservationClean>>(_context.Reservations.ToList());
             return Ok(reservations);
         }
 
+        [HttpGet("{userId:int}")]
+        public async Task<IActionResult> GetUserReservations(int userId)
+        {
+            var reservations = _mapper.Map<List<ReservationClean>>(_context.Reservations.Where(r => r.UserId == userId).ToList());
+            return Ok(reservations);
+        }
+
         [HttpPost]
-        public async Task<IActionResult> CreateAsync(ReservationCreate model)
+        public async Task<IActionResult> CreateReservation(ReservationCreate model)
         {
             var fullModel = _mapper.Map<Reservation>(model);
             _context.Add(fullModel);

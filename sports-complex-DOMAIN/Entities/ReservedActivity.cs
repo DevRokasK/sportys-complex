@@ -17,6 +17,9 @@ namespace sports_complex_DOMAIN.Entities
         [ForeignKey("ReservationId")]
         public Reservation ThisReservation { get; set; }
         public int ReservationId { get; set; }
-        // public RoomAction Action { get; set; }
+
+        [ForeignKey("ActivityId")]
+        public RoomActivity Activity { get; set; }
+        public int ActivityId { get; set; }
     }
 }

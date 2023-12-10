@@ -41,7 +41,11 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         this.reservationStore = props.reservationStore;
         this.isSelected = false;
         this.selected = [false, false, false, false, false, false, false]
-        this.roomStore.init();
+        //this.setup()
+    }
+
+    public async setup(){
+        await this.roomStore.init()
         this.state = {
             name: "",
             count: "",
@@ -126,11 +130,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                                     })}
                                 </>
                                 :
-                                <div className="text-center">
-                                    <div className="spinner-border" role="status">
-                                        <span className="visually-hidden">Loading...</span>
-                                    </div>
-                                </div>
+                                <></>
                                 }
                             </Form.Select>
                         </Col>

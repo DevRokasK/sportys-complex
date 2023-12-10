@@ -15,23 +15,36 @@ export class AllReservations extends React.Component<IReservationProps> {
     private roomStore: RoomStore;
     private isAdmin : boolean;
 
+    state = {
+        isLoading: true
+    }
+
     public constructor(props: IReservationProps) {
         super(props);
-        this.reservationStore = props.reservationStore;
-        this.roomStore = props.roomStore;
+        this.reservationStore = this.props.reservationStore;
+        this.roomStore = this.props.roomStore;
         this.isAdmin = true;
-        this.reservationStore.init();
-        this.roomStore.init();
+        this.setup()
     }
-    
-    
+
+    public async setup(){
+        this.roomStore.init()
+        await this.reservationStore.load()
+        this.setState({isLoading: false})
+    }
+
     public render() {
+        const values = this.reservationStore.reservations;
         return(<>
             <header>
                 <h1>All reservations</h1>
             </header>
             
-            {!this.reservationStore.loading ?
+            {(this.props.reservationStore.loading && (
+                <div className='d-flex w-75 justify-content-center align-items-center'>
+                <h1>Loading...</h1>
+            </div>
+            )) || (
                     <div className="flexContainer" key={0}>
                         <Container>
                             <Row>
@@ -65,7 +78,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                                     </Form.Group>
                                 </Col>
                             </Row>
-                        {this.reservationStore.reservations.map((reservation, index) => {
+                        {values.map((reservation, index) => {
                             return (
                                 <Row key={index}>
                                 <div className="card" id="card" key={index}>
@@ -73,13 +86,13 @@ export class AllReservations extends React.Component<IReservationProps> {
                                         <Container>
                                             <Row>
                                                 <Col>
-                                                    <b>Room:</b> {reservation.room}
+                                                    <b>Room:</b> {reservation.roomId.toString()}
                                                 </Col>
                                                 <Col>
-                                                    <b>Date:</b> {reservation.start.getMonth()} - {reservation.start.getDate()}
+                                                    <b>Date:</b> {reservation.start.getMonth()} - {reservation.end.getDate()}
                                                 </Col>
                                                 <Col>
-                                                    <b>Time:</b> {reservation.start.getHours()}:{reservation.start.getMinutes()} - {reservation.end.getHours()}:{reservation.end.getMinutes()}
+                                                    <b>Time:</b> {reservation.start.getHours()}:00 - {reservation.end.getHours()}:00
                                                 </Col>
                                             </Row>
                                         {this.isAdmin ?
@@ -109,14 +122,11 @@ export class AllReservations extends React.Component<IReservationProps> {
                         })}
                         </Container>
                     </div>
-                    :
-                    <div className="text-center">
-                        <div className="spinner-border" role="status">
-                            <span className="visually-hidden">Loading...</span>
-                        </div>
-                    </div>
-                }
-
+            )}
         </>);
     };
 };
+
+const delay = (ms: number) => new Promise(
+    resolve => setTimeout(resolve, ms)
+  );

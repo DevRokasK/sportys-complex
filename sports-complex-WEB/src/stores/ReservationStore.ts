@@ -1,4 +1,4 @@
-import { action, makeObservable, observable } from 'mobx';
+import { action, makeObservable, observable, runInAction } from 'mobx';
 
 import { BaseItem } from '../models/BaseItem';
 import { Reservation } from '../models/Reservation';
@@ -11,78 +11,66 @@ export class ReservationStore extends BaseItem {
     public rootStore: RootStore;
     @observable public reservations: Reservation[] = [];
 
+
     public constructor(rootStore: RootStore) {
         super();
-        makeObservable(this);
         this.rootStore = rootStore;
-
-        this.init();
+        this.reservations = []
+        makeObservable(this);
     }
 
-
     @action
-    private init() {
+    public async load(): Promise<void> {
         this.startLoading();
         this.reservations = [];
-        let reservation1 = new Reservation({
-            id: 1,
-            name: "Noriu pažaist",
-            start: new Date(),
-            end: new Date(),
-            personCnt: 4,
-            price: 10.5,
-            status: "patvirtinta",
-            request: "Šalto gėrimo",
-            room: "Krepšinio aikštelė 1"
-        });
-        
-        let reservation2 = new Reservation({
-            id: 2,
-            name: "Tingiu žaist",
-            start: new Date(),
-            end: new Date(),
-            personCnt: 2,
-            price: 20,
-            status: "patvirtinta",
-            request: "Gerų emocijų",
-            room: "Teniso aikštelė 1"
-        });
-
-        let reservation3 = new Reservation({
-            id: 3,
-            name: "",
-            start: new Date(),
-            end: new Date(),
-            personCnt: 4,
-            price: 20,
-            status: "patvirtinta",
-            request: "",
-            room: "Teniso aikštelė 3"
-        });
-
-        this.reservations.push(reservation1);
-        this.reservations.push(reservation2);
-        this.reservations.push(reservation3);
-        backendAxios.get<ReservationClean[]>("/reservations").then((response) =>{
+        await backendAxios.get<Reservation[]>("/reservations").then((response) =>{
             response.data.forEach( (data) =>{
                 let reservation = new Reservation({
                     id: data.id,
                     name: data.name,
-                    start: data.start,
+                    start: new Date(data.start),
                     end: new Date(data.end),
-                    personCnt: new Date(data.personCount),
-                    price: 20,
-                    status: data.statusId,
+                    personCount: data.personCount,
+                    price: data.price,
+                    statusId: data.statusId,
                     request: data.request,
-                    room: "Temp"
+                    roomId: data.roomId,
+                    userId: data.userId
                 });
-                this.reservations.push(reservation)
-                console.log(reservation)
+                if(!this.reservations.includes(reservation)){
+                    this.reservations.push(reservation)
+                }
             });
-        });
-        this.endLoading();
+        }).catch(() => {})
+        .finally(() => {this.endLoading()})
     }
 
+    @action
+    public async loadUsers(id: number): Promise<void> {
+        this.startLoading();
+        this.reservations = [];
+        await backendAxios.get<Reservation[]>(`/reservations/${id}`).then((response) =>{
+            response.data.forEach( (data) =>{
+                let reservation = new Reservation({
+                    id: data.id,
+                    name: data.name,
+                    start: new Date(data.start),
+                    end: new Date(data.end),
+                    personCount: data.personCount,
+                    price: data.price,
+                    statusId: data.statusId,
+                    request: data.request,
+                    roomId: data.roomId,
+                    userId: data.userId
+                });
+                if(!this.reservations.includes(reservation)){
+                    this.reservations.push(reservation)
+                }
+            });
+        }).catch(() => {})
+        .finally(() => {this.endLoading()})
+        console.log("Done")
+    }
 
 
     public async CreateReservation(state: any, times: boolean[]): Promise<string>{
@@ -114,7 +102,7 @@ export class ReservationStore extends BaseItem {
             return "Not an integer"
         }
 
-        let reservation = new ReservationCreate({
+        let reservation = new Reservation({
             name: state["name"],
             start: new Date(state["date"]),
             end: new Date(state["date"]),
@@ -122,9 +110,10 @@ export class ReservationStore extends BaseItem {
             price: 10,
             request: state["request"],
             statusId: 1,
-            userId: Number(state["user"])
+            userId: Number(state["user"]),
+            roomId: Number(state["room"])
         })
-        //reservation.name = "abc"
+
         reservation.start.setHours(start)
         reservation.end.setHours(end)
         console.log(reservation.userId)

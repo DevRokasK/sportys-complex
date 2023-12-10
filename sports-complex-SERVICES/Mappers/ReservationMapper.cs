@@ -22,7 +22,8 @@ namespace sports_complex_SERVICES.Mappers
                 .ForMember(d => d.PersonCount, o => o.MapFrom(s => s.PersonCount))
                 .ForMember(d => d.UserId, o => o.MapFrom(s => s.UserId))
                 .ForMember(d => d.StatusId, o => o.MapFrom(s => s.UserId))
-                .ForMember(d => d.Request, o => o.MapFrom(s => s.Request));
+                .ForMember(d => d.Request, o => o.MapFrom(s => s.Request))
+                .ForMember(d => d.RoomId, o => o.MapFrom(s => s.RoomId));
 
             CreateMap<ReservationCreate, Reservation>()
                 .ForMember(d => d.Name, o => o.MapFrom(s => s.Name))
@@ -32,7 +33,8 @@ namespace sports_complex_SERVICES.Mappers
                 .ForMember(d => d.PersonCount, o => o.MapFrom(s => s.PersonCount))
                 .ForMember(d => d.UserId, o => o.MapFrom(s => s.UserId))
                 .ForMember(d => d.StatusId, o => o.MapFrom(s => s.UserId))
-                .ForMember(d => d.Request, o => o.MapFrom(s => s.Request));
+                .ForMember(d => d.Request, o => o.MapFrom(s => s.Request))
+                .ForMember(d => d.RoomId, o => o.MapFrom(s => s.RoomId));
 
             CreateMap<Reservation, ReservationClean>()
                 .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
@@ -43,7 +45,8 @@ namespace sports_complex_SERVICES.Mappers
                 .ForMember(d => d.PersonCount, o => o.MapFrom(s => s.PersonCount))
                 .ForMember(d => d.UserId, o => o.MapFrom(s => s.UserId))
                 .ForMember(d => d.StatusId, o => o.MapFrom(s => s.UserId))
-                .ForMember(d => d.Request, o => o.MapFrom(s => s.Request));
+                .ForMember(d => d.Request, o => o.MapFrom(s => s.Request))
+                .ForMember(d => d.RoomId, o => o.MapFrom(s => s.RoomId));
         }
     }
 }
