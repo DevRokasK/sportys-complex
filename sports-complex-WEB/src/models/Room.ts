@@ -52,7 +52,7 @@ export class Room extends BaseItem implements IRoom {
         this.isAdultOnly = item.isAdultOnly;
 
         this.rootStore = rootStore;
-        this.reviewStore = new ReviewStore(this.rootStore);
+        this.reviewStore = new ReviewStore(this.rootStore, this.id);
     }
 
     @action

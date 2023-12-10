@@ -7,4 +7,6 @@ public class ReviewView
     public string comment { get; set; }
     public int score { get; set; }
     public DateTime date { get; set; }
+    public int RoomId { get; set; }
+    public int UserId { get; set; }
 }

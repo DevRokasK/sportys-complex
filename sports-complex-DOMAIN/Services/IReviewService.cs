@@ -8,4 +8,5 @@ public interface IReviewService
 {
     Task<Result<Review>> CreateReviewAsync(Review review);
     Task<Result> DeleteReviewAsync(int id);
+    Task<Result<Review[]>> GetReviewsAsync(int roomId);
 }

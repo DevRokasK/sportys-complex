@@ -22,7 +22,8 @@ public static class ProgramExtensions
         return services
             .AddScoped<IAuthService, AuthService>()
             .AddScoped<IEmailService, EmailService>()
-            .AddScoped<IUserService, UserService>();
+            .AddScoped<IUserService, UserService>()
+            .AddScoped<IReviewService, ReviewService>();
     }
 
     public static IServiceCollection AddAuthorizedControllersWithConfigurations(this IServiceCollection services,

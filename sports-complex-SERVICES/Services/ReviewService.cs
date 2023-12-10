@@ -19,20 +19,21 @@ public class ReviewService : IReviewService
         _logger = logger;
     }
 
-    public async Task<Result<ICollection<Review>>> GetReviewsAsync()
+    public async Task<Result<Review[]>> GetReviewsAsync(int roomId)
     {
         try
         {
-            var reviews = await _context.Reviews.ToListAsync();
-            return Result<ICollection<Review>>.Ok(reviews);
+            var reviews = await _context.Reviews
+                .Where(r => r.RoomId == roomId)
+                .ToArrayAsync();
+
+            return Result<Review[]>.Ok(reviews);
         }
         catch (Exception exception)
         {
-            exception = ResolveException(exception);
+            _logger.LogError($"{nameof(Review)} retrieval failed: {{0}}", exception.Message);
 
-            _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
-
-            return Result<ICollection<Review>>.Failure(exception.Message);
+            return Result<Review[]>.Failure(exception.Message);
         }
     }
 
@@ -43,11 +44,7 @@ public class ReviewService : IReviewService
             await _context.Reviews.AddAsync(review);
             await _context.SaveChangesAsync();
 
-            return Result<Review>.Ok(
-                _context.Reviews
-                .Where(r => r.id == review.id)
-                .First()
-                );
+            return Result<Review>.Ok(review);
         }
         catch (Exception exception)
         {
@@ -63,11 +60,12 @@ public class ReviewService : IReviewService
     {
         try
         {
-            var reviewToDelete = await _context.Reviews.FindAsync(id);
+            var reviewToDelete = await _context.Reviews
+                .Where(r => r.Id == id)
+                .FirstOrDefaultAsync();
 
             if (reviewToDelete == null)
             {
-                // Handle the case where the review with the specified ID is not found.
                 return Result.Failure("Review not found");
             }
 
@@ -80,9 +78,29 @@ public class ReviewService : IReviewService
         {
             exception = ResolveException(exception);
 
+            _logger.LogError($"{nameof(Review)} creation failed: {{0}}", exception.Message);
+
+            return Result.Failure(exception.Message);
+        }
+    }
+
+    public async Task<Result<Review[]>> GetReviewsByRoomIdAsync(int roomId)
+    {
+        try
+        {
+            var reviews = await _context.Reviews
+                .Where(r => r.RoomId == roomId)
+                .ToArrayAsync();
+
+            return Result<Review[]>.Ok(reviews);
+        }
+        catch (Exception exception)
+        {
+            exception = ResolveException(exception);
+
             _logger.LogError($"{nameof(User)} creation failed: {{0}}", exception.Message);
 
-            return Result<Review>.Failure(exception.Message);
+            return Result<Review[]>.Failure(exception.Message);
         }
     }
 

@@ -8,8 +8,8 @@ using sports_complex_SERVICES.Services;
 
 namespace sports_complex_API.Controllers
 {
-    [Route("api/reviews")]
     [ApiController]
+    [Route("api/reviews")]
     public class ReviewController : ControllerBase
     {
         private readonly SportsContext _context;
@@ -22,13 +22,21 @@ namespace sports_complex_API.Controllers
         }
 
 
-        [HttpGet]
-        public async Task<IActionResult> GetAsync()
+        [HttpGet("{roomId:int}")]
+        public async Task<IActionResult> GetAsync(int roomId)
         {
-            return Ok(
-                (await _context.Reviews.ToListAsync())
-                .ToList()
-            );
+            try
+            {
+                var reviews = await _context.Reviews
+                    .Where(r => r.RoomId == roomId)
+                    .ToListAsync();
+
+                return Ok(reviews);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Internal Server Error");
+            }
         }
 
         [HttpPost]
@@ -48,7 +56,7 @@ namespace sports_complex_API.Controllers
         public async Task<IActionResult> DeleteAsync(int id)
         {
             var review = await _context.Reviews
-                .FirstOrDefaultAsync(r => r.id == id);
+                .FirstOrDefaultAsync(r => r.Id == id);
 
             if (review == null)
             {

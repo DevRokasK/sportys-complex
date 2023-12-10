@@ -15,7 +15,6 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
 
     const [score, setScore] = useState<number>(0);
     const [numReviews, setNumReviews] = useState<number>(0);
-    const [forceUpdate, setForceUpdate] = useState(0);
 
     useEffect(() => {
         const updateState = () => {
@@ -26,8 +25,7 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
         };
 
         updateState();
-        setForceUpdate(prev => prev + 1);
-    }, [room, forceUpdate]);
+    }, [room]);
 
     return (
         <>
