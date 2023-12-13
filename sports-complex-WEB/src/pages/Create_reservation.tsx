@@ -49,7 +49,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
             name: "",
             count: "",
             request: "",
-            date: new Date().toISOString().substring(0, 10),
+            date: new Date(),
             room: this.roomStore.rooms[0].id.toString(),
             user: this.props.authContextStore.getUser.id.toString(),
             isLoading: true,
