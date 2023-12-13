@@ -72,7 +72,59 @@ export class ReservationStore extends BaseItem {
         .finally(() => {this.endLoading()})
     }
 
+    public async UpdateReservation(state: any, reservId: Number){
+        let hourOffset = 8;
+        var start = -1
+        var end = -1
 
+        for (var i = 0; i < 7; i++){
+            if(this.selected[i] == true && start == -1){
+                start = (i * 2) + hourOffset
+                end = (i * 2) + hourOffset + 2
+            }
+            else if(this.selected[i] == true && end != -1 && (i * 2) + hourOffset != end){
+                return "Chosen time is not continious"
+            }
+            else if (this.selected[i] == true){
+                end = (i * 2) + hourOffset + 2
+            }
+        }
+
+        if(start == -1){
+            return "You did not choose a time"
+        }
+
+        let count = state["count"]
+        if(isNaN(count) || !Number.isInteger(Number(count))){
+            return "Person count needs to be a whole number"
+        }
+
+        let reservation = new Reservation({
+            name: state["name"],
+            start: this.reservations.find(r => r.id == reservId).start,
+            end: this.reservations.find(r => r.id == reservId).end,
+            personCount: Number(state["count"]),
+            price: 10,
+            request: state["request"],
+            statusId: 1,
+            userId: this.reservations.find(r => r.id == reservId).userId,
+            roomId: this.reservations.find(r => r.id == reservId).roomId
+        })
+        reservation.start.setHours(start)
+        reservation.end.setHours(end)
+
+        return await backendAxios
+        .put<number>(`/reservations/${reservId}`, reservation)
+        .then(async (response) => {
+            return "Ok";
+        })
+        .catch((e) => {
+            return e.response.status;
+        });
+    }
+
+
+    @action
     public async CreateReservation(state: any, times: boolean[]): Promise<string>{
 
         let hourOffset = 8;
@@ -85,7 +137,7 @@ export class ReservationStore extends BaseItem {
                 end = (i * 2) + hourOffset + 2
             }
             else if(times[i] == true && end != -1 && (i * 2) + hourOffset != end){
-                return "Not continuous"
+                return "Chosen time is not continious"
             }
             else if (times[i] == true){
                 end = (i * 2) + hourOffset + 2
@@ -93,13 +145,13 @@ export class ReservationStore extends BaseItem {
         }
 
         if(start == -1){
-            return "No time chosen"
+            return "You did not choose a time"
         }
 
 
         let count = state["count"]
         if(isNaN(count) || !Number.isInteger(Number(count))){
-            return "Not an integer"
+            return "Person count needs to be a whole number"
         }
 
         let reservation = new Reservation({
@@ -113,21 +165,16 @@ export class ReservationStore extends BaseItem {
             userId: Number(state["user"]),
             roomId: Number(state["room"])
         })
-        console.log(reservation)
         reservation.start.setHours(start)
         reservation.end.setHours(end)
-        console.log(start)
-        console.log(end)
-        console.log(reservation.start)
-        console.log(reservation.end)
 
         return await backendAxios
             .post<number>("/reservations", reservation)
             .then(async (response) => {
-                return undefined;
+                return "Ok";
             })
             .catch((e) => {
-                return resultOfError(e);
+                return e.response.status;
             });
     }
 
@@ -161,14 +208,12 @@ export class ReservationStore extends BaseItem {
     @action
     public async reloadTimes(date: Date, roomId: number){
         this.occupied = [false, false, false, false, false, false, false];
-        console.log(roomId)
+
         await backendAxios.get<Reservation[]>(`/reservations/date/${roomId}`).then((response) =>{
             response.data.forEach( (data) =>{
                 let start = new Date(data.start)
                 let end = new Date(data.end)
                 if(date.getDate() == start.getDate()){  
-                    console.log(roomId) 
-                    console.log("Doing")
                     if(start.getHours() == end.getHours() - 2){
                         this.occupied[(Number(start.getHours()) - 6)/2] = true
                     }

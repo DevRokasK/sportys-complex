@@ -135,7 +135,3 @@ export class AllReservations extends React.Component<IReservationProps> {
         </>);
     };
 };
-
-const delay = (ms: number) => new Promise(
-    resolve => setTimeout(resolve, ms)
-  );

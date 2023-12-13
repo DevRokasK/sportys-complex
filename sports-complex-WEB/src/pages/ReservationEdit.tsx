@@ -1,7 +1,6 @@
 import React from 'react';
-import { Col, Container, Form, Row } from 'react-bootstrap';
+import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 
-import { TimeList } from '../components/reservation_subsystem/timeList';
 import { ReservationStore } from '../stores/ReservationStore';
 import RoomStore from '../stores/RoomStore';
 import { Checkbox, FormControlLabel } from '@mui/material';
@@ -20,11 +19,12 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         name: "",
         count: "",
         request: "",
-        date: "",
-        room: "",
-        user: "",
         isLoading: true,
-        isDisabled: false
+        isDisabled: false,
+        isEdited: false,
+        displayError: false,
+        displaySuccess: false,
+        errorMessage: ""
     }
 
     public constructor(props: IReservationProps) {
@@ -40,15 +40,52 @@ export class ReservationEdit extends React.Component<IReservationProps>{
     public async setup(){
         await this.roomStore.init()
         await this.reservationStore.load()
-        await this.reservationStore.reloadTimes(this.reservationStore.reservations[this.id].start, this.reservationStore.reservations[this.id].roomId)
-        await this.reservationStore.reloadSelected(this.reservationStore.reservations[this.id].id)
-        console.log(this.reservationStore.selected)
+        let reservation = this.reservationStore.reservations[this.id];
+        await this.reservationStore.reloadTimes(reservation.start, reservation.roomId)
+        await this.reservationStore.reloadSelected(reservation.id)
+        this.setState({name: reservation.name})
+        this.setState({request: reservation.request})
+        this.setState({count: reservation.personCount})
         this.setState({isLoading: false})
     }
 
+    handleInput = (e: { target: { name: any; value: any; }; }) => {
+        this.setState({isEdited: true})
+        this.setState({ [e.target.name]: e.target.value })
+    }
 
     handleSelectInput = (e) => {
+        this.setState({isEdited: true})
         this.reservationStore.selected[Number(e.target.name)] = e.target.checked;
+    }
+
+    onSubmit = (event: { preventDefault: () => void; }) => {
+        event.preventDefault()
+        if(this.state["isEdited"])
+        {
+            var response = this.reservationStore.UpdateReservation(this.state, this.reservationStore.reservations[this.id].id)
+
+            response.then(data => {
+                console.log(data);
+                if(data == "Ok"){
+                    this.setState({displayError: false}); 
+                    this.setState({isDisabled: true});
+                    this.setState({displaySuccess: true});
+                }
+                else if(data == "500"){
+                    this.setState({errorMessage: "There was a server error processing your request"});
+                    this.setState({displayError: true});  
+                }
+                else{
+                    this.setState({errorMessage: data});
+                    this.setState({displayError: true});  
+                }
+            })
+        }
+        else{
+             this.setState({errorMessage: "You did not do any changes"});
+             this.setState({displayError: true});  
+        }
     }
 
     public render(){
@@ -56,13 +93,14 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         const id = +url[url.length - 1];
         const reservation = this.reservationStore.reservations[id];
         const hourOffset = 8;
+
         return (
             <>
                 <header>
                 <h1>Edit reservation</h1>
             </header>
 
-            {(this.props.reservationStore.loading && (
+            {(this.state["isLoading"] && (
                 <div className='d-flex w-75 justify-content-center align-items-center'>
                 <h1>Loading...</h1>
             </div>
@@ -71,20 +109,20 @@ export class ReservationEdit extends React.Component<IReservationProps>{
                 <Row>
                     <Col xs={9}>
                         <Form.Label>Name of the reservation</Form.Label>
-                        <Form.Control type="text" placeholder="Enter the name" defaultValue={reservation.name}/>
+                        <Form.Control type="text" name="name" placeholder="Enter the name" defaultValue={reservation.name} onChange={this.handleInput}/>
                     </Col>
                     <Col>
                         <Form.Label>Person count</Form.Label>
-                        <Form.Control type="text" placeholder="Enter how many people" defaultValue={reservation.personCount}/>
+                        <Form.Control type="text" name="count" placeholder="Enter how many people" defaultValue={reservation.personCount} onChange={this.handleInput}/>
                     </Col>
                 </Row>
                 <Row>
                     <Form.Label>Requests</Form.Label>
-                    <Form.Control as="textarea" aria-label="With textarea" placeholder="Enter requests" defaultValue={reservation.request}/>
+                    <Form.Control as="textarea" name="request" aria-label="With textarea" placeholder="Enter requests" defaultValue={reservation.request} onChange={this.handleInput}/>
                 </Row>
                 <Row>
                     <div className="card" id="card">
-                        <h5 className="card-title"><b>Room name: </b>{reservation.roomId}</h5>
+                        <h5 className="card-title"><b>Room name: </b>{this.roomStore.rooms.find((element) => element.id == reservation.roomId).name}</h5>
                         <Row>
                         {!this.roomStore.loading ?
                         <>
@@ -109,7 +147,30 @@ export class ReservationEdit extends React.Component<IReservationProps>{
                             <></>
                         }
                             </Row>
+                        <Row>
+                    </Row>
                     </div>
+                </Row>
+                <Row>
+                {this.state["displayError"] ?
+                        <>
+                               <h3 style={{color: 'red'}}><center>{this.state["errorMessage"]}</center></h3> 
+                        </>
+                        :
+                        <></>
+                    }
+                    {this.state["displaySuccess"] ?
+                        <>
+                               <h3 style={{color: 'green'}}><center>Updated succesfully</center></h3> 
+                        </>
+                        :
+                        <></>
+                    }
+                </Row>
+                <Row>
+                    <Button variant="primary" size="lg" disabled={this.state["isDisabled"]} onClick={this.onSubmit}>
+                        Submit
+                    </Button>
                 </Row>
             </Container>
             )}

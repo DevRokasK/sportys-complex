@@ -78,7 +78,7 @@ namespace sports_complex_API.Controllers
                 return StatusCode(500, "Reservations does not exist");
             }
 
-            var reservToDelete = _context.Reservations.Where(r => r.Id == reservId).FirstOrDefault();
+            var reservToDelete = _context.Reservations.Where(r => r.Id == reservId).First();
 
             _context.Remove(reservToDelete);
 
@@ -86,6 +86,27 @@ namespace sports_complex_API.Controllers
             if (saved > 0) return NoContent();
             else return StatusCode(500);
         }
+
+        [HttpPut("{reservId}")]
+        public async Task<IActionResult> UpdateReservation(int reservId, [FromBody]ReservationCreate model)
+        {
+            if (!_context.Reservations.Any(r => r.Id == reservId))
+            {
+                return StatusCode(500, "Reservations does not exist");
+            }
+
+            Reservation reservation = _context.Reservations.Where(r => r.Id == reservId).First();
+            reservation.Name = model.Name;
+            reservation.Request = model.Request;
+            reservation.PersonCount = model.PersonCount;
+            reservation.Start = model.Start;
+            reservation.End = model.End;
+            reservation.Price = model.Price;
+            var saved = _context.SaveChanges();
+            if (saved > 0) return NoContent();
+            else return StatusCode(500);
+        }
+
 
         [HttpPut("cancel/{reservId}")]
         public async Task<IActionResult> CancelReservation(int reservId)
