@@ -10,7 +10,6 @@ import { Room } from '../models/Room';
 import Reservation from '../models/Reservation';
 import { ReservationStore } from '../stores/ReservationStore';
 import { IAuthContextStore } from '../stores/AuthContextStore';
-import { date } from 'zod';
 
 export interface IRoomsProps {
     roomStore: RoomStore;
@@ -28,9 +27,12 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         request: "",
         date: "",
         room: "1",
-        user: "1",
+        user: "",
         isLoading: true,
-        isDisabled: false
+        isDisabled: false,
+        displayError: false,
+        displaySuccess: false,
+        errorMessage: ""
     }
 
     public constructor(props: IRoomsProps) {
@@ -45,32 +47,41 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         await this.roomStore.init()
         await this.reservationStore.load()
         await this.reservationStore.reloadTimes(new Date(), this.roomStore.rooms[0].id)
-        this.state = {
-            name: "",
-            count: "",
-            request: "",
-            date: new Date().toISOString().substring(0, 10),
-            room: this.roomStore.rooms[0].id.toString(),
-            user: this.props.authContextStore.getUser.id.toString(),
-            isLoading: true,
-            isDisabled: false
-        }
+        this.setState({date: new Date().toISOString().substring(0, 10)});
+        this.setState({room: this.roomStore.rooms[0].id.toString()});
+        this.setState({user: this.props.authContextStore.getUser.id.toString()});
+        console.log(this.state["user"])
         this.setState({isLoading: false})
     }
 
     public async reloadTimes(roomId: number, date: Date){
+        this.setState({loading: true})
         await this.reservationStore.reloadTimes(date, roomId)
         this.setState({loading: false})
     }
 
     
-
     onSubmit = (event: { preventDefault: () => void; }) => {
         event.preventDefault()
         var response = this.reservationStore.CreateReservation(this.state, this.selected)
-        this.setState({isDisabled: true})
-    }
 
+        response.then(data => {
+            if(data == "Ok"){
+                this.setState({displayError: false}); 
+                this.setState({isDisabled: true});
+                this.setState({displaySuccess: true});
+            }
+            else if(data == "500" || data == "400"){
+                this.setState({errorMessage: "There was a server error processing your request"});
+                this.setState({displayError: true});  
+            }
+            else{
+                this.setState({errorMessage: data});
+                this.setState({displayError: true});  
+            }
+        })
+    }
+    
     handleInput = (e: { target: { name: any; value: any; }; }) => {
         this.setState({ [e.target.name]: e.target.value })
     }
@@ -89,20 +100,10 @@ export class CreateReservation extends React.Component<IRoomsProps>{
 
     handleSelectInput = (e) => {
         this.selected[Number(e.target.name)] = e.target.checked;
-        console.log(this.selected)
     }
 
     public render(){
         let hourOffset = 8;
-
-        let currRoom: Room;
-
-        this.roomStore.rooms.forEach((element) =>{
-        if(element.id == Number(this.state["room"])){
-            currRoom = element;
-        }
-        })
-        
         
         return (
             <>
@@ -158,7 +159,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                     <Row><h4 style={{marginTop:"20px"}}>Choose a room and time</h4></Row>
                     <Row>
                             <div className="card" id="card">
-                            <h5 className="card-title"><b>Room name: </b>{currRoom.name}</h5>
+                            <h5 className="card-title"><b>Room name: </b>{this.roomStore.rooms.find(r => r.id == Number(this.state["room"])).name}</h5>
                             <Row>
                                 {this.reservationStore.occupied.map((status, i) =>{
                                     return(
@@ -177,6 +178,22 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                                 })}
                             </Row>
                             </div>
+                    </Row>
+                    <Row>
+                    {this.state["displayError"] ?
+                        <>
+                               <h3 style={{color: 'red'}}><center>{this.state["errorMessage"]}</center></h3> 
+                        </>
+                        :
+                        <></>
+                    }
+                    {this.state["displaySuccess"] ?
+                        <>
+                               <h3 style={{color: 'green'}}><center>Created succesfully</center></h3> 
+                        </>
+                        :
+                        <></>
+                    }
                     </Row>
                     <Row>
                         <Button variant="primary" size="lg" disabled={this.state["isDisabled"]} onClick={this.onSubmit}>

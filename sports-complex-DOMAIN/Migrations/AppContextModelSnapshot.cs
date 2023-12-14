@@ -352,35 +352,31 @@ namespace sports_complex_DOMAIN.Migrations
 
             modelBuilder.Entity("sports_complex_DOMAIN.Entities.Review", b =>
                 {
-                    b.Property<int>("id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("ReservationId")
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Score")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("comment")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("date")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("score")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("id");
-
-                    b.HasIndex("ReservationId");
-
-                    b.HasIndex("UserId");
+                    b.HasKey("Id");
 
                     b.ToTable("Reviews");
                 });
@@ -586,8 +582,8 @@ namespace sports_complex_DOMAIN.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3a83dc89-c8bf-4feb-9694-03ea2c94dc42",
-                            DateBirth = new DateTime(1993, 12, 17, 0, 0, 0, 0, DateTimeKind.Local),
+                            ConcurrencyStamp = "b93ca1b4-044b-4f83-a49d-bf0d73d66e52",
+                            DateBirth = new DateTime(1993, 12, 20, 0, 0, 0, 0, DateTimeKind.Local),
                             Email = "admin@sportscontext.com",
                             EmailConfirmed = true,
                             FirstName = "Sports",
@@ -598,7 +594,7 @@ namespace sports_complex_DOMAIN.Migrations
                             PasswordHash = "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==",
                             PhoneNumber = "0000000000",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "4bf5cd5a-29b4-418c-bbe8-9f78167ef933",
+                            SecurityStamp = "875ad9f1-dd48-4a81-9b7b-2c26366e2af7",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
                         });
@@ -725,25 +721,6 @@ namespace sports_complex_DOMAIN.Migrations
                     b.Navigation("Activity");
 
                     b.Navigation("ThisReservation");
-                });
-
-            modelBuilder.Entity("sports_complex_DOMAIN.Entities.Review", b =>
-                {
-                    b.HasOne("sports_complex_DOMAIN.Entities.Reservation", "ThisReservation")
-                        .WithMany()
-                        .HasForeignKey("ReservationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("sports_complex_DOMAIN.Entities.Client", "ThisUser")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ThisReservation");
-
-                    b.Navigation("ThisUser");
                 });
 
             modelBuilder.Entity("sports_complex_DOMAIN.Entities.RoomActivity", b =>

@@ -1,3 +1,4 @@
+import { observable } from 'mobx';
 import { Activity, IActivity } from './Activity';
 
 export interface IRoomActivity {
