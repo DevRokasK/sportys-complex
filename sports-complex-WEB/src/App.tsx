@@ -6,14 +6,14 @@ import Sidebar from './components/page-content/Sidebar';
 import { AllReservations } from './pages/All_reservations';
 import AuthPageBoostrap from './pages/auth/AuthPageBoostrap';
 import { CreateReservation } from './pages/Create_reservation';
-import { EditRoom } from './pages/EditRoom';
+import { EditRoom } from './pages/room/EditRoom';
 import { Home } from './pages/Home';
-import { NewRoom } from './pages/NewRoom';
+import { NewRoom } from './pages/room/NewRoom';
 import NotFound from './pages/NotFound';
 import { ReservationEdit } from './pages/ReservationEdit';
 import { ReviewRaport } from './pages/review/Reviews';
-import { RoomInfo } from './pages/Room';
-import { Rooms } from './pages/Rooms';
+import { RoomInfo } from './pages/room/Room';
+import Rooms from './pages/room/Rooms';
 import UserPageBootstrap from './pages/user/UserPageBootstrap';
 import { UserReservations } from './pages/User_reservations';
 import { RootStore } from './stores/RootStore';
@@ -95,24 +95,24 @@ class App extends Component {
                                     path='reservations/*'
                                     element={
                                         <UserReservations store={this.store.reservationStore}
-                                                            authContextStore={this.store.authContextStore}
-                                                            roomStore={this.store.roomStore} />
+                                            authContextStore={this.store.authContextStore}
+                                            roomStore={this.store.roomStore} />
                                     }
                                 />
 
                                 <Route
                                     path='reservation_create/*'
                                     element={<CreateReservation authContextStore={this.store.authContextStore}
-                                                                reservationStore={this.store.reservationStore}
-                                                                roomStore={this.store.roomStore}
-                                                                />}
+                                        reservationStore={this.store.reservationStore}
+                                        roomStore={this.store.roomStore}
+                                    />}
                                 />
 
                                 <Route
                                     path='reservation/*'
                                     element={
                                         <ReservationEdit reservationStore={this.store.reservationStore}
-                                                            roomStore={this.store.roomStore} />
+                                            roomStore={this.store.roomStore} />
                                     }
                                 />
 

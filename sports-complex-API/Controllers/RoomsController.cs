@@ -1,8 +1,11 @@
 ﻿// RoomController.cs
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Entities;
+using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Room.Create;
+using sports_complex_DOMAIN.Models.Room.Edit;
 
 [ApiController]
 [Route("api/rooms")]
@@ -35,19 +38,19 @@ public class RoomsController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public IActionResult UpdateRoom(int id, [FromBody] RoomCreateRequest roomCreateRequest)
+    public IActionResult UpdateRoom(int id, [FromBody] RoomEditRequest roomEditRequest)
     {
         var existingRoom = _dbContext.Rooms.Find(id);
         if (existingRoom == null)
         {
             return NotFound("Room not found");
         }
-        existingRoom.Name = roomCreateRequest.RoomName;
-        existingRoom.PictureUrl = roomCreateRequest.Picture;
-        existingRoom.Address = roomCreateRequest.Address;
-        existingRoom.MaxClients = roomCreateRequest.MaxClients;
-        existingRoom.PersonPrice = roomCreateRequest.HourlyRate;
-        existingRoom.Description = roomCreateRequest.Description;
+        existingRoom.Name = roomEditRequest.RoomName;
+        existingRoom.PictureUrl = roomEditRequest.Picture;
+        existingRoom.Address = roomEditRequest.Address;
+        existingRoom.MaxClients = roomEditRequest.MaxClients;
+        existingRoom.PersonPrice = roomEditRequest.HourlyRate;
+        existingRoom.Description = roomEditRequest.Description;
 
         _dbContext.SaveChanges();
         return Ok("Room updated successfully");
@@ -79,5 +82,23 @@ public class RoomsController : ControllerBase
             .ToList();
 
         return Ok(matchingRooms);
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult DeleteRoom(int id)
+    {
+        var room = _dbContext.Rooms.Find(id);
+        if (room == null)
+        {
+            return NotFound("Room not found");
+        }
+
+        _dbContext.Rooms.Remove(room);
+        _dbContext.SaveChanges();
+
+        return Ok(new Result
+        {
+            Message = "Room deleted successfully"
+        });
     }
 }

@@ -8,6 +8,7 @@ interface RoomFormProps {
   address: string;
   maxClients: number;
   hourlyRate: number;
+  activityId: number;
   description: string;
   isAccessible: boolean;
   isAccessibleToDisabled: boolean;
@@ -22,6 +23,7 @@ const RoomForm: React.FC<RoomFormProps> = ({
   address,
   maxClients,
   hourlyRate,
+  activityId,
   description,
   isAccessible,
   isAccessibleToDisabled,
@@ -36,6 +38,7 @@ const RoomForm: React.FC<RoomFormProps> = ({
       Address: address,
       MaxClients: maxClients,
       HourlyRate: hourlyRate,
+      ActivityId: activityId,
       Description: description,
       AdDisabled: isAccessibleToDisabled,
       IsAccesible: isAccessible,
@@ -58,10 +61,10 @@ const RoomForm: React.FC<RoomFormProps> = ({
         console.log('Room created successfully');
         onSubmit();
       } else {
-        console.error('Error creating room:', response.statusText);
+        console.error('Error creating room 61:', response.statusText);
       }
     } catch (error) {
-      console.error('Error creating room:');
+      console.error('Error creating room 64:', error);
     }
   };
 
@@ -100,7 +103,7 @@ const RoomForm: React.FC<RoomFormProps> = ({
       <Form.Group className="mb-3" controlId="formMaxClients">
         <Form.Label>Max Clients</Form.Label>
         <Form.Control
-          type="number"
+          type="int"
           placeholder="Enter max clients"
           value={maxClients}
           onChange={(e) => onChange("maxClients", Number(e.target.value))}
@@ -110,10 +113,20 @@ const RoomForm: React.FC<RoomFormProps> = ({
       <Form.Group className="mb-3" controlId="formHourlyRate">
         <Form.Label>Hourly Rate</Form.Label>
         <Form.Control
-          type="number"
+          type="int"
           placeholder="Enter hourly rate"
           value={hourlyRate}
           onChange={(e) => onChange("hourlyRate", Number(e.target.value))}
+        />
+      </Form.Group>
+
+      <Form.Group className="mb-3" controlId="activityId">
+        <Form.Label>ActivityId</Form.Label>
+        <Form.Control
+          type="int"
+          placeholder="Enter activity id"
+          value={activityId}
+          onChange={(e) => onChange("activityId", Number(e.target.value))}
         />
       </Form.Group>
 
@@ -133,15 +146,6 @@ const RoomForm: React.FC<RoomFormProps> = ({
           label="Is Accessible"
           checked={isAccessible}
           onChange={(e) => onChange("isAccessible", e.target.checked)}
-        />
-      </Form.Group>
-
-      <Form.Group className="mb-3" controlId="formIsAccessibleToDisabled">
-        <Form.Check
-          type="checkbox"
-          label="Is Accessible to Disabled"
-          checked={isAccessibleToDisabled}
-          onChange={(e) => onChange("isAccessibleToDisabled", e.target.checked)}
         />
       </Form.Group>
 

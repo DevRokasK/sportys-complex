@@ -1,9 +1,8 @@
-// EditRoom.tsx
 import React, { useEffect, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import axios from 'axios';
 
-import { RoomStore } from '../stores/RoomStore';
+import { RoomStore } from '../../stores/RoomStore';
 
 export interface EditRoomProps {
   store: RoomStore;
@@ -20,18 +19,20 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
   const [isAccessibleToDisabled, setIsAccessibleToDisabled] = useState<boolean>(false);
   const [isAdultOnly, setIsAdultOnly] = useState<boolean>(false);
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     // Load the selected room's information into the form when the component mounts
     const fetchRoomDetails = async () => {
-      if (!store.selectedRoom && store.selectedRoom.id) {
+      if (store.selectedRoom && store.selectedRoom.id) {
         try {
           const response = await axios.get(`https://localhost:8088/api/rooms/${store.selectedRoom.id}`);
           const roomDetails = response.data;
 
           setName(roomDetails.name);
           setPictureUrl(roomDetails.pictureURL);
-          setAddress(roomDetails.adress);
-          setMaxClients(roomDetails.peopleLimit);
+          setAddress(roomDetails.address);
+          setMaxClients(roomDetails.maxClients);
           setHourlyRate(roomDetails.pricePerPerson);
           setDescription(roomDetails.description);
           setIsAccessible(roomDetails.isAccesable);
@@ -39,30 +40,57 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
           setIsAdultOnly(roomDetails.isAdultOnly);
         } catch (error) {
           console.error('Error fetching room details:', error);
+          setError('Error fetching room details');
         }
       }
     };
 
     fetchRoomDetails();
-  }, [store.selectedRoom, store.selectedRoom.id]);
+  }, [store.selectedRoom]);
+
+  const updateRoomOnServer = async () => {
+    try {
+      if (store.selectedRoom) {
+        await axios.put(`https://localhost:8088/api/rooms/${store.selectedRoom.id}`, {
+          RoomName: name,
+          Picture: pictureUrl,
+          Address: address,
+          MaxClients: maxClients,
+          HourlyRate: hourlyRate,
+          Description: description,
+          isAccesable: isAccessible,
+          isAccesableToDisabled: isAccessibleToDisabled,
+          ForAdults: isAdultOnly,
+        });
+      }
+    } catch (error) {
+      console.error('Error updating room on the server:', error);
+      setError('Error updating room on the server');
+    }
+  };
 
   const saveChanges = async () => {
     if (store.selectedRoom) {
       store.selectedRoom.name = name;
-      store.selectedRoom.pictureURL = pictureUrl;
-      store.selectedRoom.adress = address;
-      store.selectedRoom.peopleLimit = maxClients;
-      store.selectedRoom.pricePerPerson = hourlyRate;
+      store.selectedRoom.pictureUrl = pictureUrl;
+      store.selectedRoom.address = address;
+      store.selectedRoom.maxClients = maxClients;
+      store.selectedRoom.personPrice = hourlyRate;
       store.selectedRoom.description = description;
       store.selectedRoom.isAccesable = isAccessible;
       store.selectedRoom.isAccesableToDisabled = isAccessibleToDisabled;
-      store.selectedRoom.isAdultOnly = isAdultOnly;
+      store.selectedRoom.forAdults = isAdultOnly;
 
-      // Save changes to the server
-      await store.saveRoom(store.selectedRoom);
+      try {
+        // Save changes to the server
+        await updateRoomOnServer();
 
-      // Redirect to the room details page after saving changes
-      window.location.href = `/page/rooms/${store.selectedRoom.id}`;
+        // Redirect to the room details page after saving changes
+        window.location.href = `/page/rooms/${store.selectedRoom.id}`;
+      } catch (error) {
+        console.error('Error saving room changes:', error);
+        setError('Error saving room changes');
+      }
     }
   };
 
@@ -71,6 +99,8 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
       <header>
         <h1>Edit Room</h1>
       </header>
+
+      {error && <p style={{ color: 'red' }}>{error}</p>}
 
       <Form>
         <Form.Group className="mb-3" controlId="formRoomName">
@@ -103,7 +133,7 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
           />
         </Form.Group>
 
-        <Form.Group className="mb-3" controlId="formMaxClients">
+        <Form.Group className="mb-3" controlId="formPeopleLimit">
           <Form.Label>Max Clients</Form.Label>
           <Form.Control
             type="number"

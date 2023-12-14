@@ -6,50 +6,59 @@ import { BaseItem } from './BaseItem';
 import { RoomActivity } from './RoomActivity';
 
 export interface IRoom {
+    adDisabled: boolean;
+    availability: boolean;
     id: number;
     name: string;
-    adress: string;
-    peopleLimit: number;
-    pricePerPerson: number;
+    address: string;
+    maxClients: number;
+    personPrice: number;
     description: string;
-    pictureURL: string;
-    isAccesable: boolean;
-    isAccesableToDisabled: boolean;
-    isAdultOnly: boolean;
+    pictureUrl: string;
+    forAdults: boolean;
+    reservedActivities: any[]; // TODO: Use ReservedActivity model
+    activities: RoomActivity[];
+    reports: any[]; // TODO: Use RoomReport model
 }
 
 export class Room extends BaseItem implements IRoom {
+    private rootStore: RootStore;
+
+    @observable public adDisabled: boolean;
+    @observable public availability: boolean;
     @observable public id: number;
     @observable public name: string;
-    @observable public adress: string;
-    @observable public peopleLimit: number;
-    @observable public pricePerPerson: number;
+    @observable public address: string;
+    @observable public maxClients: number;
+    @observable public personPrice: number;
     @observable public description: string;
-    @observable public pictureURL: string;
-    @observable public isAccesable: boolean;
-    @observable public isAccesableToDisabled: boolean;
-    @observable public isAdultOnly: boolean;
-    @observable public roomActivities: RoomActivity[] = [];
-
-    private rootStore: RootStore;
+    @observable public pictureUrl: string;
+    @observable public forAdults: boolean;
+    @observable public activities: RoomActivity[];
+    @observable public reservedActivities: any[]; // TODO: Use ReservedActivity model
+    @observable public reports: any[]; // TODO: Use RoomReport model
     @observable public reviewStore: ReviewStore;
-
     @observable public positive: number = 0;
     @observable public neutral: number = 0;
     @observable public negative: number = 0;
 
     public constructor(item: IRoom, rootStore: RootStore) {
         super();
+
+        this.adDisabled = item.adDisabled;
+        this.availability = item.availability;
         this.id = item.id;
         this.name = item.name;
-        this.adress = item.adress;
-        this.peopleLimit = item.peopleLimit;
-        this.pricePerPerson = item.pricePerPerson;
+        this.address = item.address;
+        this.maxClients = item.maxClients;
+        this.personPrice = item.personPrice;
         this.description = item.description;
-        this.pictureURL = item.pictureURL;
-        this.isAccesable = item.isAccesable;
-        this.isAccesableToDisabled = item.isAccesableToDisabled;
-        this.isAdultOnly = item.isAdultOnly;
+        this.pictureUrl = item.pictureUrl;
+        this.forAdults = item.forAdults;
+
+        this.reservedActivities = item.reservedActivities;
+        this.activities = item.activities;
+        this.reports = item.reports;
 
         this.rootStore = rootStore;
         this.reviewStore = new ReviewStore(this.rootStore, this.id);
