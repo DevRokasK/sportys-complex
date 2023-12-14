@@ -42,6 +42,8 @@ export class Room extends BaseItem implements IRoom {
     @observable public neutral: number = 0;
     @observable public negative: number = 0;
 
+    @observable public isRecommended: boolean = false;
+
     public constructor(item: IRoom, rootStore: RootStore) {
         super();
 
@@ -83,5 +85,10 @@ export class Room extends BaseItem implements IRoom {
         })
 
         this.endLoading();
+    }
+
+    @action
+    public setRecommended() {
+        this.isRecommended = true;
     }
 }

@@ -154,6 +154,21 @@ a:hover {
  * Rooms styles
  */
 
+#topCardRec {
+    margin: 16px 32px;
+    flex: 100%;
+    box-shadow: 10px 5px 5px #c3f73a;
+    border: #c3f73a 3px solid;
+    border-radius: 5px;
+}
+
+#secondCardRec {
+    margin: 16px 32px;
+    flex: 40%;
+    border: #c3f73a 2px solid;
+    border-radius: 5px;
+}
+
 #topCard {
     margin: 16px 32px;
     flex: 100%;

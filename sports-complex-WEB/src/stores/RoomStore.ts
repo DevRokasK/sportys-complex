@@ -3,6 +3,8 @@ import { BaseItem } from '../models/BaseItem';
 import { Room } from '../models/Room';
 import { RootStore } from './RootStore';
 import backendAxios from '../services/axios';
+import axios from 'axios';
+import Reservation from '../models/Reservation';
 
 export class RoomStore extends BaseItem {
     public rootStore: RootStore;
@@ -29,9 +31,13 @@ export class RoomStore extends BaseItem {
                         .map((r) => new Room(r, this.rootStore))
                         .sort((a, b) => (a.reviewStore.score > b.reviewStore.score) ? -1 : 1);
                 })
-                .catch(() => [])
-                .finally(() => this.endLoading());
+                .catch(() => []);
+
+            this.checkRecommendations();
+
+            this.endLoading();
         })
+
     }
 
     @action
@@ -70,6 +76,34 @@ export class RoomStore extends BaseItem {
             }
         } catch (error) {
             console.error('Error saving room changes:', error);
+        }
+    }
+
+    private async checkRecommendations() {
+        if (this.rootStore.authContextStore.isAuthenticated) {
+            let reservations: Reservation[]
+
+            let response = await axios.get(`https://localhost:8088/api/reservations/${this.rootStore.authContextStore.getUser.id}`);
+            if (response.status = 200) {
+                reservations = response.data.map((data: any) => new Reservation(data));
+            }
+
+            this.rooms.forEach(room => {
+                const index = reservations.findIndex(value => value.roomId === room.id);
+                if (index > -1) {
+                    room.setRecommended();
+                }
+            })
+
+            this.rooms.sort(this.compareObjects);
+        }
+    }
+
+    private compareObjects(a: Room, b: Room): number {
+        if (a.isRecommended === b.isRecommended) {
+            return b.reviewStore.score - a.reviewStore.score;
+        } else {
+            return b.isRecommended ? 1 : -1;
         }
     }
 }

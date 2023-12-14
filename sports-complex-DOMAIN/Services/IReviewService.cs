@@ -6,7 +6,7 @@ namespace sports_complex_DOMAIN.Services;
 
 public interface IReviewService
 {
-    Task<Result<Review>> CreateReviewAsync(Review review);
+    Task<Result<Review>> CreateReviewAsync(ReviewCreate review);
     Task<Result> DeleteReviewAsync(int id);
     Task<Result<Review[]>> GetReviewsAsync(int roomId);
 }

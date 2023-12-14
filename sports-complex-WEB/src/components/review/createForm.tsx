@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Col, Container, Form, Row } from 'react-bootstrap';
 import { FaCheck } from 'react-icons/fa';
 import { Menu, MenuItem } from 'react-pro-sidebar';
@@ -7,87 +7,110 @@ import { Review } from '../../models/Review';
 
 
 
-export interface IReviewListProps {
+export interface INewReviewFormProps {
     store: ReviewStore;
     onSubmit: () => void;
 }
 
-export class NewReviewForm extends React.Component<IReviewListProps> {
-    state = {
+export const NewReviewForm: React.FC<INewReviewFormProps> = ({ store, onSubmit }) => {
+    const [formData, setFormData] = useState({
         title: '',
         score: '',
         comment: '',
+    });
+
+    const [error, setError] = useState<string>('');
+
+    const _onSubmit = () => {
+        const { title, score, comment } = formData;
+
+        if (title.length === 0) {
+            setError('Title is missing');
+        } else if (+score <= 0 || +score > 10) {
+            setError('Incorrect score');
+        } else if (comment.length === 0) {
+            setError('Review is missing');
+        } else {
+            store.addReview({
+                id: Date.now(),
+                name: title,
+                score: parseInt(score, 10),
+                comment,
+                date: new Date(),
+            } as Review);
+
+            setFormData({ title: '', score: '', comment: '' });
+            setError('');
+
+            onSubmit();
+        }
     };
 
-    public render() {
-        return (
-            <div className="reviewContainer">
-                <Container>
+    return (
+        <div className="reviewContainer">
+            <Container>
+                {error && (
                     <Row>
-                        <Col xs={9}>
-                            <Form.Label>Review Title</Form.Label>
-                            <Form.Control
-                                type="text"
-                                placeholder="Enter the review title"
-                                value={this.state.title}
-                                onChange={(e) => this.setState({ title: e.target.value })}
-                            />
-                        </Col>
-                        <Col>
-                            <Form.Label>How would you rate your reservation?</Form.Label>
-                            <Form.Control
-                                type="text"
-                                placeholder="Enter your review score (1 to 10)"
-                                value={this.state.score}
-                                onChange={(e) => this.setState({ score: e.target.value })}
-                            />
+                        <Col xs={12}>
+                            <div className="alert alert-danger" role="alert">
+                                {error}
+                            </div>
                         </Col>
                     </Row>
+                )}
+                <Row>
+                    <Col xs={9}>
+                        <Form.Label>Review Title</Form.Label>
+                        <Form.Control
+                            type="text"
+                            placeholder="Enter the review title"
+                            value={formData.title}
+                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        />
+                    </Col>
+                    <Col xs={3}>
+                        <Form.Label>Rate Your Reservation</Form.Label>
+                        <Form.Control
+                            type="text"
+                            placeholder="Enter your review score (1 to 10)"
+                            value={formData.score}
+                            onChange={(e) => setFormData({ ...formData, score: e.target.value })}
+                        />
+                    </Col>
+                </Row>
+                <Row>
                     <Row>
                         <br />
                     </Row>
-                    <Row>
+                </Row>
+                <Row>
+                    <Col xs={12}>
                         <Form.Label>Review</Form.Label>
                         <Form.Control
                             as="textarea"
                             aria-label="With textarea"
                             placeholder="Enter your review"
-                            value={this.state.comment}
-                            onChange={(e) => this.setState({ comment: e.target.value })}
+                            value={formData.comment}
+                            onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
                         />
-                    </Row>
-                    <Row>
-                        <br />
-                    </Row>
-                    <Row>
+                    </Col>
+                </Row>
+                <Row>
+                    <br />
+                </Row>
+                <Row>
+                    <Col xs={12}>
                         <Menu>
-                            <MenuItem icon={<FaCheck />} onClick={this._onSubmit}>
+                            <MenuItem icon={<FaCheck />} onClick={_onSubmit}>
                                 Submit
                             </MenuItem>
                         </Menu>
-                    </Row>
-                    <Row>
-                        <br />
-                    </Row>
-                </Container>
-            </div>
-        );
-    }
-
-    private _onSubmit = () => {
-        const { title, score, comment } = this.state;
-
-        this.props.store.addReview({
-            id: Date.now(), // Assuming unique ID generation
-            name: title,
-            score: parseInt(score, 10), // Convert to integer
-            comment,
-            date: new Date(),
-        } as Review);
-
-        // Clear form and trigger the parent's onSubmit callback
-        this.setState({ title: '', score: '', comment: '' }, () => {
-            this.props.onSubmit();
-        });
-    }
-}
+                    </Col>
+                </Row>
+                <Row>
+                    <br />
+                </Row>
+            </Container>
+        </div>
+    );
+};

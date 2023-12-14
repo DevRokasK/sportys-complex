@@ -5,6 +5,7 @@ using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
+using sports_complex_DOMAIN.Models.Review;
 
 namespace sports_complex_SERVICES.Services;
 
@@ -37,14 +38,22 @@ public class ReviewService : IReviewService
         }
     }
 
-    public async Task<Result<Review>> CreateReviewAsync(Review review)
+    public async Task<Result<Review>> CreateReviewAsync(ReviewCreate review)
     {
         try
         {
-            await _context.Reviews.AddAsync(review);
+            var newReview = new Review();
+            newReview.Name = review.Name;
+            newReview.Score = review.Score;
+            newReview.Comment = review.Comment;
+            newReview.UserId = review.UserId;
+            newReview.RoomId = review.RoomId;
+            newReview.Date = DateTime.UtcNow;
+
+            await _context.Reviews.AddAsync(newReview);
             await _context.SaveChangesAsync();
 
-            return Result<Review>.Ok(review);
+            return Result<Review>.Ok(newReview);
         }
         catch (Exception exception)
         {

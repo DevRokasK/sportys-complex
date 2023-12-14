@@ -22,7 +22,7 @@ export class ReviewRaport extends React.Component<IReviewPaportProps> {
 
                 {!store.loading &&
                     <>
-                        {store.rooms.map((room, index) => {
+                        {store.rooms?.map((room, index) => {
                             room.countReviews();
                             return (
                                 <div key={index}>
@@ -30,7 +30,7 @@ export class ReviewRaport extends React.Component<IReviewPaportProps> {
                                         <h2 className="flexItemLarge">{room.name} reviews</h2>
                                         <DonutChart title={room.name} positive={room.positive} neutral={room.neutral} negative={room.negative} />
                                         <div className="flexItemLarge">
-                                            <ReviewList reviewStore={room.reviewStore} isAdmin={isAdmin} />
+                                            <ReviewList reviewStore={room.reviewStore} isAdmin={isAdmin} isRaport={true} />
                                         </div>
                                     </div>
                                 </div>);

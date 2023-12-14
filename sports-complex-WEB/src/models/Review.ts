@@ -8,6 +8,8 @@ export interface IReview {
     comment: string;
     score: number;
     date: Date;
+    userId: number;
+    roomId: number;
 }
 
 export class Review extends BaseItem implements IReview {
@@ -16,6 +18,9 @@ export class Review extends BaseItem implements IReview {
     @observable public comment: string;
     @observable public score: number;
     @observable public date: Date;
+    @observable public dateString: string;
+    @observable public userId: number;
+    @observable public roomId: number;
 
     public constructor(item: IReview) {
         super();
@@ -23,6 +28,9 @@ export class Review extends BaseItem implements IReview {
         this.name = item.name;
         this.comment = item.comment;
         this.score = item.score;
-        this.date = item.date;
+        this.date = new Date(item.date);
+        this.userId = item.userId;
+        this.roomId = item.roomId;
+        this.dateString = this.date.getFullYear() + "-" + this.date.getMonth() + "-" + this.date.getDay();
     }
 }
