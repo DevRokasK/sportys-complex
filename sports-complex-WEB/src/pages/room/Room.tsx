@@ -33,12 +33,12 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
   const room = store.selectedRoom;
 
   useEffect(() => {
-    console.log("Room info:", room);
+    //console.log("Room info:", room);
     if (room) {
-      console.log("Score:", room.reviewStore.score);
-      console.log("Num reviews:", room.reviewStore.reviews.length);
-      console.log("People limit:", room.maxClients);
-      console.log("Price per person:", room.personPrice);
+      //console.log("Score:", room.reviewStore.score);
+      //console.log("Num reviews:", room.reviewStore.reviews.length);
+      //console.log("People limit:", room.maxClients);
+      //console.log("Price per person:", room.personPrice);
       setScore(parseFloat(room.reviewStore.score.toPrecision(2)));
       setNumReviews(room.reviewStore.reviews.length);
     }
@@ -88,7 +88,7 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
 
           <div className="container">
             <h2>{numReviews} Reviews</h2>
-            <ReviewList reviewStore={room.reviewStore} isAdmin={isAdmin} />
+            <ReviewList reviewStore={room.reviewStore} isAdmin={isAdmin} isRaport={false} />
           </div>
         </>
       )}

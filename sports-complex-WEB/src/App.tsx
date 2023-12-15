@@ -60,14 +60,17 @@ class App extends Component {
 
                                 <Route
                                     path='rooms/*'
-                                    element={<Rooms store={this.store.roomStore} />}
+                                    element={<Rooms
+                                        store={this.store.roomStore}
+                                    />
+                                    }
                                 />
 
                                 <Route
                                     path='room/*'
                                     element={<RoomInfo
                                         store={this.store.roomStore}
-                                        isAdmin={this.store.authContextStore.isAdmin}
+                                        isAdmin={this.store.authContextStore.isAdmin ? this.store.authContextStore.isAdmin : false}
                                     />}
                                 />
 
@@ -120,7 +123,7 @@ class App extends Component {
                                     path='reviews/*'
                                     element={<ReviewRaport
                                         store={this.store.roomStore}
-                                        isAdmin={this.store.authContextStore.isAdmin}
+                                        isAdmin={this.store.authContextStore.isAdmin ? this.store.authContextStore.isAdmin : false}
                                     />}
                                 />
 

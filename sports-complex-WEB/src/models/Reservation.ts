@@ -34,8 +34,8 @@ class Reservation extends BaseItem implements IReservation {
         super();
         this.id = data.id;
         this.name = data.name;
-        this.start = data.start;
-        this.end = data.end;
+        this.start = new Date(data.start);
+        this.end = new Date(data.end);
         this.personCount = data.personCount;
         this.price = data.price;
         this.statusId = data.statusId;

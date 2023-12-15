@@ -14,6 +14,8 @@ const Rooms = ({ store }: IRoomsProps) => {
     store.init();
   }, [store]);
 
+  const isRegistered = store.rootStore.authContextStore.isAuthenticated;
+
   return (
     <>
       <header>
@@ -32,28 +34,35 @@ const Rooms = ({ store }: IRoomsProps) => {
         </div>
       ) : (
         <div className="flexContainer">
-          {store.rooms && store.rooms.length > 0 ? (
-            store.rooms.map((room, index) => (
-              <RoomCard
-                key={room.id}
-                type={
-                  index === 0
-                    ? "topCard"
-                    : index === 1 || index === 2
-                    ? "secondCard"
-                    : "card"
-                }
-                index={index}
-                store={store}
-                room={room}
-              />
-            ))
-          ) : (
-            <p>
-              No rooms available.{" "}
-              <Link to="/page/new-room">Create a new room?</Link>
-            </p>
-          )}
+          {isRegistered ?
+            <>
+              {store.rooms?.map((room, index) => (
+                <RoomCard
+                  type={
+                    index === 0
+                      ? "topCardRec"
+                      : index === 1 || index === 2
+                        ? "secondCardRec"
+                        : "card"
+                  }
+                  index={index}
+                  store={store}
+                  room={room}
+                />
+              ))}
+            </>
+            :
+            <>
+              {store.rooms?.map((room, index) => (
+                <RoomCard
+                  type={"secondCard"}
+                  index={index}
+                  store={store}
+                  room={room}
+                />
+              ))}
+            </>
+          }
         </div>
       )}
     </>

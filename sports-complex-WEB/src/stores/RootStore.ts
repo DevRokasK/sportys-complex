@@ -1,6 +1,6 @@
 import { makeObservable, observable } from 'mobx';
 
-import { AuthContextStore, IAuthContext as IAuthContextStore } from './AuthContextStore';
+import { AuthContextStore, IAuthContextStore } from './AuthContextStore';
 import ConfigurationStore, { IConfigurationStore } from './ConfigurationStore';
 import { ReservationStore } from './ReservationStore';
 import { RoomStore } from './RoomStore';

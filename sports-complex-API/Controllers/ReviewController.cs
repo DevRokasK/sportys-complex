@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
+using sports_complex_DOMAIN.Models.Review;
 using sports_complex_DOMAIN.Services;
 using sports_complex_SERVICES.Services;
 
@@ -40,7 +41,7 @@ namespace sports_complex_API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAsync([FromBody] Review review)
+        public async Task<IActionResult> CreateAsync([FromBody] ReviewCreate review)
         {
             var creationResult = await _reviewService.CreateReviewAsync(review);
 

@@ -582,8 +582,8 @@ namespace sports_complex_DOMAIN.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "b93ca1b4-044b-4f83-a49d-bf0d73d66e52",
-                            DateBirth = new DateTime(1993, 12, 20, 0, 0, 0, 0, DateTimeKind.Local),
+                            ConcurrencyStamp = "5ae4c5c8-a740-471a-aa7d-1fcdec7d9c35",
+                            DateBirth = new DateTime(1993, 12, 21, 0, 0, 0, 0, DateTimeKind.Local),
                             Email = "admin@sportscontext.com",
                             EmailConfirmed = true,
                             FirstName = "Sports",
@@ -594,7 +594,7 @@ namespace sports_complex_DOMAIN.Migrations
                             PasswordHash = "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==",
                             PhoneNumber = "0000000000",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "875ad9f1-dd48-4a81-9b7b-2c26366e2af7",
+                            SecurityStamp = "e6b3270b-5fee-4285-8326-5195d3c3932f",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
                         });
