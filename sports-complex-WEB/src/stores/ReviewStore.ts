@@ -107,10 +107,9 @@ export class ReviewStore extends BaseItem {
     }
 
     private checkDate(dateToCheck: Date) {
-        const date = new Date(dateToCheck);
         const now = new Date();
 
-        const timeDifference = now.getTime() - date.getTime();
+        const timeDifference = now.getTime() - dateToCheck.getTime();
         const daysDifference = timeDifference / (1000 * 3600 * 24);
 
         return daysDifference <= 7;

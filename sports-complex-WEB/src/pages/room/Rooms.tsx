@@ -55,13 +55,7 @@ const Rooms = ({ store }: IRoomsProps) => {
             <>
               {store.rooms?.map((room, index) => (
                 <RoomCard
-                  type={
-                    index === 0
-                      ? "topCard"
-                      : index === 1 || index === 2
-                        ? "secondCard"
-                        : "card"
-                  }
+                  type={"secondCard"}
                   index={index}
                   store={store}
                   room={room}

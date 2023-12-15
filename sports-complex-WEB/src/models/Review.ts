@@ -31,6 +31,6 @@ export class Review extends BaseItem implements IReview {
         this.date = new Date(item.date);
         this.userId = item.userId;
         this.roomId = item.roomId;
-        this.dateString = this.date.getFullYear() + "-" + this.date.getMonth() + "-" + this.date.getDay();
+        this.dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + "-" + this.date.getDate();
     }
 }
