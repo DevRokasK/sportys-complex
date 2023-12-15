@@ -6,6 +6,7 @@ using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Room.Create;
 using sports_complex_DOMAIN.Models.Room.Edit;
+using sports_complex_DOMAIN.Models.Room.View;
 
 [ApiController]
 [Route("api/rooms")]
@@ -23,11 +24,11 @@ public class RoomsController : ControllerBase
     {
         var newRoom = new Room
         {
-            Name = roomCreateRequest.RoomName,
-            PictureUrl = roomCreateRequest.Picture,
+            Name = roomCreateRequest.Name,
+            PictureUrl = roomCreateRequest.PictureUrl,
             Address = roomCreateRequest.Address,
             MaxClients = roomCreateRequest.MaxClients,
-            PersonPrice = roomCreateRequest.HourlyRate,
+            PersonPrice = roomCreateRequest.PersonPrice,
             Description = roomCreateRequest.Description
         };
 
@@ -64,14 +65,21 @@ public class RoomsController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetRoomById(int id)
+    public IActionResult GetRoomById(int id, [FromBody] RoomViewRequest roomViewRequest)
     {
-        var room = _dbContext.Rooms.Find(id);
-        if (room == null)
+
+        var existingRoom = _dbContext.Rooms.Find(id);
+        existingRoom.Name = roomViewRequest.RoomName;
+        existingRoom.PictureUrl = roomViewRequest.Picture;
+        existingRoom.Address = roomViewRequest.Address;
+        existingRoom.MaxClients = roomViewRequest.MaxClients;
+        existingRoom.PersonPrice = roomViewRequest.HourlyRate;
+        existingRoom.Description = roomViewRequest.Description;
+        if (existingRoom == null)
         {
             return NotFound("Room not found");
         }
-        return Ok(room);
+        return Ok(existingRoom);
     }
 
     [HttpGet("search")]

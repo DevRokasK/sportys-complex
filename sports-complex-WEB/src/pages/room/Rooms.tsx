@@ -12,7 +12,7 @@ interface IRoomsProps {
 const Rooms = ({ store }: IRoomsProps) => {
   useEffect(() => {
     store.init();
-  }, []);
+  }, [store]);
 
   return (
     <>
@@ -32,20 +32,28 @@ const Rooms = ({ store }: IRoomsProps) => {
         </div>
       ) : (
         <div className="flexContainer">
-          {store.rooms?.map((room, index) => (
-            <RoomCard
-              type={
-                index === 0
-                  ? "topCard"
-                  : index === 1 || index === 2
-                  ? "secondCard"
-                  : "card"
-              }
-              index={index}
-              store={store}
-              room={room}
-            />
-          ))}
+          {store.rooms && store.rooms.length > 0 ? (
+            store.rooms.map((room, index) => (
+              <RoomCard
+                key={room.id}
+                type={
+                  index === 0
+                    ? "topCard"
+                    : index === 1 || index === 2
+                    ? "secondCard"
+                    : "card"
+                }
+                index={index}
+                store={store}
+                room={room}
+              />
+            ))
+          ) : (
+            <p>
+              No rooms available.{" "}
+              <Link to="/page/new-room">Create a new room?</Link>
+            </p>
+          )}
         </div>
       )}
     </>

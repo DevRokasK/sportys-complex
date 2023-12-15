@@ -1,15 +1,15 @@
-import React from 'react';
+import axios from 'axios';
+import React, { useState } from 'react';
 import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 
-import { TimeList } from '../components/reservation_subsystem/timeList';
-import { RoomStore } from '../stores/RoomStore';
-import axios from 'axios'
-import { useState } from 'react'
 import { Checkbox, FormControlLabel } from '@mui/material';
-import { Room } from '../models/Room';
+
+import { TimeList } from '../components/reservation_subsystem/timeList';
 import Reservation from '../models/Reservation';
-import { ReservationStore } from '../stores/ReservationStore';
+import { Room } from '../models/room/Room';
 import { IAuthContextStore } from '../stores/AuthContextStore';
+import { ReservationStore } from '../stores/ReservationStore';
+import { RoomStore } from '../stores/RoomStore';
 
 export interface IRoomsProps {
     roomStore: RoomStore;

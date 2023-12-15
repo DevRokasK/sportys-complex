@@ -7,7 +7,7 @@ import { ImBin } from 'react-icons/im';
 import { Menu, MenuItem } from 'react-pro-sidebar';
 import { Link } from 'react-router-dom';
 
-import { Room } from '../../models/Room';
+import { Room } from '../../models/room/Room';
 import RoomStore from '../../stores/RoomStore';
 
 type RoomCardProperties = {
@@ -36,6 +36,7 @@ const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
 
         store.rooms.splice(confirmDeleteIndex, 1);
         setConfirmDeleteIndex(null);
+        window.location.reload();
       } catch (error) {
         console.error("Error deleting room:", error);
       }
@@ -71,8 +72,6 @@ const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
         <div className="card-body">
           <h5 className="card-title">{room.name}</h5>
           <p className="card-text">{room.description}</p>
-          <p className="card-text">{room.personPrice}</p>
-          <p className="card-text">{room.maxClients}</p>
           <p className="card-text">
             Score: {room.reviewStore.score.toPrecision(2)}
           </p>

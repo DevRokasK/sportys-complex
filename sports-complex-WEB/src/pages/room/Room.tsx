@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+
 import { ReviewList } from '../../components/review/reviewList';
 import { RoomStore } from '../../stores/RoomStore';
 
@@ -17,13 +18,16 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
   const fetchRoomData = async () => {
     try {
       await store.getRoomDetailsById(id);
+      console.log("Room details:", store.selectedRoom);
     } catch (error) {
       console.error('Error fetching room details:', error);
     }
   };
 
   useEffect(() => {
+    console.log("Room info:", room);
     fetchRoomData();
+    console.log("Fetching room data...");
   }, [id, store]);
 
   const room = store.selectedRoom;
@@ -39,6 +43,17 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
       setNumReviews(room.reviewStore.reviews.length);
     }
   }, [room]);
+
+  /*
+  useEffect(() => {
+    console.log("Room info:", room);
+    // Užtikrina, kad palikus kambario informacijos puslapį selectedRoom būtų nustatomas į null
+    return () => {
+      console.log("Unmounting RoomInfo component");
+      store.selectRoom(null);
+    };
+  }, [room, store]);
+  */
 
 
   return (
@@ -80,4 +95,6 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
 
     </>
   );
+
+  
 };

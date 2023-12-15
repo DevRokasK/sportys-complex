@@ -12,7 +12,7 @@ namespace sports_complex_DOMAIN.Entities
     {
         [Key]
         public int Id { get; set; }
-        public string Active { get; set; }
+        public bool Active { get; set; }
         public bool Trainer { get; set; }
         public string ProvidedEquipment { get; set; }
         public string Description { get; set; }
@@ -21,9 +21,9 @@ namespace sports_complex_DOMAIN.Entities
         public Activity Activity { get; set; }
         public int ActivityId { get; set; }
 
-        [ForeignKey("RoomId")]
+       /* [ForeignKey("RoomId")]
         public Room Room { get; set; }
-        public int RoomId { get; set; }
+        public int RoomId { get; set; }*/
     }
 
 }

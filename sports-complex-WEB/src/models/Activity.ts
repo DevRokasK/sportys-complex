@@ -1,23 +1,27 @@
+import { observable } from 'mobx';
+
 import { BaseItem } from './BaseItem';
 
-export interface IActivity {
-    id: number;
-    name: string;
-    recommendedPeopleNumber: number;
-    description: string;
+interface IActivity {
+  id: number;
+  name: string;
+  recommendedClients: number;
+  description: string;
 }
 
-export class Activity extends BaseItem implements IActivity {
-    @observable public id: number;
-    @observable public name: string;
-    @observable public recommendedPeopleNumber: number;
-    @observable public description: string;
+class Activity extends BaseItem implements IActivity {
+  @observable public id: number;
+  @observable public name: string;
+  @observable public recommendedClients: number;
+  @observable public description: string;
 
-    public constructor(item: IActivity) {
-        super();
-        this.id = item.id;
-        this.name = item.name;
-        this.recommendedPeopleNumber = item.recommendedPeopleNumber;
-        this.description = item.description;
-    }
+  public constructor(data: any) {
+    super();
+    this.id = data.id;
+    this.name = data.name;
+    this.recommendedClients = data.recomendedPersonCount;
+    this.description = data.description;
+  }
 }
+export { Activity };
+export default Activity;

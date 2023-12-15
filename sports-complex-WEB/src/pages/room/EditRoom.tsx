@@ -1,10 +1,12 @@
+// EditRoom.tsx
+
+import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
-import axios from 'axios';
 
 import { RoomStore } from '../../stores/RoomStore';
 
-export interface EditRoomProps {
+interface EditRoomProps {
   store: RoomStore;
 }
 
@@ -15,37 +17,20 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
   const [maxClients, setMaxClients] = useState<number>(0);
   const [hourlyRate, setHourlyRate] = useState<number>(0);
   const [description, setDescription] = useState<string>("");
-  const [isAccessible, setIsAccessible] = useState<boolean>(false);
-  const [isAccessibleToDisabled, setIsAccessibleToDisabled] = useState<boolean>(false);
   const [isAdultOnly, setIsAdultOnly] = useState<boolean>(false);
 
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Load the selected room's information into the form when the component mounts
-    const fetchRoomDetails = async () => {
-      if (store.selectedRoom && store.selectedRoom.id) {
-        try {
-          const response = await axios.get(`https://localhost:8088/api/rooms/${store.selectedRoom.id}`);
-          const roomDetails = response.data;
-
-          setName(roomDetails.name);
-          setPictureUrl(roomDetails.pictureURL);
-          setAddress(roomDetails.address);
-          setMaxClients(roomDetails.maxClients);
-          setHourlyRate(roomDetails.pricePerPerson);
-          setDescription(roomDetails.description);
-          setIsAccessible(roomDetails.isAccesable);
-          setIsAccessibleToDisabled(roomDetails.isAccesableToDisabled);
-          setIsAdultOnly(roomDetails.isAdultOnly);
-        } catch (error) {
-          console.error('Error fetching room details:', error);
-          setError('Error fetching room details');
-        }
-      }
-    };
-
-    fetchRoomDetails();
+    if (store.selectedRoom) {
+      setName(store.selectedRoom.name);
+      setPictureUrl(store.selectedRoom.pictureUrl);
+      setAddress(store.selectedRoom.address);
+      setMaxClients(store.selectedRoom.maxClients);
+      setHourlyRate(store.selectedRoom.personPrice);
+      setDescription(store.selectedRoom.description);
+      setIsAdultOnly(store.selectedRoom.forAdults);
+    }
   }, [store.selectedRoom]);
 
   const updateRoomOnServer = async () => {
@@ -58,8 +43,6 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
           MaxClients: maxClients,
           HourlyRate: hourlyRate,
           Description: description,
-          isAccesable: isAccessible,
-          isAccesableToDisabled: isAccessibleToDisabled,
           ForAdults: isAdultOnly,
         });
       }
@@ -77,13 +60,24 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
       store.selectedRoom.maxClients = maxClients;
       store.selectedRoom.personPrice = hourlyRate;
       store.selectedRoom.description = description;
-      store.selectedRoom.isAccesable = isAccessible;
-      store.selectedRoom.isAccesableToDisabled = isAccessibleToDisabled;
       store.selectedRoom.forAdults = isAdultOnly;
 
       try {
         // Save changes to the server
-        await updateRoomOnServer();
+        await axios.put(`https://localhost:8088/api/rooms/${store.selectedRoom.id}`, {
+          RoomName: name,
+          Picture: pictureUrl,
+          Address: address,
+          MaxClients: maxClients,
+          HourlyRate: hourlyRate,
+          Description: description,
+          ForAdults: isAdultOnly,
+        }, {
+          headers: {
+            'Content-Type': 'application/json', // Specify the correct content type
+          },
+        });
+
 
         // Redirect to the room details page after saving changes
         window.location.href = `/page/rooms/${store.selectedRoom.id}`;
@@ -163,23 +157,6 @@ export const EditRoom: React.FC<EditRoomProps> = ({ store }) => {
           />
         </Form.Group>
 
-        <Form.Group className="mb-3" controlId="formIsAccessible">
-          <Form.Check
-            type="checkbox"
-            label="Is Accessible"
-            checked={isAccessible}
-            onChange={(e) => setIsAccessible(e.target.checked)}
-          />
-        </Form.Group>
-
-        <Form.Group className="mb-3" controlId="formIsAccessibleToDisabled">
-          <Form.Check
-            type="checkbox"
-            label="Is Accessible to Disabled"
-            checked={isAccessibleToDisabled}
-            onChange={(e) => setIsAccessibleToDisabled(e.target.checked)}
-          />
-        </Form.Group>
 
         <Form.Group className="mb-3" controlId="formIsAdultOnly">
           <Form.Check
