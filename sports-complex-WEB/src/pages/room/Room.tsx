@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { Divider } from '@fluentui/react-components';
 
-import { ReviewList } from '../../components/review/reviewList';
+import ReviewList from '../../components/review/reviewList';
 import { Room } from '../../models/room/Room';
 import { IConfigurationStore } from '../../stores/ConfigurationStore';
 import RoomStore from '../../stores/RoomStore';
@@ -76,7 +76,7 @@ const RoomView = ({ configurationStore, isAdmin, roomStore }: RoomProperties) =>
             <h5 className="flexItemLarge">{room.name}</h5>
 
             <p className="flexItemLarge">{room.description}</p>
-            <p className="flexItemLarge">⭐ <strong>Review score:</strong> {room.reviewStore.score ? `⌞${room.reviewStore.score}⌝` : 'None yet :('}</p>
+            <p className="flexItemLarge">⭐ <strong>Review score:</strong> {room.reviewStore.score ? `⌞${room.reviewStore.scoreFixed}⌝` : 'None yet :('}</p>
             <p className="flexItemLarge">🛣️ <strong>Address:</strong> {room.address}</p>
 
             <Divider />
@@ -108,7 +108,7 @@ const RoomView = ({ configurationStore, isAdmin, roomStore }: RoomProperties) =>
           </div>
 
           <div className="container">
-            <h2>{room.reviews.length} reviews given</h2>
+            <h2>{room.reviewStore.reviews.length} reviews given</h2>
 
             <ReviewList reviewStore={room.reviewStore} isAdmin={isAdmin} isRaport={false} />
           </div>

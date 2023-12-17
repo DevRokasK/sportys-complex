@@ -1,13 +1,14 @@
 import { observer } from 'mobx-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import RoomForm, { RoomFormProperties } from '../../components/room/RoomForm';
 import Result from '../../models/Result';
+import { IRoom } from '../../models/room/Room';
 import RoomEditRequest from '../../models/room/RoomEditRequest';
 import { RoomStore } from '../../stores/RoomStore';
 
-const resolveFormProperties = (setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomEditRequest> => {
+const resolveFormProperties = (room: IRoom, setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomEditRequest> => {
   return {
     onSubmit: async (request, clearForm) => {
       const result = await store.create(request);
@@ -20,6 +21,7 @@ const resolveFormProperties = (setResult: (result: Result) => void, store: RoomS
 
       setResult(result);
     },
+    room: room,
     store: store,
     valuesMapper: (values) => ({
       ...values,
@@ -33,6 +35,26 @@ type RoomEditProperties = {
 };
 
 const RoomEdit = ({ store }: RoomEditProperties) => {
+  const [room, setRoom] = useState<IRoom | undefined>();
+  const url = window.location.pathname.split('/');
+  const id = +url[url.length - 1];
+
+  const fetchRoomData = async () => {
+    await store.getRoomById(id)
+      .then((result) => {
+        if (result) {
+          setRoom(result);
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  useEffect(() => {
+    fetchRoomData();
+  }, [id, store]);
+
   const navigate = useNavigate();
   const [result, setResult] = useState<Result>(undefined);
 
@@ -66,7 +88,7 @@ const RoomEdit = ({ store }: RoomEditProperties) => {
       )}
 
       <div className='mt-3'>
-        <RoomForm {...resolveFormProperties(setResult, store)} />
+        <RoomForm {...resolveFormProperties(room, setResult, store)} />
       </div>
     </>
   );

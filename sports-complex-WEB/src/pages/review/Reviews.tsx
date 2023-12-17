@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { DonutChart } from '../../components/page-content/donutChart';
-import { ReviewList } from '../../components/review/reviewList';
+import ReviewList from '../../components/review/reviewList';
 import { RoomStore } from '../../stores/RoomStore';
 
 export interface IReviewPaportProps {
