@@ -56,7 +56,7 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
           <h5 className="card-title">{room.name}</h5>
           <p className="card-text">{room.description}</p>
           <p className="card-text">
-            Score: {room.reviewStore.score.toPrecision(2)}
+            Reviewed by ⌞ {isNaN(room.reviewStore.score) ? '?' : room.reviewStore.score.toPrecision(2) + ' ⭐'} ⌝
           </p>
 
           <div>
@@ -65,30 +65,35 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
                 icon={<FaInfoCircle />}
                 component={<Link to={`/page/room/${room.id}`} />}
               >
-                More Information
+                More information
               </MenuItem>
 
-              <MenuItem
-                className="action-button"
-                onClick={() => setShowDelete(true)}
-                icon={<ImBin />}
-              >
-                Remove
-              </MenuItem>
+              {store.rootStore.authContextStore.isAdmin && (
+                <>
 
-              <MenuItem
-                icon={<FaEdit />}
-                component={<Link to={`/page/edit-room/${room.id}`} />}
-              >
-                Edit
-              </MenuItem>
+                  <MenuItem
+                    icon={<HiDocumentReport />}
+                    onClick={() => setShowReportGeneration(true)}
+                  >
+                    Generate report
+                  </MenuItem>
 
-              <MenuItem
-                icon={<HiDocumentReport />}
-                onClick={() => setShowReportGeneration(true)}
-              >
-                Generate report
-              </MenuItem>
+                  <MenuItem
+                    icon={<FaEdit />}
+                    component={<Link to={`/page/edit-room/${room.id}`} />}
+                  >
+                    Edit
+                  </MenuItem>
+
+                  <MenuItem
+                    className="action-button"
+                    onClick={() => setShowDelete(true)}
+                    icon={<ImBin />}
+                  >
+                    Delete
+                  </MenuItem>
+                </>
+              )}
             </Menu>
           </div>
         </div>

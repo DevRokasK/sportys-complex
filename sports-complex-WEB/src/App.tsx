@@ -73,15 +73,19 @@ class App extends Component {
                                     />}
                                 />
 
-                                <Route
-                                    path='edit-room/*'
-                                    element={<EditRoom store={this.store.roomStore} />}
-                                />
+                                {this.store.authContextStore.isAdmin && (
+                                    <>
+                                        <Route
+                                            path='edit-room/*'
+                                            element={<EditRoom store={this.store.roomStore} />}
+                                        />
 
-                                <Route
-                                    path='new-room/*'
-                                    element={<NewRoom store={this.store.roomStore} />}
-                                />
+                                        <Route
+                                            path='new-room/*'
+                                            element={<NewRoom store={this.store.roomStore} />}
+                                        />
+                                    </>
+                                )}
 
                                 <Route
                                     path='reservations_all/*'
