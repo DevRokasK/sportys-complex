@@ -21,12 +21,14 @@ export class CreateReservation extends React.Component<IRoomsProps>{
     private roomStore: RoomStore;
     private reservationStore: ReservationStore;
     private selected : boolean[];
+    private selectedCount: number;
     state = {
         name: "",
         count: "",
         request: "",
         date: "",
-        room: "1",
+        price: 0,
+        room: "",
         user: "",
         isLoading: true,
         isDisabled: false,
@@ -40,6 +42,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         this.roomStore = props.roomStore;
         this.reservationStore = props.reservationStore;
         this.selected = [false, false, false, false, false, false, false]
+        this.selectedCount = 0;
         this.setup()
     }
 
@@ -50,7 +53,6 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         this.setState({date: new Date().toISOString().substring(0, 10)});
         this.setState({room: this.roomStore.rooms[0].id.toString()});
         this.setState({user: this.props.authContextStore.getUser.id.toString()});
-        console.log(this.state["user"])
         this.setState({isLoading: false})
     }
 
@@ -84,6 +86,10 @@ export class CreateReservation extends React.Component<IRoomsProps>{
     
     handleInput = (e: { target: { name: any; value: any; }; }) => {
         this.setState({ [e.target.name]: e.target.value })
+        if(e.target.name == "count"){
+            let newPrice = this.selectedCount * this.roomStore.rooms.find(r => r.id == Number(this.state["room"])).personPrice * Number(e.target.value)
+            this.setState({price: newPrice})
+        }
     }
 
     handleDateChange = (e: { target: { name: any; value: any; }; }) => {
@@ -96,10 +102,21 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         this.setState({loading: true})
         this.setState({ [e.target.name]: e.target.value })
         this.reloadTimes(Number(e.target.value), new Date(this.state["date"]))
+        let newPrice = this.selectedCount * this.roomStore.rooms.find(r => r.id == Number(e.target.value)).personPrice * Number(this.state["count"])
+        this.setState({price: newPrice})
     }
 
     handleSelectInput = (e) => {
         this.selected[Number(e.target.name)] = e.target.checked;
+        
+        if(e.target.checked) {
+            this.selectedCount = this.selectedCount + 1;
+        }
+        else {
+            this.selectedCount = this.selectedCount - 1;
+        }
+        let newPrice = this.selectedCount * this.roomStore.rooms.find(r => r.id == Number(this.state["room"])).personPrice * Number(this.state["count"])
+        this.setState({price: newPrice})
     }
 
     public render(){
@@ -199,6 +216,11 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                         <Button variant="primary" size="lg" disabled={this.state["isDisabled"]} onClick={this.onSubmit}>
                             Create
                         </Button>
+                    </Row>
+                    <Row>
+                        <Col>
+                            <h3>Price: {this.state["price"]} eur.</h3>
+                        </Col>
                     </Row>
                 </Container>
                 )}
