@@ -65,7 +65,7 @@ export class RoomStore extends BaseItem {
         try {
             await backendAxios.post("https://localhost:8088/api/rooms", room);
         } catch (error) {
-            console.error("Error saving room changes:", error);
+            console.error("Error creating room:", error);
 
             return resultOfError(error);
         }
@@ -77,6 +77,17 @@ export class RoomStore extends BaseItem {
             await backendAxios.delete(`https://localhost:8088/api/rooms/${room.id}`);
         } catch (error) {
             console.error("Error removing room:", error);
+
+            return resultOfError(error);
+        }
+    }
+
+    @action
+    public async edit(room: IRoom): Promise<void | Result> {
+        try {
+            await backendAxios.put(`https://localhost:8088/api/rooms/${room.id}`, room);
+        } catch (error) {
+            console.error("Error updating room:", error);
 
             return resultOfError(error);
         }

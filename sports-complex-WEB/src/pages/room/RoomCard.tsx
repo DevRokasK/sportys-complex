@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react';
 import { useEffect, useState } from 'react';
-import { Button, Modal } from 'react-bootstrap';
+import { Modal } from 'react-bootstrap';
 import { FaEdit, FaInfoCircle } from 'react-icons/fa';
 import { HiDocumentReport } from 'react-icons/hi';
 import { ImBin } from 'react-icons/im';
@@ -106,14 +106,14 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
             <p>Are you sure you want to delete this room?</p>
           </Modal.Body>
 
-          <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowDelete(false)}>
-              No
-            </Button>
+          <Modal.Footer className='w-100'>
+            <button className='bg-accent-primary-hoverable p-1 rounded-1 w-25' onClick={() => setShowDelete(false)}>
+              Cancel
+            </button>
 
-            <Button variant="primary" onClick={handleDelete}>
-              Yes
-            </Button>
+            <button className='bg-accent-primary-hoverable p-1 rounded-1 w-25' onClick={handleDelete}>
+              Delete
+            </button>
           </Modal.Footer>
         </Modal>
       )}
@@ -139,22 +139,20 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
             </div>
           </Modal.Body>
 
-          <Modal.Footer>
-            <Button
-              className="report-button"
-              variant="secondary"
+          <Modal.Footer className='w-100'>
+            <button
+              className='bg-accent-primary-hoverable p-1 rounded-1 w-25'
               onClick={() => setShowReportGeneration(false)}
             >
               Close
-            </Button>
+            </button>
 
-            <Button
-              className="report-button"
-              variant="primary"
+            <button
+              className='bg-accent-primary-hoverable p-1 rounded-1 w-50'
               onClick={downloadReport}
             >
-              Save as PDF
-            </Button>
+              Download Report
+            </button>
           </Modal.Footer>
         </Modal>
       )}
