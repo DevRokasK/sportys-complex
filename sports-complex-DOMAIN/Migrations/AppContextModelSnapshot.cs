@@ -175,7 +175,7 @@ namespace sports_complex_DOMAIN.Migrations
                         new
                         {
                             Id = 2,
-                            Description = "Volleyball - a team sport in which two teams of six players are separated by a net.Each team tries to score points by grounding a ball on the other team's court under organized rules.",
+                            Description = "Volleyball - a team sport in which two teams of six players are separated by a net. Each team tries to score points by grounding a ball on the other team's court under organized rules.",
                             Name = "Volleyball",
                             RecommendedClients = 6
                         },
@@ -510,6 +510,9 @@ namespace sports_complex_DOMAIN.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Active")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ActivityId")
                         .HasColumnType("INTEGER");
 
@@ -659,7 +662,7 @@ namespace sports_complex_DOMAIN.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d79a1049-3e93-42b4-b622-31588b66522d",
+                            ConcurrencyStamp = "c092881c-9b57-447c-9b8d-3278a3a019a6",
                             DateBirth = new DateTime(1993, 12, 24, 0, 0, 0, 0, DateTimeKind.Local),
                             Email = "admin@sportscontext.com",
                             EmailConfirmed = true,
@@ -671,7 +674,7 @@ namespace sports_complex_DOMAIN.Migrations
                             PasswordHash = "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==",
                             PhoneNumber = "0000000000",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "6eead904-6988-4cb7-9671-2c0a06de0ea7",
+                            SecurityStamp = "5c71d4a9-28cb-42d7-b87b-f147d7956b34",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
                         });

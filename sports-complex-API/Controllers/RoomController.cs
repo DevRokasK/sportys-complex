@@ -40,6 +40,7 @@ public class RoomController : ControllerBase
         var room = await _context.Rooms
             .Where(r => r.Id == id)
             .Include(r => r.Activities)
+            .ThenInclude(ra => ra.Activity)
             .FirstOrDefaultAsync();
 
         if (room == null)
@@ -60,6 +61,7 @@ public class RoomController : ControllerBase
         return Ok(
             (await _context.Rooms
                 .Include(r => r.Activities)
+                .ThenInclude(ra => ra.Activity)
                 .Include(r => r.ReservedActivities)
                 .Include(r => r.Reports)
                 .Include(r => r.Reviews)
@@ -75,6 +77,7 @@ public class RoomController : ControllerBase
         var room = await _context.Rooms
             .Where(r => r.Id == id)
             .Include(r => r.Activities)
+            .ThenInclude(ra => ra.Activity)
             .Include(r => r.ReservedActivities)
             .Include(r => r.Reports)
             .Include(r => r.Reviews)

@@ -30,8 +30,7 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
   const maxClientsRef = useRef<HTMLInputElement>();
   const nameRef = useRef<HTMLInputElement>();
   const pictureUrlRef = useRef<HTMLInputElement>();
-
-  const [activities, setActivities] = useState<IRoomActivity[]>(room?.activities ?? []);
+  const activitiesRef = useRef<IRoomActivity[]>(room?.activities ?? []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -46,7 +45,7 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
       name: nameRef.current?.value ?? "",
       personPrice: parseInt(personPriceRef.current?.value ?? "0"),
       pictureUrl: pictureUrlRef.current?.value ?? "",
-      activities: activities
+      activities: activitiesRef.current ?? []
     };
 
     await onSubmit(valuesMapper(values), () => {
@@ -59,18 +58,23 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
       nameRef.current.value = "";
       personPriceRef.current.value = "";
       pictureUrlRef.current.value = "";
-
-      setActivities([]);
+      activitiesRef.current = [];
     });
+  };
+
+  const [, rerender] = useState({});
+
+  const addActivity = (activity: IRoomActivity) => {
+    activitiesRef.current.push(activity);
+
+    rerender({});
   };
 
   const changeActivity = (
     name: string,
-    mapper: (activityOld: IRoomActivity) => IRoomActivity
+    mapper: (old: IRoomActivity) => IRoomActivity
   ) => {
-    setActivities((activities) =>
-      activities.map((a) => (a.activity.name === name ? mapper(a) : a))
-    );
+    activitiesRef.current = activitiesRef.current.map((a) => (a.activity.name === name ? mapper(a) : a));
   };
 
   return (
@@ -162,7 +166,6 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
           <Col>
             <Form.Group className="mb-3" controlId="formAvailability">
               <Form.Check
-                type="checkbox"
                 label="Is Available"
                 ref={availabilityRef}
                 defaultChecked={room?.availability ?? false}
@@ -173,7 +176,6 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
           <Col>
             <Form.Group className="mb-3" controlId="formForAdults">
               <Form.Check
-                type="checkbox"
                 label="For Adults Only"
                 ref={forAdultsRef}
                 defaultChecked={room?.forAdults ?? false}
@@ -184,7 +186,6 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
           <Col>
             <Form.Group className="mb-3" controlId="formForDisabled">
               <Form.Check
-                type="checkbox"
                 label="Available For Disabled"
                 ref={adDisabledRef}
                 defaultChecked={room?.adDisabled ?? false}
@@ -209,74 +210,85 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
               </TableHeader>
 
               <TableBody>
-                {activities.length > 0 ? (
-                  activities.map((a) => (
-                    <TableRow key={crypto.randomUUID()}>
+                {activitiesRef.current.length > 0 ? (
+                  activitiesRef.current.map((a) => (
+                    <TableRow key={a.activity.name}>
                       <TableCell>{a.activity.name}</TableCell>
 
                       <TableCell>
                         <Switch
-                          itemProp={a.activity.name}
+                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("itemProp") ?? "",
-                              (a) => ({
-                                ...a,
-                                active: !a.active,
-                              })
+                              e.target.getAttribute("name") ?? "",
+                              (a) => {
+                                e.target.checked = !a.active;
+
+                                return {
+                                  ...a,
+                                  active: !a.active,
+                                };
+                              }
                             );
+
                           }}
-                          value={a.active}
+                          defaultChecked={a.active}
                         />
                       </TableCell>
 
                       <TableCell>
                         <Switch
-                          itemProp={a.activity.name}
+                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("itemProp") ?? "",
-                              (a) => ({
-                                ...a,
-                                trainer: !a.trainer,
-                              })
+                              e.target.getAttribute("name") ?? "",
+                              (a) => {
+                                e.target.checked = !a.trainer;
+
+                                return {
+                                  ...a,
+                                  trainer: !a.trainer,
+                                };
+                              }
                             );
                           }}
-                          value={a.trainer}
+                          defaultChecked={a.trainer}
                         />
                       </TableCell>
 
                       <TableCell>
                         <Input
+                          className='w-100'
                           type="text"
-                          itemProp={a.activity.name}
+                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("itemProp") ?? "",
+                              e.target.getAttribute("name") ?? "",
                               (a) => ({
                                 ...a,
                                 providedEquipment: e.target.value ?? "",
                               })
                             );
                           }}
-                          value={a.providedEquipment}
+                          defaultValue={a.providedEquipment}
                         />
                       </TableCell>
 
                       <TableCell>
                         <Input
+                          className='w-100'
                           type="text"
-                          itemProp={a.activity.name}
+                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("itemProp") ?? "",
+                              e.target.getAttribute("name") ?? "",
                               (a) => ({
                                 ...a,
                                 description: e.target.value ?? "",
                               })
                             );
                           }}
-                          value={a.description}
+                          defaultValue={a.description}
                         />
                       </TableCell>
                     </TableRow>
@@ -297,24 +309,21 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
               isClearable
               isSearchable
               isOptionSelected={(o) =>
-                activities.find((a) => a.activity.id === o.value.id)
+                activitiesRef.current.find((a) => a.activity.id === o.value.id)
                   ? true
                   : false
               }
               hideSelectedOptions={true}
-              closeMenuOnSelect={false}
+              closeMenuOnSelect={true}
               value={null}
               onChange={(o) => {
-                setActivities((activities) => [
-                  ...activities,
-                  {
-                    active: false,
-                    trainer: false,
-                    description: "No description set yet",
-                    providedEquipment: "None",
-                    activity: o.value,
-                  },
-                ]);
+                addActivity({
+                  active: false,
+                  activity: o.value,
+                  description: "No description set yet",
+                  providedEquipment: "None",
+                  trainer: false,
+                });
               }}
               placeholder={"Add an room activity"}
               loadingMessage={() => "Loading activities..."}

@@ -9,6 +9,8 @@ public class RoomActivity
     public Activity Activity { get; set; }
 
     public int ActivityId { get; set; }
+    
+    public bool Active { get; set; }
 
     public string Description { get; set; }
 

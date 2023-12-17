@@ -85,9 +85,15 @@ const RoomEdit = ({ store }: RoomEditProperties) => {
         </div>
       )}
 
-      <div className='mt-3'>
-        <RoomForm {...resolveFormProperties(room, setResult, store)} />
-      </div>
+      {room ? (
+        <div className='mt-3'>
+          <RoomForm {...resolveFormProperties(room, setResult, store)} />
+        </div>
+      ) : (
+        <div className="alert alert-info mt-3" role="alert">
+          <strong>Loading...</strong>
+        </div>
+      )}
     </>
   );
 };

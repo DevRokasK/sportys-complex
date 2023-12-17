@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Entities;
+using sports_complex_DOMAIN.Models.Room.View;
 
 namespace sports_complex_API.Controllers;
 
@@ -10,10 +12,12 @@ namespace sports_complex_API.Controllers;
 public class ActivityController : ControllerBase
 {
     private readonly SportsContext _context;
+    private readonly IMapper _mapper;
 
-    public ActivityController(SportsContext context)
+    public ActivityController(SportsContext context, IMapper mapper)
     {
         _context = context;
+        _mapper = mapper;
     }
 
     [HttpPost]
@@ -35,6 +39,10 @@ public class ActivityController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Activity>>> Get()
     {
-        return Ok(await _context.Activities.ToListAsync());
+        return Ok(
+            (await _context.Activities.ToListAsync())
+            .Select(a => _mapper.Map<ActivityView>(a))
+            .ToList()
+        );
     }
 }

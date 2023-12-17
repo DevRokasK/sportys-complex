@@ -98,9 +98,10 @@ const RoomView = ({ configurationStore, isAdmin, roomStore }: RoomProperties) =>
                   <li key={ra.activity.id}>
                     <p className="flexItemLarge">📅 <strong>Activity:</strong> {ra.activity.name}</p>
                     <p className="flexItemSmall"> - 📝 <strong>Description:</strong> {ra.activity.description}</p>
-                    <p className="flexItemSmall"> - 🕒 <strong>Recommended people count:</strong> {ra.activity.recommendedClients}</p>
+                    <p className="flexItemSmall"> - ⌚ <strong>Available:</strong> {ra.active ? 'Yes' : 'No'}</p>
                     <p className="flexItemSmall"> - 🤸 <strong>With trainer:</strong> {ra.trainer ? 'Yes' : 'No'}</p>
-                    <p className="flexItemSmall"> - ⚙️ <strong>Equipment</strong> {ra.providedEquipment}</p>
+                    <p className="flexItemSmall"> - 🤼 <strong>Recommended people count:</strong> {ra.activity.recommendedClients}</p>
+                    <p className="flexItemSmall"> - ⚙️ <strong>Equipment:</strong> {ra.providedEquipment}</p>
                   </li>
                 ))}
               </ul>

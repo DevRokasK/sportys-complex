@@ -16,6 +16,7 @@ public class RoomMapper : Profile
             .ForMember(d => d.Activities, o => o.MapFrom(s => s.Activities
                 .Select(a => new RoomActivity
                 {
+                    Active = a.Active,
                     ActivityId = a.ActivityId,
                     Description = a.Description,
                     ProvidedEquipment = a.ProvidedEquipment,
@@ -38,6 +39,7 @@ public class RoomMapper : Profile
             .ForMember(d => d.Activities, o => o.MapFrom(s => s.Activities
                 .Select(a => new RoomActivity
                 {
+                    Active = a.Active,
                     ActivityId = a.ActivityId,
                     Description = a.Description,
                     ProvidedEquipment = a.ProvidedEquipment,

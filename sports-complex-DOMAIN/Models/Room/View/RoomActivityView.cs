@@ -2,6 +2,8 @@
 
 public class RoomActivityView
 {
+    public bool Active { get; set; }
+    
     public ActivityView Activity { get; set; }
 
     public string Description { get; set; }
@@ -9,8 +11,6 @@ public class RoomActivityView
     public int Id { get; set; }
 
     public string ProvidedEquipment { get; set; }
-
-    public int RoomId { get; set; }
 
     public bool Trainer { get; set; }
 }
