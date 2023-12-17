@@ -2,14 +2,14 @@ import { observer } from 'mobx-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
+import RoomCard from '../../components/room/RoomCard';
 import { RoomStore } from '../../stores/RoomStore';
-import RoomCard from './RoomCard';
 
-interface IRoomsProps {
+type RoomsProperties = {
   store: RoomStore;
 }
 
-const Rooms = ({ store }: IRoomsProps) => {
+const Rooms = ({ store }: RoomsProperties) => {
   useEffect(() => {
     store.init();
   }, [store]);
@@ -23,8 +23,10 @@ const Rooms = ({ store }: IRoomsProps) => {
       </header>
 
       {store.rootStore.authContextStore.isAdmin && (
-        <Link to="/page/new-room" className="create-room-button">
-          Create Room
+        <Link to="/page/room-create">
+          <button type="button" className='bg-accent-primary-hoverable w-100'>
+            Create Room
+          </button>
         </Link>
       )}
 
@@ -40,6 +42,7 @@ const Rooms = ({ store }: IRoomsProps) => {
             <>
               {store.rooms?.map((room, index) => (
                 <RoomCard
+                  key={room.id}
                   configurationStore={store.rootStore.configurationStore}
                   type={
                     index === 0
@@ -57,6 +60,7 @@ const Rooms = ({ store }: IRoomsProps) => {
             <>
               {store.rooms?.map((room) => (
                 <RoomCard
+                  key={room.id}
                   configurationStore={store.rootStore.configurationStore}
                   type={"secondCard"}
                   roomStore={store}

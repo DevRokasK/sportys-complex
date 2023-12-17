@@ -1,0 +1,73 @@
+import { observer } from 'mobx-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import RoomForm, { RoomFormProperties } from '../../components/room/RoomForm';
+import Result from '../../models/Result';
+import RoomEditRequest from '../../models/room/RoomEditRequest';
+import { RoomStore } from '../../stores/RoomStore';
+
+const resolveFormProperties = (setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomEditRequest> => {
+  return {
+    onSubmit: async (request) => {
+      const result = await store.create(request);
+
+      if (!result) {
+        return;
+      }
+
+      setResult(result);
+    },
+    store: store,
+    valuesMapper: (values) => ({
+      ...values,
+      activities: values.activities?.map((activity) => ({ ...activity, activityId: activity.activity.id }))
+    })
+  }
+};
+
+type RoomEditProperties = {
+  store: RoomStore;
+};
+
+const RoomEdit = ({ store }: RoomEditProperties) => {
+  const navigate = useNavigate();
+  const [result, setResult] = useState<Result>(undefined);
+
+  return (
+    <>
+      <header>
+        <h1>Edit Room</h1>
+      </header>
+
+      <button
+        className='bg-accent-primary-hoverable rounded-1 p-1'
+        type="button"
+        onClick={() => navigate("/page/rooms", {
+          replace: true
+        })}>
+        Go back to rooms
+      </button>
+
+      {result && (
+        <div className="alert alert-danger mt-3" role="alert">
+          <strong>{result.message}</strong>
+
+          {result.messages?.length > 0 && (
+            <ul>
+              {result.messages?.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <div className='mt-3'>
+        <RoomForm {...resolveFormProperties(setResult, store)} />
+      </div>
+    </>
+  );
+};
+
+export default observer(RoomEdit);

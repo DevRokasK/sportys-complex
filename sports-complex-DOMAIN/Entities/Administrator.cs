@@ -14,7 +14,7 @@ public class Administrator
 
     public string PersonalCode { get; set; }
 
-    [ForeignKey("UserId")]
+    [ForeignKey(nameof(UserId))]
     public virtual User User { get; set; }
 
     public int UserId { get; set; }

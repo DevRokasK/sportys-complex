@@ -1,7 +1,7 @@
-import RoomActivityCreateRequest from './RoomActivityCreateRequest';
+import RoomActivityModifyRequest from './RoomActivityCreateRequest';
 
 type RoomCreateRequest = {
-  activities: RoomActivityCreateRequest[];
+  activities: RoomActivityModifyRequest[];
   adDisabled: boolean;
   address: string;
   availability: boolean;

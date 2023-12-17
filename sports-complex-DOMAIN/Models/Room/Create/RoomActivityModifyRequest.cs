@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace sports_complex_DOMAIN.Models.Room.Create
 {
-    public class RoomActivityCreateRequest
+    public class RoomActivityModifyRequest
     {
         public int ActivityId { get; set; }
 

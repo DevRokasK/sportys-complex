@@ -49,7 +49,7 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
 
   return (
     <>
-      <div className="card" id={type} key={room.id}>
+      <div className="card" id={type}>
         <img className="card-img-top" src={pictureUrl} alt="room-image.png" />
 
         <div className="card-body">
@@ -80,7 +80,7 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
 
                   <MenuItem
                     icon={<FaEdit />}
-                    component={<Link to={`/page/edit-room/${room.id}`} />}
+                    component={<Link to={`/page/room-edit/${room.id}`} />}
                   >
                     Edit
                   </MenuItem>

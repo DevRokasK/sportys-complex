@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react';
 import { FormEvent, useRef, useState } from 'react';
-import { Button, Col, Container, Form, Row, Table } from 'react-bootstrap';
+import { Col, Container, Form, Row, Table } from 'react-bootstrap';
 import Select from 'react-select';
 
 import {
@@ -8,16 +8,19 @@ import {
 } from '@fluentui/react-components';
 import { Switch } from '@mui/material';
 
+import { IRoom } from '../../models/room/Room';
 import { IRoomActivity } from '../../models/room/RoomActivity';
-import RoomCreateRequest from '../../models/room/RoomCreateRequest';
+import RoomFormValues from '../../models/room/RoomFormValues';
 import RoomStore from '../../stores/RoomStore';
 
-interface RoomFormProps {
-  onSubmit: (request: RoomCreateRequest) => Promise<void>;
+type RoomFormProperties<T> = {
+  onSubmit: (request: T) => Promise<void>;
+  room?: IRoom;
   store: RoomStore;
-}
+  valuesMapper: (values: RoomFormValues) => T;
+};
 
-const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
+const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormProperties<T>) => {
   const adDisabledRef = useRef<HTMLInputElement>();
   const addressRef = useRef<HTMLInputElement>();
   const availabilityRef = useRef<HTMLInputElement>();
@@ -28,28 +31,25 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
   const nameRef = useRef<HTMLInputElement>();
   const pictureUrlRef = useRef<HTMLInputElement>();
 
-  const [activities, setActivities] = useState<IRoomActivity[]>([]);
+  const [activities, setActivities] = useState<IRoomActivity[]>(room?.activities ?? []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const request: RoomCreateRequest = {
-      adDisabled: adDisabledRef.current.value === "true" ? true : false,
-      address: addressRef.current.value,
-      availability: availabilityRef.current.value === "true" ? true : false,
-      description: descriptionRef.current.value,
-      forAdults: forAdultsRef.current.value === "true" ? true : false,
-      personPrice: Number(personPriceRef.current.value),
-      maxClients: Number(maxClientsRef.current.value),
-      name: nameRef.current.value,
-      pictureUrl: pictureUrlRef.current.value,
-      activities: activities.map((a) => ({
-        ...a,
-        activityId: a.activity.id,
-      })),
+    const values: RoomFormValues = {
+      adDisabled: adDisabledRef.current?.checked ?? false,
+      address: addressRef.current?.value ?? "",
+      availability: availabilityRef.current?.checked ?? false,
+      description: descriptionRef.current?.value ?? "",
+      forAdults: forAdultsRef.current?.checked ?? false,
+      maxClients: parseInt(maxClientsRef.current?.value ?? "0"),
+      name: nameRef.current?.value ?? "",
+      personPrice: parseInt(personPriceRef.current?.value ?? "0"),
+      pictureUrl: pictureUrlRef.current?.value ?? "",
+      activities: activities
     };
 
-    await onSubmit(request);
+    await onSubmit(valuesMapper(values));
   };
 
   const changeActivity = (
@@ -73,6 +73,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
                 placeholder="Enter room name"
                 ref={nameRef}
                 required
+                defaultValue={room?.name ?? ""}
               />
             </Form.Group>
           </Col>
@@ -85,6 +86,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
                 placeholder="Enter address"
                 ref={addressRef}
                 required
+                defaultValue={room?.address ?? ""}
               />
             </Form.Group>
           </Col>
@@ -98,6 +100,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
               placeholder="Enter picture url"
               ref={pictureUrlRef}
               required
+              defaultValue={room?.pictureUrl ?? ""}
             />
           </Form.Group>
         </Row>
@@ -111,6 +114,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
                 placeholder="Enter max clients"
                 ref={maxClientsRef}
                 required
+                defaultValue={room?.maxClients ?? ""}
               />
             </Form.Group>
           </Col>
@@ -123,6 +127,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
                 placeholder="Enter person price"
                 ref={personPriceRef}
                 required
+                defaultValue={room?.personPrice ?? ""}
               />
             </Form.Group>
           </Col>
@@ -136,6 +141,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
               placeholder="Enter room description"
               ref={descriptionRef}
               required
+              defaultValue={room?.description ?? ""}
             />
           </Form.Group>
         </Row>
@@ -147,6 +153,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
                 type="checkbox"
                 label="Is Available"
                 ref={availabilityRef}
+                defaultChecked={room?.availability ?? false}
               />
             </Form.Group>
           </Col>
@@ -157,6 +164,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
                 type="checkbox"
                 label="For Adults Only"
                 ref={forAdultsRef}
+                defaultChecked={room?.forAdults ?? false}
               />
             </Form.Group>
           </Col>
@@ -167,6 +175,7 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
                 type="checkbox"
                 label="Available For Disabled"
                 ref={adDisabledRef}
+                defaultChecked={room?.adDisabled ?? false}
               />
             </Form.Group>
           </Col>
@@ -303,9 +312,9 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
         </Row>
 
         <Row>
-          <Button className="report-button" type="submit">
+          <button type="submit" className='bg-accent-primary-hoverable w-100'>
             Save Changes
-          </Button>
+          </button>
         </Row>
       </Form>
     </Container>
@@ -313,3 +322,4 @@ const RoomForm = ({ onSubmit, store }: RoomFormProps) => {
 };
 
 export default observer(RoomForm);
+export type { RoomFormProperties };

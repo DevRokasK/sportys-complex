@@ -1,10 +1,10 @@
-type RoomActivityCreateRequest = {
-  active: boolean;
-  activityId: number;
-  description: string;
-  providedEquipment: string;
-  trainer: boolean;
+type RoomActivityModifyRequest = {
+    active: boolean;
+    activityId: number;
+    description: string;
+    providedEquipment: string;
+    trainer: boolean;
 };
 
-export type { RoomActivityCreateRequest };
-export default RoomActivityCreateRequest;
+export type { RoomActivityModifyRequest };
+export default RoomActivityModifyRequest;

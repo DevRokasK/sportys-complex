@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react';
 import { Component, ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 
@@ -10,9 +11,9 @@ import { Home } from './pages/Home';
 import NotFound from './pages/NotFound';
 import { ReservationEdit } from './pages/ReservationEdit';
 import { ReviewRaport } from './pages/review/Reviews';
-import { EditRoom } from './pages/room/EditRoom';
-import { NewRoom } from './pages/room/NewRoom';
-import { RoomInfo } from './pages/room/Room';
+import Room from './pages/room/Room';
+import RoomCreate from './pages/room/RoomCreate';
+import RoomEdit from './pages/room/RoomEdit';
 import Rooms from './pages/room/Rooms';
 import UserPageBootstrap from './pages/user/UserPageBootstrap';
 import { UserReservations } from './pages/User_reservations';
@@ -66,9 +67,9 @@ class App extends Component {
 
                                 <Route
                                     path='room/*'
-                                    element={<RoomInfo
+                                    element={<Room
                                         configurationStore={this.store.configurationStore}
-                                        isAdmin={this.store.authContextStore.isAdmin ? this.store.authContextStore.isAdmin : false}
+                                        isAdmin={this.store.authContextStore.isAdmin ? true : false}
                                         roomStore={this.store.roomStore}
                                     />}
                                 />
@@ -76,13 +77,13 @@ class App extends Component {
                                 {this.store.authContextStore.isAdmin && (
                                     <>
                                         <Route
-                                            path='edit-room/*'
-                                            element={<EditRoom store={this.store.roomStore} />}
+                                            path='room-create/*'
+                                            element={<RoomCreate store={this.store.roomStore} />}
                                         />
 
                                         <Route
-                                            path='new-room/*'
-                                            element={<NewRoom store={this.store.roomStore} />}
+                                            path='room-edit/*'
+                                            element={<RoomEdit store={this.store.roomStore} />}
                                         />
                                     </>
                                 )}
@@ -145,4 +146,4 @@ class App extends Component {
     }
 }
 
-export default App;
+export default observer(App);

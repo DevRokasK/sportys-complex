@@ -1,113 +1,107 @@
-﻿// RoomController.cs
-
+﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Entities;
-using sports_complex_DOMAIN.Models;
 using sports_complex_DOMAIN.Models.Room.Create;
 using sports_complex_DOMAIN.Models.Room.Edit;
 using sports_complex_DOMAIN.Models.Room.View;
+
+namespace sports_complex_API.Controllers;
 
 [ApiController]
 [Route("api/rooms")]
 public class RoomsController : ControllerBase
 {
-    private readonly SportsContext _dbContext; // Replace with your actual DbContext
+    private readonly SportsContext _context;
+    private readonly IMapper _mapper;
 
-    public RoomsController(SportsContext dbContext)
+    public RoomsController(SportsContext context, IMapper mapper)
     {
-        _dbContext = dbContext;
+        _context = context;
+        _mapper = mapper;
     }
 
     [HttpPost]
-    public IActionResult CreateRoom([FromBody] RoomCreateRequest roomCreateRequest)
+    public async Task<IActionResult> Create([FromBody] RoomCreateRequest model)
     {
-        var newRoom = new Room
-        {
-            Name = roomCreateRequest.Name,
-            PictureUrl = roomCreateRequest.PictureUrl,
-            Address = roomCreateRequest.Address,
-            MaxClients = roomCreateRequest.MaxClients,
-            PersonPrice = roomCreateRequest.PersonPrice,
-            Description = roomCreateRequest.Description
-        };
+        var room = _mapper.Map<Room>(model);
 
-        _dbContext.Rooms.Add(newRoom);
-        _dbContext.SaveChanges();
+        await _context.Rooms.AddAsync(room);
 
-        return Ok("Room created successfully");
+        await _context.SaveChangesAsync();
+
+        return Ok();
     }
 
     [HttpPut("{id}")]
-    public IActionResult UpdateRoom(int id, [FromBody] RoomEditRequest roomEditRequest)
+    public async Task<IActionResult> Edit(int id, [FromBody] RoomEditRequest model)
     {
-        var existingRoom = _dbContext.Rooms.Find(id);
+        var room = await _context.Rooms
+            .Where(r => r.Id == id)
+            .Include(r => r.Activities)
+            .FirstOrDefaultAsync();
 
-        if (existingRoom == null)
+        if (room == null)
         {
-            return NotFound("Room not found");
+            return NotFound("Room was not found");
         }
 
-        existingRoom.Name = roomEditRequest.RoomName;
-        existingRoom.PictureUrl = roomEditRequest.Picture;
-        existingRoom.Address = roomEditRequest.Address;
-        existingRoom.MaxClients = roomEditRequest.MaxClients;
-        existingRoom.PersonPrice = roomEditRequest.HourlyRate;
-        existingRoom.Description = roomEditRequest.Description;
+        _mapper.Map(model, room);
 
-        _dbContext.SaveChanges();
+        await _context.SaveChangesAsync();
 
-        return Ok("Room updated successfully");
+        return Ok();
     }
 
     [HttpGet]
-    public IActionResult GetAllRooms()
+    public async Task<IActionResult> Get()
     {
-        var rooms = _dbContext.Rooms.ToList();
-
-        return Ok(rooms);
+        return Ok(
+            (await _context.Rooms
+                .Include(r => r.Activities)
+                .Include(r => r.ReservedActivities)
+                .Include(r => r.Reports)
+                .Include(r => r.Reviews)
+                .ToListAsync())
+            .Select(r => _mapper.Map<RoomView>(r))
+            .ToList()
+        );
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetRoomById(int id)
+    public async Task<IActionResult> GetRoomById(int id)
     {
-        var room = _dbContext.Rooms.Find(id);
+        var room = await _context.Rooms
+            .Where(r => r.Id == id)
+            .Include(r => r.Activities)
+            .Include(r => r.ReservedActivities)
+            .Include(r => r.Reports)
+            .Include(r => r.Reviews)
+            .FirstOrDefaultAsync();
 
         if (room == null)
         {
-            return NotFound("Room not found");
+            return NotFound("Room was not found");
         }
 
-        return Ok(room);
-    }
-
-    [HttpGet("search")]
-    public IActionResult SearchRooms([FromQuery] string keyword)
-    {
-        var matchingRooms = _dbContext.Rooms
-            .Where(room => room.Name.Contains(keyword) || room.Description.Contains(keyword))
-            .ToList();
-
-        return Ok(matchingRooms);
+        return Ok(_mapper.Map<RoomView>(room));
     }
 
     [HttpDelete("{id}")]
-    public IActionResult DeleteRoom(int id)
+    public async Task<IActionResult> DeleteRoom(int id)
     {
-        var room = _dbContext.Rooms.Find(id);
+        var room = await _context.Rooms.FindAsync(id);
 
         if (room == null)
         {
-            return NotFound("Room not found");
+            return NotFound("Room was not found");
         }
 
-        _dbContext.Rooms.Remove(room);
-        _dbContext.SaveChanges();
+        _context.Rooms.Remove(room);
 
-        return Ok(new Result
-        {
-            Message = "Room deleted successfully"
-        });
+        await _context.SaveChangesAsync();
+
+        return Ok();
     }
 }

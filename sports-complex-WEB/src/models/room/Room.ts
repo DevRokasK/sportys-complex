@@ -3,6 +3,7 @@ import { action, observable } from 'mobx';
 import { ReviewStore } from '../../stores/ReviewStore';
 import { RootStore } from '../../stores/RootStore';
 import { BaseItem } from '../BaseItem';
+import { IReview, Review } from '../Review';
 import { IRoomActivity } from './RoomActivity';
 
 export interface IRoom {
@@ -19,6 +20,7 @@ export interface IRoom {
   reservedActivities: any[]; // TODO: Use ReservedActivity model
   activities: IRoomActivity[];
   reports: any[]; // TODO: Use RoomReport model
+  reviews: IReview[];
 }
 
 export class Room extends BaseItem implements IRoom {
@@ -38,6 +40,7 @@ export class Room extends BaseItem implements IRoom {
   @observable public reservedActivities: any[]; // TODO: Use ReservedActivity model
   @observable public reports: any[]; // TODO: Use RoomReport model
   @observable public reviewStore: ReviewStore;
+  @observable public reviews: IReview[];
   @observable public positive: number = 0;
   @observable public neutral: number = 0;
   @observable public negative: number = 0;
@@ -61,6 +64,7 @@ export class Room extends BaseItem implements IRoom {
     this.reports = item.reports;
 
     this.rootStore = rootStore;
+    this.reviews = item.reviews.map((review) => new Review(review));
     this.reviewStore = new ReviewStore(this.rootStore, this.id);
   }
 

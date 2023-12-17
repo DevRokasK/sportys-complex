@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -8,13 +9,13 @@ import { Room } from '../../models/room/Room';
 import { IConfigurationStore } from '../../stores/ConfigurationStore';
 import RoomStore from '../../stores/RoomStore';
 
-export interface IRoomProps {
+type RoomProperties = {
   configurationStore: IConfigurationStore;
   isAdmin: boolean;
   roomStore: RoomStore;
 }
 
-export const RoomInfo = ({ configurationStore, isAdmin, roomStore }: IRoomProps) => {
+const RoomView = ({ configurationStore, isAdmin, roomStore }: RoomProperties) => {
   const url = window.location.pathname.split('/');
   const id = +url[url.length - 1];
 
@@ -48,17 +49,6 @@ export const RoomInfo = ({ configurationStore, isAdmin, roomStore }: IRoomProps)
     fetchRoomData();
   }, [id, roomStore]);
 
-  const [score, setScore] = useState<string>();
-  const [reviews, setReviews] = useState<string>();
-
-  useEffect(() => {
-    if (room) {
-      setScore(isNaN(room.reviewStore.score) ? '?' : room.reviewStore.score.toPrecision(2));
-
-      setReviews(room.reviewStore.reviews.length + '');
-    }
-  }, [room]);
-
   const navigate = useNavigate();
 
   return (
@@ -87,8 +77,8 @@ export const RoomInfo = ({ configurationStore, isAdmin, roomStore }: IRoomProps)
 
             <p className="flexItemLarge">{room.description}</p>
 
-            {score !== '?' && (
-              <p className="flexItemLarge">📑 <strong>Reviewed by:</strong> ⌞ {score + ' ⭐'} ⌝</p>
+            {room.reviewStore.score && (
+              <p className="flexItemLarge">📑 <strong>Reviewed by:</strong> ⌞ {room.reviewStore.score + ' ⭐'} ⌝</p>
             )}
 
             <p className="flexItemLarge">🛣️ <strong>Address:</strong> {room.address}</p>
@@ -122,7 +112,7 @@ export const RoomInfo = ({ configurationStore, isAdmin, roomStore }: IRoomProps)
           </div>
 
           <div className="container">
-            <h2>{reviews} reviews given</h2>
+            <h2>{room.reviews.length} reviews given</h2>
 
             <ReviewList reviewStore={room.reviewStore} isAdmin={isAdmin} isRaport={false} />
           </div>
@@ -137,3 +127,5 @@ export const RoomInfo = ({ configurationStore, isAdmin, roomStore }: IRoomProps)
     </>
   );
 };
+
+export default observer(RoomView);
