@@ -3,95 +3,38 @@ using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
 using sports_complex_DOMAIN.Entities;
 
-namespace sports_complex_API.Controllers
+namespace sports_complex_API.Controllers;
+
+[ApiController]
+[Route("/api/activities")]
+public class ActivityController : ControllerBase
 {
-    [ApiController]
-    [Route("api/activities")] // Use a consistent plural form in the route
-    public class ActivityController : ControllerBase
+    private readonly SportsContext _context;
+
+    public ActivityController(SportsContext context)
     {
-        private readonly SportsContext _dbContext;
+        _context = context;
+    }
 
-        public ActivityController(SportsContext dbContext)
+    [HttpPost]
+    public async Task<ActionResult<Activity>> Create(Activity activity)
+    {
+        if (await _context.Activities.AnyAsync(a =>
+                String.Equals(a.Name, activity.Name, StringComparison.OrdinalIgnoreCase)))
         {
-            _dbContext = dbContext;
+            return BadRequest("Activity with this name already exists");
         }
 
-        // GET: api/activities
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Activity>>> GetActivities()
-        {
-            var activities = await _dbContext.Activities.ToListAsync();
-            return Ok(activities);
-        }
+        await _context.Activities.AddAsync(activity);
 
-        // GET: api/activities/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Activity>> GetActivity(int id)
-        {
-            var activity = await _dbContext.Activities.FindAsync(id);
+        await _context.SaveChangesAsync();
 
-            if (activity == null)
-            {
-                return NotFound();
-            }
+        return Ok();
+    }
 
-            return Ok(activity);
-        }
-
-        // POST: api/activities
-        [HttpPost]
-        public async Task<ActionResult<Activity>> PostActivity(Activity activity)
-        {
-            _dbContext.Activities.Add(activity);
-            await _dbContext.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetActivity), new { id = activity.Id }, activity);
-        }
-
-        // PUT: api/activities/5
-        /*[HttpPut("{id}")]
-        public async Task<IActionResult> PutActivity(int id, Activity activity)
-        {
-            if (id != activity.Id)
-            {
-                return BadRequest();
-            }
-
-            _dbContext.Entry(activity).State = EntityState.Modified;
-
-            try
-            {
-                await _dbContext.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!_dbContext.ActivityExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return NoContent();
-        }
-        */
-        // DELETE: api/activities/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteActivity(int id)
-        {
-            var activity = await _dbContext.Activities.FindAsync(id);
-            if (activity == null)
-            {
-                return NotFound();
-            }
-
-            _dbContext.Activities.Remove(activity);
-            await _dbContext.SaveChangesAsync();
-
-            return NoContent();
-        }
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Activity>>> Get()
+    {
+        return Ok(await _context.Activities.ToListAsync());
     }
 }

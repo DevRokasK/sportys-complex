@@ -10,7 +10,7 @@ using sports_complex_DOMAIN.Models.Room.View;
 namespace sports_complex_API.Controllers;
 
 [ApiController]
-[Route("api/rooms")]
+[Route("/api/rooms")]
 public class RoomController : ControllerBase
 {
     private readonly SportsContext _context;
