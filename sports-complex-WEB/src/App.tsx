@@ -67,8 +67,9 @@ class App extends Component {
                                 <Route
                                     path='room/*'
                                     element={<RoomInfo
-                                        store={this.store.roomStore}
+                                        configurationStore={this.store.configurationStore}
                                         isAdmin={this.store.authContextStore.isAdmin ? this.store.authContextStore.isAdmin : false}
+                                        roomStore={this.store.roomStore}
                                     />}
                                 />
 

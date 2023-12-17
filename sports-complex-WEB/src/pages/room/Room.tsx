@@ -1,60 +1,59 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { ReviewList } from '../../components/review/reviewList';
-import { RoomStore } from '../../stores/RoomStore';
+import { Room } from '../../models/room/Room';
+import { IConfigurationStore } from '../../stores/ConfigurationStore';
+import RoomStore from '../../stores/RoomStore';
 
 export interface IRoomProps {
-  store: RoomStore;
+  configurationStore: IConfigurationStore;
   isAdmin: boolean;
+  roomStore: RoomStore;
 }
 
-export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
+export const RoomInfo = ({ configurationStore, isAdmin, roomStore }: IRoomProps) => {
   const url = window.location.pathname.split('/');
   const id = +url[url.length - 1];
 
-  const [score, setScore] = useState<number>(0);
-  const [numReviews, setNumReviews] = useState<number>(0);
-
   const fetchRoomData = async () => {
-    try {
-      await store.getRoomDetailsById(id);
-      console.log("Room details:", store.selectedRoom);
-    } catch (error) {
-      console.error('Error fetching room details:', error);
-    }
+    await roomStore.getRoomById(id)
+      .then((result) => {
+        if (result) {
+          setRoom(result);
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
-  useEffect(() => {
-    console.log("Room info:", room);
-    fetchRoomData();
-    console.log("Fetching room data...");
-  }, [id, store]);
-
-  const room = store.selectedRoom;
+  const [pictureUrl, setPictureUrl] = useState<string | undefined>();
+  const [room, setRoom] = useState<Room | undefined>();
 
   useEffect(() => {
-    //console.log("Room info:", room);
     if (room) {
-      //console.log("Score:", room.reviewStore.score);
-      //console.log("Num reviews:", room.reviewStore.reviews.length);
-      //console.log("People limit:", room.maxClients);
-      //console.log("Price per person:", room.personPrice);
-      setScore(parseFloat(room.reviewStore.score.toPrecision(2)));
-      setNumReviews(room.reviewStore.reviews.length);
+      const img = new Image();
+
+      img.onload = () => setPictureUrl(room.pictureUrl);
+      img.onerror = () => setPictureUrl(configurationStore.DEFAULT_ROOM_PICTURE_URL);
+
+      img.src = room.pictureUrl;
     }
   }, [room]);
 
-  /*
   useEffect(() => {
-    console.log("Room info:", room);
-    // Užtikrina, kad palikus kambario informacijos puslapį selectedRoom būtų nustatomas į null
-    return () => {
-      console.log("Unmounting RoomInfo component");
-      store.selectRoom(null);
-    };
-  }, [room, store]);
-  */
+    fetchRoomData();
+  }, [id, roomStore]);
 
+  const [score, setScore] = useState<number>(0);
+  const [reviews, setReviews] = useState<number>(0);
+
+  useEffect(() => {
+    if (room) {
+      setScore(parseFloat(room.reviewStore.score.toPrecision(2)));
+      setReviews(room.reviewStore.reviews.length);
+    }
+  }, [room]);
 
   return (
     <>
@@ -65,7 +64,7 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
       {room && (
         <>
           <div>
-            <img className="card-img-top" src={room.pictureUrl} alt="gym image" />
+            <img className="card-img-top" src={pictureUrl} alt="room-image.png" />
           </div>
 
           <div className="infoBackground">
@@ -87,14 +86,12 @@ export const RoomInfo: React.FC<IRoomProps> = ({ store, isAdmin }) => {
           </div>
 
           <div className="container">
-            <h2>{numReviews} Reviews</h2>
-            <ReviewList reviewStore={room.reviewStore} isAdmin={isAdmin} isRaport={false} />
+            <h2>{reviews} reviews</h2>
+
+            <ReviewList reviewStore={room.reviewStore} isAdmin={!isAdmin} isRaport={false} />
           </div>
         </>
       )}
-
     </>
   );
-
-  
 };

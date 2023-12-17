@@ -44,8 +44,6 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
   };
 
   const downloadReport = async () => {
-    // Implement the logic to download the report
-    // ...
     setShowReportGeneration(false);
   };
 

@@ -1,4 +1,5 @@
 ﻿// RoomController.cs
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using sports_complex_DOMAIN;
@@ -42,10 +43,12 @@ public class RoomsController : ControllerBase
     public IActionResult UpdateRoom(int id, [FromBody] RoomEditRequest roomEditRequest)
     {
         var existingRoom = _dbContext.Rooms.Find(id);
+
         if (existingRoom == null)
         {
             return NotFound("Room not found");
         }
+
         existingRoom.Name = roomEditRequest.RoomName;
         existingRoom.PictureUrl = roomEditRequest.Picture;
         existingRoom.Address = roomEditRequest.Address;
@@ -54,6 +57,7 @@ public class RoomsController : ControllerBase
         existingRoom.Description = roomEditRequest.Description;
 
         _dbContext.SaveChanges();
+
         return Ok("Room updated successfully");
     }
 
@@ -61,25 +65,21 @@ public class RoomsController : ControllerBase
     public IActionResult GetAllRooms()
     {
         var rooms = _dbContext.Rooms.ToList();
+
         return Ok(rooms);
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetRoomById(int id, [FromBody] RoomViewRequest roomViewRequest)
+    public IActionResult GetRoomById(int id)
     {
+        var room = _dbContext.Rooms.Find(id);
 
-        var existingRoom = _dbContext.Rooms.Find(id);
-        existingRoom.Name = roomViewRequest.RoomName;
-        existingRoom.PictureUrl = roomViewRequest.Picture;
-        existingRoom.Address = roomViewRequest.Address;
-        existingRoom.MaxClients = roomViewRequest.MaxClients;
-        existingRoom.PersonPrice = roomViewRequest.HourlyRate;
-        existingRoom.Description = roomViewRequest.Description;
-        if (existingRoom == null)
+        if (room == null)
         {
             return NotFound("Room not found");
         }
-        return Ok(existingRoom);
+
+        return Ok(room);
     }
 
     [HttpGet("search")]
@@ -96,6 +96,7 @@ public class RoomsController : ControllerBase
     public IActionResult DeleteRoom(int id)
     {
         var room = _dbContext.Rooms.Find(id);
+
         if (room == null)
         {
             return NotFound("Room not found");

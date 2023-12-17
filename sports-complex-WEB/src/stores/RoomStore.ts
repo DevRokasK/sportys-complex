@@ -49,7 +49,7 @@ export class RoomStore extends BaseItem {
     };
 
     @action
-    public getRoomDetailsById = async (id: number) => {
+    public getRoomById = async (id: number) => {
         return await backendAxios
             .get(`https://localhost:8088/api/rooms/${id}`)
             .then((response) => {
