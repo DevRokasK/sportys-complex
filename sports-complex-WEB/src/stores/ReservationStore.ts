@@ -4,12 +4,13 @@ import { BaseItem } from '../models/BaseItem';
 import { Reservation } from '../models/Reservation';
 import { RootStore } from './RootStore';
 import backendAxios from '../services/axios';
-import { useState } from 'react';
 import { Result, resultOfError, resultOfSuccess } from '../models/Result';
+import { IRoom, Room } from '../models/room/Room';
 
 export class ReservationStore extends BaseItem {
     public rootStore: RootStore;
     @observable public reservations: Reservation[] = [];
+    @observable public ratedRooms: RoomRating[] = [];
     public occupied: boolean[] = [false, false, false, false, false, false, false];
     public selected: boolean[] = [false, false, false, false, false, false, false];
     public selectedCount: number;
@@ -257,5 +258,38 @@ export class ReservationStore extends BaseItem {
         for(let i = 0; i < this.selected.length; i++){
             if(this.selected[i]) this.selectedCount = this.selectedCount + 1
         }
+    }
+
+    @action
+    public async loadRatedRooms(userId: number){
+        this.startLoading();
+        await backendAxios.get<IRoom[]>(`/rooms`).then((response) =>{
+            this.ratedRooms = response.data
+                .map((r) => new RoomRating({
+                    room: new Room(r, this.rootStore),
+                }))
+        }).catch(() => {return "There was an issue rating your rooms"}).finally(() => {})
+
+        await backendAxios.get<Reservation[]>(`/reservations/${userId}`).then((response) =>{
+            response.data.forEach( (data) =>{
+                let oldValue = this.ratedRooms.find(r => r.room.id == data.roomId).rating
+                this.ratedRooms.find(r => r.room.id == data.roomId).rating = oldValue + 10
+            });
+        }).catch(() => {})
+        .finally(() => {})
+        console.log(this.ratedRooms)
+        this.ratedRooms.sort((r1, r2) => r2.rating - r1.rating)
+        console.log(this.ratedRooms)
+        this.endLoading()
+    }
+}
+
+class RoomRating extends BaseItem{
+    room: Room;
+    rating: number;
+    public constructor(data: any) {
+        super();
+        this.room = data.room;
+        this.rating = 0;
     }
 }
