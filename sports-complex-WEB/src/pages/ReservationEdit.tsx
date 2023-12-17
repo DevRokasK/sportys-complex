@@ -21,6 +21,7 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         name: "",
         count: "",
         request: "",
+        price: 0,
         isLoading: true,
         isDisabled: false,
         isEdited: false,
@@ -48,17 +49,31 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         this.setState({name: this.reservation.name})
         this.setState({request: this.reservation.request})
         this.setState({count: this.reservation.personCount})
+        this.setState({price: this.reservationStore.selectedCount * this.roomStore.rooms.find(r => r.id == this.reservation.roomId).personPrice * this.reservation.personCount})
         this.setState({isLoading: false})
     }
 
     handleInput = (e: { target: { name: any; value: any; }; }) => {
         this.setState({isEdited: true})
         this.setState({ [e.target.name]: e.target.value })
+        if(e.target.name == "count"){
+            let newPrice = this.reservationStore.selectedCount * this.roomStore.rooms.find(r => r.id == this.reservation.roomId).personPrice * Number(e.target.value)
+            this.setState({price: newPrice})
+        }
     }
 
     handleSelectInput = (e) => {
         this.setState({isEdited: true})
         this.reservationStore.selected[Number(e.target.name)] = e.target.checked;
+        
+        if(e.target.checked) {
+            this.reservationStore.selectedCount = this.reservationStore.selectedCount + 1;
+        }
+        else {
+            this.reservationStore.selectedCount = this.reservationStore.selectedCount - 1;
+        }
+        let newPrice = this.reservationStore.selectedCount * this.roomStore.rooms.find(r => r.id == this.reservation.roomId).personPrice * Number(this.state["count"])
+        this.setState({price: newPrice})
     }
 
     onSubmit = (event: { preventDefault: () => void; }) => {
@@ -170,6 +185,11 @@ export class ReservationEdit extends React.Component<IReservationProps>{
                     <Button variant="primary" size="lg" disabled={this.state["isDisabled"]} onClick={this.onSubmit}>
                         Submit
                     </Button>
+                </Row>
+                <Row>
+                    <Col>
+                        <h3>Price: {this.state["price"]} eur.</h3>
+                    </Col>
                 </Row>
             </Container>
             )}

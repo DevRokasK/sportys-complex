@@ -12,6 +12,7 @@ export class ReservationStore extends BaseItem {
     @observable public reservations: Reservation[] = [];
     public occupied: boolean[] = [false, false, false, false, false, false, false];
     public selected: boolean[] = [false, false, false, false, false, false, false];
+    public selectedCount: number;
 
     public constructor(rootStore: RootStore) {
         super();
@@ -98,6 +99,9 @@ export class ReservationStore extends BaseItem {
         if(isNaN(count) || !Number.isInteger(Number(count))){
             return "Person count needs to be a whole number"
         }
+        else if (Number(count) == 0){
+            return "You need to select atleast 1 person"
+        }
 
         let reservation = new Reservation({
             name: state["name"],
@@ -153,13 +157,16 @@ export class ReservationStore extends BaseItem {
         if(isNaN(count) || !Number.isInteger(Number(count))){
             return "Person count needs to be a whole number"
         }
+        else if (Number(count) == 0){
+            return "You need to select atleast 1 person"
+        }
 
         let reservation = new Reservation({
             name: state["name"],
             start: new Date(state["date"]),
             end: new Date(state["date"]),
             personCount: Number(state["count"]),
-            price: 10,
+            price: Number(state["price"]),
             request: state["request"],
             statusId: 1,
             userId: Number(state["user"]),
@@ -246,5 +253,9 @@ export class ReservationStore extends BaseItem {
                 }
         }).catch(() => {})
         .finally(() => {console.log(this.selected)})
+        this.selectedCount = 0
+        for(let i = 0; i < this.selected.length; i++){
+            if(this.selected[i]) this.selectedCount = this.selectedCount + 1
+        }
     }
 }
