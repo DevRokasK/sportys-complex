@@ -22,9 +22,11 @@ const Rooms = ({ store }: IRoomsProps) => {
         <h1>Rooms</h1>
       </header>
 
-      <Link to="/page/new-room" className="create-room-button">
-        Create Room
-      </Link>
+      {store.rootStore.authContextStore.isAdmin && (
+        <Link to="/page/new-room" className="create-room-button">
+          Create Room
+        </Link>
+      )}
 
       {store.loading ? (
         <div className="text-center">
