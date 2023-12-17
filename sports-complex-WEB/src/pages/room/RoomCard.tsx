@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { FaEdit, FaInfoCircle } from 'react-icons/fa';
 import { HiDocumentReport } from 'react-icons/hi';
@@ -8,66 +8,51 @@ import { Menu, MenuItem } from 'react-pro-sidebar';
 import { Link } from 'react-router-dom';
 
 import { Room } from '../../models/room/Room';
+import { IConfigurationStore } from '../../stores/ConfigurationStore';
 import RoomStore from '../../stores/RoomStore';
 
 type RoomCardProperties = {
-  index: number;
+  configurationStore: IConfigurationStore;
   room: Room;
-  store: RoomStore;
+  roomStore: RoomStore;
   type: string;
 };
 
-const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
-  const [confirmDeleteIndex, setConfirmDeleteIndex] = useState<number | null>(
-    null
-  );
-  const [generateReportIndex, setGenerateReportIndex] = useState<number | null>(
-    null
-  );
+const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCardProperties) => {
+  const [showDelete, setShowDelete] = useState<boolean>(false);
+  const [showReportGeneration, setShowReportGeneration] = useState<boolean>(false);
+  const [pictureUrl, setPictureUrl] = useState<string>(room.pictureUrl);
+
+  useEffect(() => {
+    const img = new Image();
+
+    img.onerror = () => setPictureUrl(configurationStore.DEFAULT_ROOM_PICTURE_URL);
+
+    img.src = room.pictureUrl;
+  }, [room.pictureUrl]);
 
   const handleDelete = async () => {
-    if (confirmDeleteIndex !== null) {
-      const roomId = store.rooms[confirmDeleteIndex].id;
-
-      try {
-        await fetch(`https://localhost:8088/api/rooms/${roomId}`, {
-          method: "DELETE",
-        });
-
-        store.rooms.splice(confirmDeleteIndex, 1);
-        setConfirmDeleteIndex(null);
-        window.location.reload();
-      } catch (error) {
-        console.error("Error deleting room:", error);
-      }
-    }
+    await store.delete(room)
+      .then((result) => {
+        if (result) {
+          setShowDelete(false);
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
-  const showDeleteConfirmation = (index: number) => {
-    setConfirmDeleteIndex(index);
-  };
-
-  const showGenerateReport = (index: number) => {
-    setGenerateReportIndex(index);
-  };
-
-  const cancelGenerateReport = () => {
-    setGenerateReportIndex(null);
-  };
-
-  const cancelDelete = () => {
-    setConfirmDeleteIndex(null);
-  };
-
-  const exportToPdf = () => {
-    // Implement the logic to export the content to PDF
+  const downloadReport = async () => {
+    // Implement the logic to download the report
     // ...
+    setShowReportGeneration(false);
   };
 
   return (
     <>
-      <div className="card" id={type} key={index}>
-        <img className="card-img-top" src={room.pictureUrl} alt="gym image" />
+      <div className="card" id={type} key={room.id}>
+        <img className="card-img-top" src={pictureUrl} alt="room-image.png" />
 
         <div className="card-body">
           <h5 className="card-title">{room.name}</h5>
@@ -76,7 +61,7 @@ const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
             Score: {room.reviewStore.score.toPrecision(2)}
           </p>
 
-          <div onClick={() => store.selectRoom(room)}>
+          <div>
             <Menu>
               <MenuItem
                 icon={<FaInfoCircle />}
@@ -87,7 +72,7 @@ const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
 
               <MenuItem
                 className="action-button"
-                onClick={() => showDeleteConfirmation(index)}
+                onClick={() => setShowDelete(true)}
                 icon={<ImBin />}
               >
                 Remove
@@ -102,7 +87,7 @@ const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
 
               <MenuItem
                 icon={<HiDocumentReport />}
-                onClick={() => showGenerateReport(index)}
+                onClick={() => setShowReportGeneration(true)}
               >
                 Generate report
               </MenuItem>
@@ -111,18 +96,21 @@ const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
         </div>
       </div>
 
-      {confirmDeleteIndex !== null && (
-        <Modal show={true} onHide={cancelDelete}>
+      {showDelete && (
+        <Modal show={true} onHide={() => setShowDelete(false)}>
           <Modal.Header closeButton>
             <Modal.Title>Confirm Deletion</Modal.Title>
           </Modal.Header>
+
           <Modal.Body>
             <p>Are you sure you want to delete this room?</p>
           </Modal.Body>
+
           <Modal.Footer>
-            <Button variant="secondary" onClick={cancelDelete}>
+            <Button variant="secondary" onClick={() => setShowDelete(false)}>
               No
             </Button>
+
             <Button variant="primary" onClick={handleDelete}>
               Yes
             </Button>
@@ -130,42 +118,40 @@ const RoomCard = ({ index, room, store, type }: RoomCardProperties) => {
         </Modal>
       )}
 
-      {generateReportIndex !== null && (
-        <Modal show={true} onHide={cancelGenerateReport}>
+      {showReportGeneration && (
+        <Modal show={true} onHide={() => setShowReportGeneration(false)}>
           <Modal.Header closeButton>
             <Modal.Title>Generate Report</Modal.Title>
           </Modal.Header>
+
           <Modal.Body>
-            {generateReportIndex !== null &&
-              store.rooms[generateReportIndex] && (
-                <div>
-                  <p>Room Name: {store.rooms[generateReportIndex].name}</p>
-                  <p>
-                    Review Score:{" "}
-                    {store.rooms[
-                      generateReportIndex
-                    ].reviewStore.score.toPrecision(2)}
-                  </p>
-                  <p>Occupancy Today: {Math.floor(Math.random() * 101)}%</p>
-                  <p>
-                    Occupancy Comparison: {Math.floor(Math.random() * 101)}%
-                  </p>
-                  <p>Occupancy Average: {Math.floor(Math.random() * 101)}%</p>
-                </div>
-              )}
+            <div>
+              <p>Room Name: {room.name}</p>
+              <p>
+                Review Score:{" "}
+                {room.reviewStore.score.toPrecision(2)}
+              </p>
+              <p>Occupancy Today: {Math.floor(Math.random() * 101)}%</p>
+              <p>
+                Occupancy Comparison: {Math.floor(Math.random() * 101)}%
+              </p>
+              <p>Occupancy Average: {Math.floor(Math.random() * 101)}%</p>
+            </div>
           </Modal.Body>
+
           <Modal.Footer>
             <Button
               className="report-button"
               variant="secondary"
-              onClick={cancelGenerateReport}
+              onClick={() => setShowReportGeneration(false)}
             >
               Close
             </Button>
+
             <Button
               className="report-button"
               variant="primary"
-              onClick={exportToPdf}
+              onClick={downloadReport}
             >
               Save as PDF
             </Button>

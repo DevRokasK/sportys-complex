@@ -9,90 +9,78 @@ import backendAxios from '../services/axios';
 import { RootStore } from './RootStore';
 
 export class RoomStore extends BaseItem {
-  public rootStore: RootStore;
+    public rootStore: RootStore;
 
-  @observable public rooms: IRoom[];
-  @observable public selectedRoom: IRoom | null;
-  @observable public activities: Activity[];
+    @observable public activities: Activity[];
+    @observable public rooms: Room[];
 
-  public constructor(rootStore: RootStore) {
-    super();
+    public constructor(rootStore: RootStore) {
+        super();
 
-    makeObservable(this);
+        makeObservable(this);
 
-    this.rootStore = rootStore;
-    this.rooms = [];
-    this.activities = [];
-  }
-
-  @action
-  public clearSelectedRoom() {
-    this.selectedRoom = null;
-  }
-
-  updateRoom(roomId: number, updatedRoom: Partial<IRoom>) {
-    const existingRoom = this.rooms.find((room) => room.id === roomId);
-
-    if (existingRoom) {
-      Object.assign(existingRoom, updatedRoom);
+        this.activities = [];
+        this.rooms = [];
+        this.rootStore = rootStore;
     }
-  }
 
-  @action
-  public init = async () => {
-    this.startLoading();
+    @action
+    public init = async () => {
+        this.startLoading();
 
-    try {
-      const response = await backendAxios.get<IRoom[]>(
-        "https://localhost:8088/api/rooms"
-      );
-      const activitiesResponse = await backendAxios.get<Activity[]>(
-        "https://localhost:8088/api/activities"
-      );
+        try {
+            const response = await backendAxios.get<IRoom[]>("https://localhost:8088/api/rooms");
+            const activitiesResponse = await backendAxios.get<Activity[]>(
+                "https://localhost:8088/api/activities"
+            );
 
-      runInAction(() => {
-        this.rooms = response.data
-          .map((r) => new Room(r, this.rootStore))
-          .sort((a, b) => (a.reviewStore.score > b.reviewStore.score ? -1 : 1));
+            runInAction(() => {
+                this.rooms = response.data
+                    .map((r) => new Room(r, this.rootStore))
+                    .sort((a, b) => (a.reviewStore.score > b.reviewStore.score ? -1 : 1));
 
-        this.activities = activitiesResponse.data;
-      });
-    } catch (error) {
-      console.error("Error fetching rooms:", error);
-    } finally {
-      this.endLoading();
+                this.activities = activitiesResponse.data;
+            });
+        } catch (error) {
+            console.error("Error fetching rooms:", error);
+        } finally {
+            this.endLoading();
+        }
+    };
+
+    @action
+    public getRoomDetailsById = async (id: number) => {
+        return await backendAxios
+            .get(`https://localhost:8088/api/rooms/${id}`)
+            .then((response) => {
+                return new Room(response.data, this.rootStore);
+            })
+            .catch((error) => {
+                console.error("Error fetching room details:", error);
+            });
+    };
+
+    @action
+    public async create(room: RoomCreateRequest): Promise<void | Result> {
+        try {
+            await backendAxios.post("https://localhost:8088/api/rooms", room);
+        } catch (error) {
+            console.error("Error saving room changes:", error);
+
+            return resultOfError(error);
+        }
     }
-  };
 
-  @action
-  public getRoomDetailsById = async (id: number) => {
-    try {
-      const response = await backendAxios.get(
-        `https://localhost:8088/api/rooms/${id}`
-      );
+    @action
+    public async delete(room: IRoom): Promise<void | Result> {
+        try {
+            await backendAxios.delete(`https://localhost:8088/api/rooms/${room.id}`);
+        } catch (error) {
+            console.error("Error removing room:", error);
 
-      runInAction(() => {
-        this.selectedRoom = new Room(response.data, this.rootStore);
-      });
-    } catch (error) {
-      console.error("Error fetching room details:", error);
+            return resultOfError(error);
+        }
     }
-  };
-
-  @action
-  public selectRoom(room: IRoom | null) {
-    this.selectedRoom = room;
-  }
-
-  @action
-  public async create(room: RoomCreateRequest): Promise<void | Result> {
-    try {
-      await backendAxios.post("https://localhost:8088/api/rooms", room);
-    } catch (error) {
-      console.error("Error saving room changes:", error);
-      return resultOfError(error);
-    }
-  }
 }
 
 export default RoomStore;

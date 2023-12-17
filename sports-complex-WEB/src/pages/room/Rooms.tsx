@@ -38,6 +38,7 @@ const Rooms = ({ store }: IRoomsProps) => {
             <>
               {store.rooms?.map((room, index) => (
                 <RoomCard
+                  configurationStore={store.rootStore.configurationStore}
                   type={
                     index === 0
                       ? "topCardRec"
@@ -45,8 +46,7 @@ const Rooms = ({ store }: IRoomsProps) => {
                         ? "secondCardRec"
                         : "card"
                   }
-                  index={index}
-                  store={store}
+                  roomStore={store}
                   room={room}
                 />
               ))}
@@ -55,9 +55,9 @@ const Rooms = ({ store }: IRoomsProps) => {
             <>
               {store.rooms?.map((room, index) => (
                 <RoomCard
+                  configurationStore={store.rootStore.configurationStore}
                   type={"secondCard"}
-                  index={index}
-                  store={store}
+                  roomStore={store}
                   room={room}
                 />
               ))}
