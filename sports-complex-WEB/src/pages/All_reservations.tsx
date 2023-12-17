@@ -1,13 +1,15 @@
 import React from 'react';
 import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-
 import { ReservationStore } from '../stores/ReservationStore';
 import { RoomStore } from '../stores/RoomStore';
+import { IAuthContextStore } from '../stores/AuthContextStore';
+import { Dialog, DialogActions, DialogContent } from '@mui/material';
 
 export interface IReservationProps {
     reservationStore: ReservationStore;
     roomStore: RoomStore
+    authContextStore: IAuthContextStore;
 }
 
 export class AllReservations extends React.Component<IReservationProps> {
@@ -16,6 +18,10 @@ export class AllReservations extends React.Component<IReservationProps> {
     private isAdmin : boolean;
 
     state = {
+        approveCancel: false,
+        selectedCancel: "",
+        approveDelete: false,
+        selectedDelete: "",
         isLoading: true
     }
 
@@ -23,22 +29,41 @@ export class AllReservations extends React.Component<IReservationProps> {
         super(props);
         this.reservationStore = this.props.reservationStore;
         this.roomStore = this.props.roomStore;
-        this.isAdmin = true;
+        this.isAdmin = false;
         this.setup()
     }
 
     public async setup(){
         await this.roomStore.init()
         await this.reservationStore.load()
+        this.isAdmin = this.props.authContextStore.isAdmin
         this.setState({isLoading: false})
     }
 
-    onCancel(e: { target: { value: any; }; }){
+    handelCancel = (e) =>{
+        this.setState({selectedCancel: e.target.id})
+        this.setState({approveCancel: true})
+    }
+
+    handleCancelClose = () =>{
+        this.setState({approveCancel: false})
+    }
+
+    handleCancelApprove =() => {
 
     }
 
-    onDelete = (event: { target: { id: any; }; }) =>{
-        this.reservationStore.deleteReservation(Number(event.target.id))
+    handleDelete = (e) =>{
+        this.setState({selectedDelete: e.target.id})
+        this.setState({approveDelete: true})
+    }
+
+    handleDeleteClose = () =>{
+        this.setState({approveDelete: false})
+    }
+
+    handleDeleteApprove = () =>{
+        this.reservationStore.deleteReservation(Number(this.state["selectedDelete"]))
         window.location.reload();
     }
 
@@ -113,10 +138,10 @@ export class AllReservations extends React.Component<IReservationProps> {
                                                     </Link>
                                                 </Col>
                                                 <Col>
-                                                    <Button variant="danger">Cancel</Button>
+                                                    <Button id={reservation.id.toString()} variant="danger" onClick={this.handelCancel}>Cancel</Button>
                                                 </Col>
                                                 <Col>
-                                                    <Button variant="danger" id={reservation.id.toString()} onClick={this.onDelete}>Delete</Button>
+                                                    <Button variant="danger" id={reservation.id.toString()} onClick={this.handleDelete}>Delete</Button>
                                                 </Col>
                                             </Row>
                                         </>
@@ -132,6 +157,34 @@ export class AllReservations extends React.Component<IReservationProps> {
                         </Container>
                     </div>
             )}
+            {( this.state["approveCancel"] ) && (
+                <Dialog open={this.state["approveCancel"]} onClose={this.handleCancelClose}>
+                <DialogContent>
+                    <div className='alert alert-danger' role='alert'>
+                        Are you sure you want to cancel?
+                    </div>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button variant="danger" onClick={this.handleCancelApprove}>Yes</Button>
+                        <Button variant="danger" onClick={this.handleCancelClose}>No</Button>
+                    </DialogActions>
+                </Dialog>
+            )}
+
+            {( this.state["approveDelete"] ) && (
+                <Dialog open={this.state["approveDelete"]} onClose={this.handleDeleteClose}>
+                <DialogContent>
+                    <div className='alert alert-danger' role='alert'>
+                        Are you sure you want to delete?
+                    </div>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button variant="danger" onClick={this.handleDeleteApprove}>Yes</Button>
+                        <Button variant="danger" onClick={this.handleDeleteClose}>No</Button>
+                    </DialogActions>
+                </Dialog>
+            )}
         </>);
+        
     };
 };

@@ -192,10 +192,9 @@ export class ReservationStore extends BaseItem {
     }
 
     @action
-    public async deleteReservation(index: number){
-        let reservationId = this.reservations[index].id;
+    public async deleteReservation(reservId: number){
         return await backendAxios
-            .delete<number>(`/reservations/${reservationId}`)
+            .delete<number>(`/reservations/${reservId}`)
             .then(async (response) => {
                 return undefined;
             })
