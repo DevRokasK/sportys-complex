@@ -76,11 +76,7 @@ const RoomView = ({ configurationStore, isAdmin, roomStore }: RoomProperties) =>
             <h5 className="flexItemLarge">{room.name}</h5>
 
             <p className="flexItemLarge">{room.description}</p>
-
-            {room.reviewStore.score && (
-              <p className="flexItemLarge">📑 <strong>Reviewed by:</strong> ⌞ {room.reviewStore.score + ' ⭐'} ⌝</p>
-            )}
-
+            <p className="flexItemLarge">⭐ <strong>Review score:</strong> {room.reviewStore.score ? `⌞${room.reviewStore.score}⌝` : 'None yet :('}</p>
             <p className="flexItemLarge">🛣️ <strong>Address:</strong> {room.address}</p>
 
             <Divider />

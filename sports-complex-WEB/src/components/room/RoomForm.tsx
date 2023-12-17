@@ -14,7 +14,7 @@ import RoomFormValues from '../../models/room/RoomFormValues';
 import RoomStore from '../../stores/RoomStore';
 
 type RoomFormProperties<T> = {
-  onSubmit: (request: T) => Promise<void>;
+  onSubmit: (request: T, clearForm: () => void) => Promise<void>;
   room?: IRoom;
   store: RoomStore;
   valuesMapper: (values: RoomFormValues) => T;
@@ -49,7 +49,19 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
       activities: activities
     };
 
-    await onSubmit(valuesMapper(values));
+    await onSubmit(valuesMapper(values), () => {
+      adDisabledRef.current.checked = false;
+      addressRef.current.value = "";
+      availabilityRef.current.checked = false;
+      descriptionRef.current.value = "";
+      forAdultsRef.current.checked = false;
+      maxClientsRef.current.value = "";
+      nameRef.current.value = "";
+      personPriceRef.current.value = "";
+      pictureUrlRef.current.value = "";
+
+      setActivities([]);
+    });
   };
 
   const changeActivity = (

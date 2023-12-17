@@ -34,7 +34,9 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
   const handleDelete = async () => {
     await store.delete(room)
       .then((result) => {
-        if (result) {
+        if (!result) {
+          store.rooms = store.rooms.filter((r) => r.id !== room.id);
+
           setShowDelete(false);
         }
       })
@@ -54,10 +56,9 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
 
         <div className="card-body">
           <h5 className="card-title">{room.name}</h5>
+
           <p className="card-text">{room.description}</p>
-          <p className="card-text">
-            Reviewed by ⌞ {isNaN(room.reviewStore.score) ? '?' : room.reviewStore.score.toPrecision(2) + ' ⭐'} ⌝
-          </p>
+          <p className="card-text">⭐ <strong>{`⌞${room.reviewStore.score ? room.reviewStore.scoreFixed : '∅'}⌝`}</strong></p>
 
           <div>
             <Menu>

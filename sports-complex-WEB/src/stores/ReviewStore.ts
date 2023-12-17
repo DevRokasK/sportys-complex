@@ -28,6 +28,10 @@ export class ReviewStore extends BaseItem {
         return this.reviews.reduce((sum, review) => sum + review.score, 0) / this.reviews.length;
     }
 
+    public get scoreFixed(): string {
+        return this.score.toPrecision(2);
+    }
+
     public async init() {
         this.startLoading();
 
