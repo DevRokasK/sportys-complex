@@ -87,6 +87,7 @@ class App extends Component {
                                     path='reservations_all/*'
                                     element={
                                         <AllReservations
+                                            authContextStore={this.store.authContextStore}
                                             reservationStore={this.store.reservationStore}
                                             roomStore={this.store.roomStore}
                                         />

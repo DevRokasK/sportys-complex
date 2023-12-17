@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { ReservationStore } from '../stores/ReservationStore';
 import { IAuthContextStore } from '../stores/AuthContextStore';
 import RoomStore from '../stores/RoomStore';
+import { Dialog, DialogActions, DialogContent } from '@mui/material';
 
 export interface IReservationProps {
     store: ReservationStore;
@@ -16,6 +17,8 @@ export class UserReservations extends React.Component<IReservationProps> {
     private reservationStore: ReservationStore;
     private roomStore: RoomStore;
     state = {
+        approveCancel: false,
+        selectedCancel: "",
         isLoading: true
     }
 
@@ -27,9 +30,22 @@ export class UserReservations extends React.Component<IReservationProps> {
     }
 
     public async setup(){
-        this.roomStore.init()
+        await this.roomStore.init()
         await this.reservationStore.loadUsers(this.props.authContextStore.getUser.id)
         this.setState({isLoading: false})
+    }
+
+    handelCancel = (e) =>{
+        this.setState({selectedCancel: e.target.id})
+        this.setState({approveCancel: true})
+    }
+
+    handleCancelClose = () =>{
+        this.setState({approveCancel: false})
+    }
+
+    handleCancelApprove = () => {
+        console.log(this.state["selectedCancel"])
     }
 
     public render() {
@@ -39,7 +55,7 @@ export class UserReservations extends React.Component<IReservationProps> {
                 <h1>Your reservations</h1>
             </header>
 
-            {!this.reservationStore.loading ?
+            {!this.reservationStore.loading && !this.roomStore.loading ?
                 <div className="flexContainer">
                     <Container>
                         {this.reservationStore.reservations.map((reservation, index) => {
@@ -71,7 +87,7 @@ export class UserReservations extends React.Component<IReservationProps> {
                                                         </Link>
                                                     </Col>
                                                     <Col>
-                                                        <Button variant="danger">Cancel</Button>
+                                                        <Button variant="danger" id={reservation.id.toString()} onClick={this.handelCancel}>Cancel</Button>
                                                     </Col>
                                                 </Row>
                                             </Container>
@@ -89,7 +105,19 @@ export class UserReservations extends React.Component<IReservationProps> {
                     </div>
                 </div>
             }
-
+            {( this.state["approveCancel"] ) && (
+                <Dialog open={this.state["approveCancel"]} onClose={this.handleCancelClose}>
+                <DialogContent>
+                    <div className='alert alert-danger' role='alert'>
+                        Are you sure you want to cancel?
+                    </div>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button variant="danger" onClick={this.handleCancelApprove}>Yes</Button>
+                        <Button variant="danger" onClick={this.handleCancelClose}>No</Button>
+                    </DialogActions>
+                </Dialog>
+            )}
         </>);
     };
 };
