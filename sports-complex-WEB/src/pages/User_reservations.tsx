@@ -66,7 +66,7 @@ export class UserReservations extends React.Component<IReservationProps> {
                                                 </Row>
                                                 <Row>
                                                     <Col>
-                                                        <Link to={`/page/reservation/${index}`}>
+                                                        <Link to={`/page/reservation/${reservation.id}`}>
                                                             <Button variant="success">Edit</Button>
                                                         </Link>
                                                     </Col>

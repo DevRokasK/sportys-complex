@@ -75,21 +75,23 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
                                         >
                                             All reservations
                                         </MenuItem>
-
+                                        
+                                        {(!this.props.store.isAdmin || this.props.store.isAdmin) && (
+                                            <>
                                         <MenuItem
                                             icon={<FaBookOpen />}
                                             component={<Link to='/page/reservations' />}
                                         >
                                             Your reservations
                                         </MenuItem>
-
-                                        {this.props.store.isAdmin && (
-                                            <MenuItem
-                                                icon={<FaBookmark />}
-                                                component={<Link to='/page/reservation_create' />}
-                                            >
-                                                Create a reservation
-                                            </MenuItem>
+                                        
+                                        <MenuItem
+                                            icon={<FaBookmark />}
+                                            component={<Link to='/page/reservation_create' />}
+                                        >
+                                            Create a reservation
+                                        </MenuItem>
+                                        </>
                                         )}
                                     </SubMenu>
                                 )) || (

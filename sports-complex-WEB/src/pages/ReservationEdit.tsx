@@ -4,6 +4,7 @@ import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { ReservationStore } from '../stores/ReservationStore';
 import RoomStore from '../stores/RoomStore';
 import { Checkbox, FormControlLabel } from '@mui/material';
+import Reservation from '../models/Reservation';
 
 export interface IReservationProps {
     reservationStore: ReservationStore;
@@ -14,6 +15,7 @@ export class ReservationEdit extends React.Component<IReservationProps>{
     private roomStore: RoomStore;
     private reservationStore: ReservationStore;
     private id: number;
+    private reservation: Reservation;
 
     state = {
         name: "",
@@ -33,19 +35,19 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         this.reservationStore = props.reservationStore;
         const url = window.location.pathname.split("/")
         this.id = +url[url.length - 1];
-
+    
         this.setup()
     }
 
     public async setup(){
         await this.roomStore.init()
         await this.reservationStore.load()
-        let reservation = this.reservationStore.reservations[this.id];
-        await this.reservationStore.reloadTimes(reservation.start, reservation.roomId)
-        await this.reservationStore.reloadSelected(reservation.id)
-        this.setState({name: reservation.name})
-        this.setState({request: reservation.request})
-        this.setState({count: reservation.personCount})
+        this.reservation = this.reservationStore.reservations.find(r => r.id == this.id);
+        await this.reservationStore.reloadTimes(this.reservation.start, this.reservation.roomId)
+        await this.reservationStore.reloadSelected(this.reservation.id)
+        this.setState({name: this.reservation.name})
+        this.setState({request: this.reservation.request})
+        this.setState({count: this.reservation.personCount})
         this.setState({isLoading: false})
     }
 
@@ -63,7 +65,7 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         event.preventDefault()
         if(this.state["isEdited"])
         {
-            var response = this.reservationStore.UpdateReservation(this.state, this.reservationStore.reservations[this.id].id)
+            var response = this.reservationStore.UpdateReservation(this.state, this.reservation.id)
 
             response.then(data => {
                 console.log(data);
@@ -89,9 +91,6 @@ export class ReservationEdit extends React.Component<IReservationProps>{
     }
 
     public render(){
-        const url = window.location.pathname.split("/")
-        const id = +url[url.length - 1];
-        const reservation = this.reservationStore.reservations[id];
         const hourOffset = 8;
 
         return (
@@ -109,20 +108,20 @@ export class ReservationEdit extends React.Component<IReservationProps>{
                 <Row>
                     <Col xs={9}>
                         <Form.Label>Name of the reservation</Form.Label>
-                        <Form.Control type="text" name="name" placeholder="Enter the name" defaultValue={reservation.name} onChange={this.handleInput}/>
+                        <Form.Control type="text" name="name" placeholder="Enter the name" defaultValue={this.reservation.name} onChange={this.handleInput}/>
                     </Col>
                     <Col>
                         <Form.Label>Person count</Form.Label>
-                        <Form.Control type="text" name="count" placeholder="Enter how many people" defaultValue={reservation.personCount} onChange={this.handleInput}/>
+                        <Form.Control type="text" name="count" placeholder="Enter how many people" defaultValue={this.reservation.personCount} onChange={this.handleInput}/>
                     </Col>
                 </Row>
                 <Row>
                     <Form.Label>Requests</Form.Label>
-                    <Form.Control as="textarea" name="request" aria-label="With textarea" placeholder="Enter requests" defaultValue={reservation.request} onChange={this.handleInput}/>
+                    <Form.Control as="textarea" name="request" aria-label="With textarea" placeholder="Enter requests" defaultValue={this.reservation.request} onChange={this.handleInput}/>
                 </Row>
                 <Row>
                     <div className="card" id="card">
-                        <h5 className="card-title"><b>Room name: </b>{this.roomStore.rooms.find((element) => element.id == reservation.roomId).name}</h5>
+                        <h5 className="card-title"><b>Room name: </b>{this.roomStore.rooms.find((element) => element.id == this.reservation.roomId).name}</h5>
                         <Row>
                         {!this.roomStore.loading ?
                         <>

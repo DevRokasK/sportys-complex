@@ -28,7 +28,7 @@ export class AllReservations extends React.Component<IReservationProps> {
     }
 
     public async setup(){
-        this.roomStore.init()
+        await this.roomStore.init()
         await this.reservationStore.load()
         this.setState({isLoading: false})
     }
@@ -49,7 +49,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                 <h1>All reservations</h1>
             </header>
             
-            {(this.props.reservationStore.loading && (
+            {((this.props.reservationStore.loading || this.props.roomStore.loading) && (
                 <div className='d-flex w-75 justify-content-center align-items-center'>
                 <h1>Loading...</h1>
             </div>
@@ -108,7 +108,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                                         <>
                                         <Row>
                                                 <Col>
-                                                    <Link to={`/page/reservation/${index}`}>
+                                                    <Link to={`/page/reservation/${reservation.id}`}>
                                                     <Button variant="success">Edit</Button>
                                                     </Link>
                                                 </Col>
@@ -116,7 +116,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                                                     <Button variant="danger">Cancel</Button>
                                                 </Col>
                                                 <Col>
-                                                    <Button variant="danger" id={index.toString()} onClick={this.onDelete}>Delete</Button>
+                                                    <Button variant="danger" id={reservation.id.toString()} onClick={this.onDelete}>Delete</Button>
                                                 </Col>
                                             </Row>
                                         </>
