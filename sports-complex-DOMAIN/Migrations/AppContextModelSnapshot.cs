@@ -163,6 +163,85 @@ namespace sports_complex_DOMAIN.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Activities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Football fields with various sizes. The minimum size is 30m long and 15m wide.",
+                            Name = "Football",
+                            RecommendedClients = 6
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Volleyball - a team sport in which two teams of six players are separated by a net.Each team tries to score points by grounding a ball on the other team's court under organized rules.",
+                            Name = "Volleyball",
+                            RecommendedClients = 6
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Basketball court with 5 players on each team.",
+                            Name = "Basketball 5x5",
+                            RecommendedClients = 10
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Basketball, but with 3 players on each team.",
+                            Name = "Basketball 3x3",
+                            RecommendedClients = 6
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Tennis court with 2 players on each team. Can also be 1 by 1.",
+                            Name = "Tennis",
+                            RecommendedClients = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "A great place to do some exercises. Equipment is available.",
+                            Name = "Gym",
+                            RecommendedClients = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Yoga room. Equipment is available, including yoga mats.",
+                            Name = "Yoga",
+                            RecommendedClients = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "A great place to swim. The minimum depth is 1.5m and the maximum depth is 2m.",
+                            Name = "Swimming Pool Small",
+                            RecommendedClients = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "A great place to swim. The minimum depth is 2m and the maximum depth is 3m.",
+                            Name = "Swimming Pool Big",
+                            RecommendedClients = 1
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Description = "A great place to play table games. The room is at least 10m long and 10m wide.",
+                            Name = "Table Games",
+                            RecommendedClients = 1
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Description = "A great place to play computer games or do e-sports. Low ping is guaranteed.",
+                            Name = "Computer Games",
+                            RecommendedClients = 1
+                        });
                 });
 
             modelBuilder.Entity("sports_complex_DOMAIN.Entities.Administrator", b =>
@@ -378,6 +457,8 @@ namespace sports_complex_DOMAIN.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RoomId");
+
                     b.ToTable("Reviews");
                 });
 
@@ -428,10 +509,6 @@ namespace sports_complex_DOMAIN.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
-
-                    b.Property<string>("Active")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
 
                     b.Property<int>("ActivityId")
                         .HasColumnType("INTEGER");
@@ -582,8 +659,8 @@ namespace sports_complex_DOMAIN.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "5ae4c5c8-a740-471a-aa7d-1fcdec7d9c35",
-                            DateBirth = new DateTime(1993, 12, 21, 0, 0, 0, 0, DateTimeKind.Local),
+                            ConcurrencyStamp = "d79a1049-3e93-42b4-b622-31588b66522d",
+                            DateBirth = new DateTime(1993, 12, 24, 0, 0, 0, 0, DateTimeKind.Local),
                             Email = "admin@sportscontext.com",
                             EmailConfirmed = true,
                             FirstName = "Sports",
@@ -594,7 +671,7 @@ namespace sports_complex_DOMAIN.Migrations
                             PasswordHash = "AQAAAAIAAYagAAAAEFe2TbCxEcH6RkTQF2aiW3z50mehAMeEmo2gNrl1XjUupN7WXyctR3/yUxBm+2hyBg==",
                             PhoneNumber = "0000000000",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "e6b3270b-5fee-4285-8326-5195d3c3932f",
+                            SecurityStamp = "6eead904-6988-4cb7-9671-2c0a06de0ea7",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
                         });
@@ -723,6 +800,17 @@ namespace sports_complex_DOMAIN.Migrations
                     b.Navigation("ThisReservation");
                 });
 
+            modelBuilder.Entity("sports_complex_DOMAIN.Entities.Review", b =>
+                {
+                    b.HasOne("sports_complex_DOMAIN.Entities.Room", "Room")
+                        .WithMany("Reviews")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Room");
+                });
+
             modelBuilder.Entity("sports_complex_DOMAIN.Entities.RoomActivity", b =>
                 {
                     b.HasOne("sports_complex_DOMAIN.Entities.Activity", "Activity")
@@ -785,6 +873,8 @@ namespace sports_complex_DOMAIN.Migrations
                     b.Navigation("Reports");
 
                     b.Navigation("ReservedActivities");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("sports_complex_DOMAIN.Entities.User", b =>
