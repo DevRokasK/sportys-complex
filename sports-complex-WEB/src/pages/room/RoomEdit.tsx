@@ -10,12 +10,10 @@ import { RoomStore } from '../../stores/RoomStore';
 
 const resolveFormProperties = (room: IRoom, setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomEditRequest> => {
   return {
-    onSubmit: async (request, clearForm) => {
-      const result = await store.create(request);
+    onSubmit: async (request) => {
+      const result = await store.edit(request, room.id);
 
       if (!result) {
-        clearForm();
-
         return;
       }
 

@@ -11,12 +11,12 @@ namespace sports_complex_API.Controllers;
 
 [ApiController]
 [Route("api/rooms")]
-public class RoomsController : ControllerBase
+public class RoomController : ControllerBase
 {
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
 
-    public RoomsController(SportsContext context, IMapper mapper)
+    public RoomController(SportsContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;

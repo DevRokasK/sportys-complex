@@ -1,4 +1,4 @@
-import { makeObservable, observable, runInAction } from 'mobx';
+import { action, makeObservable, observable, runInAction } from 'mobx';
 
 import { BaseItem } from '../models/BaseItem';
 import Reservation from '../models/Reservation';
@@ -32,28 +32,45 @@ export class ReviewStore extends BaseItem {
         return this.score.toPrecision(2);
     }
 
+    @action
     public async init() {
         this.startLoading();
 
         this.getReviews();
-        this.allowNewReview = await this.allowReview();
 
-        this.endLoading();
+        this.allowReview()
+            .then((result) => {
+                runInAction(() => {
+                    this.allowNewReview = result;
+                });
+            })
+            .catch((error) => {
+                console.error("Error when checking if review is allowed:", error);
+            })
+            .finally(() => {
+                this.endLoading();
+            });
     }
 
+    @action
     public async getReviews() {
         this.reviews = [];
+
         try {
             const response = await backendAxios.get(
                 `https://localhost:8088/api/reviews/${this.roomId}`
             );
-            this.reviews = response.data.map((roomData: any) => new Review(roomData));
-            this.reviews.sort((a, b) => (a.score > b.score ? -1 : 1));
+
+            runInAction(() => {
+                this.reviews = response.data.map((roomData: any) => new Review(roomData));
+                this.reviews.sort((a, b) => (a.score > b.score ? -1 : 1));
+            });
         } catch (error) {
             console.error("Error loading reviews:", error);
         }
     }
 
+    @action
     public async addReview(newReview: Review) {
         if (!this.rootStore.authContextStore.isGuest) {
             try {
@@ -70,7 +87,9 @@ export class ReviewStore extends BaseItem {
                     reviewData
                 );
                 if (response.status == 200) {
-                    this.reviews.push(newReview);
+                    runInAction(() => {
+                        this.reviews.push(newReview);
+                    });
                 }
             } catch (error) {
                 console.error("Error loading reviews:", error);
@@ -78,6 +97,7 @@ export class ReviewStore extends BaseItem {
         }
     }
 
+    @action
     public async deleteReview(id: number) {
         const reviewId = this.reviews[id].id;
 

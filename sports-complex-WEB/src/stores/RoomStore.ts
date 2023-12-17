@@ -5,6 +5,7 @@ import { BaseItem } from '../models/BaseItem';
 import Result, { resultOfError } from '../models/Result';
 import { IRoom, Room } from '../models/room/Room';
 import RoomCreateRequest from '../models/room/RoomCreateRequest';
+import RoomEditRequest from '../models/room/RoomEditRequest';
 import backendAxios from '../services/axios';
 import { RootStore } from './RootStore';
 
@@ -83,9 +84,9 @@ export class RoomStore extends BaseItem {
     }
 
     @action
-    public async edit(room: IRoom): Promise<void | Result> {
+    public async edit(room: RoomEditRequest, id: number): Promise<void | Result> {
         try {
-            await backendAxios.put(`https://localhost:8088/api/rooms/${room.id}`, room);
+            await backendAxios.put(`https://localhost:8088/api/rooms/${id}`, room);
         } catch (error) {
             console.error("Error updating room:", error);
 
