@@ -49,9 +49,10 @@ export class CreateReservation extends React.Component<IRoomsProps>{
     public async setup(){
         await this.roomStore.init()
         await this.reservationStore.load()
-        await this.reservationStore.reloadTimes(new Date(), this.roomStore.rooms[0].id)
+        await this.reservationStore.loadRatedRooms(this.props.authContextStore.getUser.id);
+        await this.reservationStore.reloadTimes(new Date(), this.reservationStore.ratedRooms[0].room.id)
         this.setState({date: new Date().toISOString().substring(0, 10)});
-        this.setState({room: this.roomStore.rooms[0].id.toString()});
+        this.setState({room: this.reservationStore.ratedRooms[0].room.id.toString()});
         this.setState({user: this.props.authContextStore.getUser.id.toString()});
         this.setState({isLoading: false})
     }
@@ -87,7 +88,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
     handleInput = (e: { target: { name: any; value: any; }; }) => {
         this.setState({ [e.target.name]: e.target.value })
         if(e.target.name == "count"){
-            let newPrice = this.selectedCount * this.roomStore.rooms.find(r => r.id == Number(this.state["room"])).personPrice * Number(e.target.value)
+            let newPrice = this.selectedCount * this.reservationStore.ratedRooms.find(r => r.room.id == Number(this.state["room"])).room.personPrice * Number(e.target.value)
             this.setState({price: newPrice})
         }
     }
@@ -102,7 +103,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         this.setState({loading: true})
         this.setState({ [e.target.name]: e.target.value })
         this.reloadTimes(Number(e.target.value), new Date(this.state["date"]))
-        let newPrice = this.selectedCount * this.roomStore.rooms.find(r => r.id == Number(e.target.value)).personPrice * Number(this.state["count"])
+        let newPrice = this.selectedCount * this.reservationStore.ratedRooms.find(r => r.room.id == Number(this.state["room"])).room.personPrice * Number(this.state["count"])
         this.setState({price: newPrice})
     }
 
@@ -115,7 +116,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
         else {
             this.selectedCount = this.selectedCount - 1;
         }
-        let newPrice = this.selectedCount * this.roomStore.rooms.find(r => r.id == Number(this.state["room"])).personPrice * Number(this.state["count"])
+        let newPrice = this.selectedCount * this.reservationStore.ratedRooms.find(r => r.room.id == Number(this.state["room"])).room.personPrice * Number(this.state["count"])
         this.setState({price: newPrice})
     }
 
@@ -160,9 +161,9 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                             <Form.Select aria-label="Default select example" name="room" onChange={this.handleRoomChange}>
                                 {!this.roomStore.loading ?
                                 <>
-                                {this.roomStore.rooms.map((room, index) => {
+                                {this.reservationStore.ratedRooms.map((item, index) => {
                                      return (
-                                            <option value={room.id} key={index}>{room.name}</option>
+                                            <option value={item.room.id} key={index}>{item.room.name}</option>
                                         );
                                     })}
                                 </>
@@ -176,7 +177,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                     <Row><h4 style={{marginTop:"20px"}}>Choose a room and time</h4></Row>
                     <Row>
                             <div className="card" id="card">
-                            <h5 className="card-title"><b>Room name: </b>{this.roomStore.rooms.find(r => r.id == Number(this.state["room"])).name}</h5>
+                            <h5 className="card-title"><b>Room name: </b>{this.reservationStore.ratedRooms.find(r => r.room.id == Number(this.state["room"])).room.name}</h5>
                             <Row>
                                 {this.reservationStore.occupied.map((status, i) =>{
                                     return(
