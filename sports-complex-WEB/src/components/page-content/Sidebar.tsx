@@ -9,10 +9,10 @@ import { Link } from 'react-router-dom';
 
 import { Divider } from '@fluentui/react-components';
 
-import { AuthContextStore } from '../../stores/AuthContextStore';
+import { IAuthContextStore } from '../../stores/AuthContextStore';
 
 type SidebarProperties = {
-    store: AuthContextStore;
+    store: IAuthContextStore;
 };
 
 type SidebarState = {
@@ -75,33 +75,33 @@ class Sidebar extends Component<SidebarProperties, SidebarState> {
                                         >
                                             All reservations
                                         </MenuItem>
-                                        
+
                                         {(!this.props.store.isAdmin || this.props.store.isAdmin) && (
                                             <>
-                                        <MenuItem
-                                            icon={<FaBookOpen />}
-                                            component={<Link to='/page/reservations' />}
-                                        >
-                                            Your reservations
-                                        </MenuItem>
-                                        
-                                        <MenuItem
-                                            icon={<FaBookmark />}
-                                            component={<Link to='/page/reservation_create' />}
-                                        >
-                                            Create a reservation
-                                        </MenuItem>
-                                        </>
+                                                <MenuItem
+                                                    icon={<FaBookOpen />}
+                                                    component={<Link to='/page/reservations' />}
+                                                >
+                                                    Your reservations
+                                                </MenuItem>
+
+                                                <MenuItem
+                                                    icon={<FaBookmark />}
+                                                    component={<Link to='/page/reservation_create' />}
+                                                >
+                                                    Create a reservation
+                                                </MenuItem>
+                                            </>
                                         )}
                                     </SubMenu>
                                 )) || (
-                                <MenuItem
-                                    icon={<FaCalendarCheck />}
-                                    component={<Link to='/page/reservations_all' />}
-                                >
-                                    Reservations
-                                </MenuItem>
-                            )}
+                                    <MenuItem
+                                        icon={<FaCalendarCheck />}
+                                        component={<Link to='/page/reservations_all' />}
+                                    >
+                                        Reservations
+                                    </MenuItem>
+                                )}
 
                             {this.props.store.isAdmin && (
                                 <>

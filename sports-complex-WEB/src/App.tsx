@@ -1,17 +1,17 @@
 import { Component, ReactNode } from 'react';
-import { Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 
 import Footer from './components/page-content/Footer';
 import Sidebar from './components/page-content/Sidebar';
 import { AllReservations } from './pages/All_reservations';
 import AuthPageBoostrap from './pages/auth/AuthPageBoostrap';
 import { CreateReservation } from './pages/Create_reservation';
-import { EditRoom } from './pages/room/EditRoom';
 import { Home } from './pages/Home';
-import { NewRoom } from './pages/room/NewRoom';
 import NotFound from './pages/NotFound';
 import { ReservationEdit } from './pages/ReservationEdit';
 import { ReviewRaport } from './pages/review/Reviews';
+import { EditRoom } from './pages/room/EditRoom';
+import { NewRoom } from './pages/room/NewRoom';
 import { RoomInfo } from './pages/room/Room';
 import Rooms from './pages/room/Rooms';
 import UserPageBootstrap from './pages/user/UserPageBootstrap';
@@ -35,8 +35,6 @@ class App extends Component {
                 <main className='main'>
                     <div className={"content"}>
                         <Routes>
-                            <Route path='/' element={<Home />} />
-
                             <Route path='/page' element={<Outlet />}>
                                 <Route
                                     path='auth/*'
@@ -130,7 +128,7 @@ class App extends Component {
                                 <Route path='*' element={<NotFound />} />
                             </Route>
 
-                            <Route path='*' element={<NotFound />} />
+                            <Route path='*' element={<Navigate to={"/page/home"} replace />} />
                         </Routes>
                     </div>
 
