@@ -11,6 +11,8 @@ import RoomReport from '../models/room/RoomReport';
 import backendAxios from '../services/Axios';
 import { toLocalDateString } from '../services/DateHandler';
 import { RootStore } from './RootStore';
+import Reservation from '../models/Reservation';
+import axios from 'axios';
 
 export class RoomStore extends BaseItem {
     public rootStore: RootStore;
@@ -29,7 +31,7 @@ export class RoomStore extends BaseItem {
     }
 
     @action
-    public init = async () => {
+    public async init(): Promise<void> {
         this.startLoading();
 
         try {
@@ -44,13 +46,17 @@ export class RoomStore extends BaseItem {
                     .sort((a, b) => (a.reviewStore.score > b.reviewStore.score ? -1 : 1));
 
                 this.activities = activitiesResponse.data;
+
+
             });
+
+            await this.checkRecommendations();
         } catch (error) {
             console.error("Error fetching rooms:", error);
         } finally {
             this.endLoading();
         }
-    };
+    }
 
     @action
     public getRoomById = async (id: number) => {
@@ -122,9 +128,9 @@ export class RoomStore extends BaseItem {
         return await backendAxios
             .get<RoomReport>(
                 "https://localhost:8088/api/rooms/reports/" +
-                    `${request.roomId}&${request.activityId}/${toLocalDateString(
-                        request.dateStart
-                    )}&${toLocalDateString(request.dateEnd)}`
+                `${request.roomId}&${request.activityId}/${toLocalDateString(
+                    request.dateStart
+                )}&${toLocalDateString(request.dateEnd)}`
             )
             .then((response) => {
                 return response.data;
@@ -134,6 +140,36 @@ export class RoomStore extends BaseItem {
 
                 return resultOfError(error);
             });
+    }
+
+    private async checkRecommendations() {
+        if (this.rootStore.authContextStore.isAuthenticated) {
+            let reservations: Reservation[]
+
+            let response = await axios.get(`https://localhost:8088/api/reservations/${this.rootStore.authContextStore.getUser.id}`);
+            if (response.status === 200) {
+                reservations = response.data.map((data: any) => new Reservation(data));
+            }
+
+            this.rooms.forEach(room => {
+                const index = reservations.findIndex(value => value.roomId === room.id);
+                if (index > -1) {
+                    room.setRecommended();
+                }
+            })
+
+            runInAction(() => {
+                this.rooms.sort(this.compareObjects);
+            });
+        }
+    }
+
+    private compareObjects(a: Room, b: Room): number {
+        if (a.isRecommended !== b.isRecommended) {
+            return a.isRecommended ? -1 : 1;
+        }
+
+        return b.reviewStore.score - a.reviewStore.score;
     }
 }
 

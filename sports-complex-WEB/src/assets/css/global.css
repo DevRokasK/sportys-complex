@@ -172,8 +172,8 @@ a:hover {
 #cardRec {
   margin: 16px 32px;
   flex: 25%;
-  border: #c3f73a 2px solid;
-  border-radius: 5px;
+  /* border: #c3f73a 2px solid;
+  border-radius: 5px; */
 }
 
 #secondCard {
