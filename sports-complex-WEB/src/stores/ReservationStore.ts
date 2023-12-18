@@ -78,7 +78,7 @@ export class ReservationStore extends BaseItem {
         .finally(() => {this.endLoading()})
     }
 
-    public async UpdateReservation(state: any, reservId: Number){
+    public async UpdateReservation(state: any, reservId: Number, isAdmin: boolean){
         let hourOffset = 8;
         var start = -1
         var end = -1
@@ -125,13 +125,14 @@ export class ReservationStore extends BaseItem {
         reservation.start.setHours(start)
         reservation.end.setHours(end)
 
-        let currentDate = new Date()
-        let timeDiff = (reservation.start.getTime() - currentDate.getTime())
+        if(!isAdmin){
+            let currentDate = new Date()
+            let timeDiff = (reservation.start.getTime() - currentDate.getTime())
 
-        if(timeDiff/1000 < 7200){
-            return "Cannot edit reservation, because less than 2 hours is left until its start"
+            if(timeDiff/1000 < 7200){
+                return "Cannot edit reservation, because less than 2 hours is left until its start"
+            }
         }
-
         return await backendAxios
         .put<number>(`/reservations/${reservId}`, reservation)
         .then(async (response) => {
