@@ -65,8 +65,8 @@ public class AuthController : ControllerBase
 
         return result.Value switch
         {
-            EmailConfirmState.Confirmed => Redirect(_configurationFrontendEndpoints.Logout),
-            EmailConfirmState.AlreadyConfirmed => Redirect(_configurationFrontendEndpoints.Home),
+            EmailConfirmState.ConfirmedNow => Redirect(_configurationFrontendEndpoints.Logout),
+            EmailConfirmState.ConfirmedBefore => Redirect(_configurationFrontendEndpoints.Home),
             _ => Redirect(_configurationFrontendEndpoints.Home)
         };
     }

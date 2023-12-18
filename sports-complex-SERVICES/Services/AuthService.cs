@@ -69,7 +69,7 @@ public class AuthService : IAuthService
 
         if (user.EmailConfirmed)
         {
-            return Result<EmailConfirmState>.Ok(EmailConfirmState.AlreadyConfirmed);
+            return Result<EmailConfirmState>.Ok(EmailConfirmState.ConfirmedBefore);
         }
 
         var token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(confirmCode));
@@ -77,7 +77,7 @@ public class AuthService : IAuthService
 
         return !result.Succeeded
             ? Result<EmailConfirmState>.Failure("Confirmation failed, provided token is not valid")
-            : Result<EmailConfirmState>.Ok(EmailConfirmState.Confirmed);
+            : Result<EmailConfirmState>.Ok(EmailConfirmState.ConfirmedNow);
     }
 
     public string GenerateJwtToken(User user)

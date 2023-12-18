@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
+using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models.Room.Create;
 using sports_complex_DOMAIN.Models.Room.Edit;
@@ -11,6 +13,7 @@ namespace sports_complex_API.Controllers;
 
 [ApiController]
 [Route("/api/rooms")]
+[Authorize(Roles = Role.Administrator)]
 public class RoomController : ControllerBase
 {
     /*
@@ -60,6 +63,7 @@ public class RoomController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Get()
     {
         return Ok(
@@ -76,6 +80,7 @@ public class RoomController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetRoomById(int id)
     {
         var room = await _context.Rooms

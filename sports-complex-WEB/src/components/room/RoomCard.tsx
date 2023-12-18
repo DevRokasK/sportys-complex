@@ -33,7 +33,7 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
   }, [room.pictureUrl]);
 
   const deleteRoom = async () => {
-    await store.delete(room)
+    await store.delete(room.id)
       .then((result) => {
         if (!result) {
           setDeleteShow(false);
