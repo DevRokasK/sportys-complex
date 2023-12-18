@@ -3,6 +3,7 @@ import { action, makeObservable, observable } from 'mobx';
 import { BaseItem } from '../models/BaseItem';
 import { Reservation } from '../models/Reservation';
 import { resultOfError } from '../models/Result';
+import { Review } from '../models/Review';
 import { IRoom, Room } from '../models/room/Room';
 import backendAxios from '../services/Axios';
 import { RootStore } from './RootStore';
