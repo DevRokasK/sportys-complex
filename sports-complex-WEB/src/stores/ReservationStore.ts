@@ -263,6 +263,8 @@ export class ReservationStore extends BaseItem {
     @action
     public async loadRatedRooms(userId: number){
         this.startLoading();
+        this.ratedRooms = []
+        console.log(this.ratedRooms)
         await backendAxios.get<IRoom[]>(`/rooms`).then((response) =>{
             this.ratedRooms = response.data
                 .map((r) => new RoomRating({
@@ -277,7 +279,21 @@ export class ReservationStore extends BaseItem {
             });
         }).catch(() => {})
         .finally(() => {})
+
         console.log(this.ratedRooms)
+
+        for(let i = 0; i < this.ratedRooms.length;i++){
+            let room = this.ratedRooms[i];
+            await backendAxios.get<Review[]>(`reviews/${room.room.id}`).then((response) =>{
+                response.data.forEach((review) => {
+                    if(review.userId == userId){
+                        room.rating = room.rating - 5 + review.score;
+                    }
+                });
+            }).catch(() => {})
+            .finally(() => {})
+        }
+
         this.ratedRooms.sort((r1, r2) => r2.rating - r1.rating)
         console.log(this.ratedRooms)
         this.endLoading()
