@@ -26,15 +26,15 @@ const Rooms = ({ store }: RoomsProperties) => {
   };
 
   const sortedRooms = store.rooms?.slice().sort((a, b) => {
-    const ratingA = a.reviewStore.score !== null ? a.reviewStore.score : 1;
-    const ratingB = b.reviewStore.score !== null ? b.reviewStore.score : 1;
+    const ratingA = a.reviewStore.score !== null ? String(a.reviewStore.score) : '0';
+    const ratingB = b.reviewStore.score !== null ? String(b.reviewStore.score) : '0';
 
     if (sortBy === "name") {
       return sortOrder === "asc"
         ? a.name.localeCompare(b.name)
         : b.name.localeCompare(a.name);
     } else if (sortBy === "rating") {
-      return sortOrder === "asc" ? ratingA - ratingB : ratingB - ratingA;
+      return sortOrder === "asc" ? ratingA.localeCompare(ratingB) : ratingB.localeCompare(ratingA);
     }
     return 0;
   });
