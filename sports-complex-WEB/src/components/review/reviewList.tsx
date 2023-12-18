@@ -138,11 +138,11 @@ const ReviewList: React.FC<IReviewListProps> = ({ reviewStore, isAdmin, isRaport
                     </Modal.Body>
                     <Modal.Footer className='w-100'>
                         <button className='bg-accent-primary-hoverable w-25 p-1 rounded-1' onClick={() => cancelDelete()}>
-                            Cancel
+                            🚫 Cancel
                         </button>
 
                         <button className='bg-accent-primary-hoverable w-25 p-1 rounded-1' onClick={() => handleDelete()}>
-                            Delete
+                            🗑️ Delete
                         </button>
                     </Modal.Footer>
                 </Modal>
