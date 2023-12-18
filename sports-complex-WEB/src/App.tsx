@@ -120,7 +120,8 @@ class App extends Component {
                                     path='reservation/*'
                                     element={
                                         <ReservationEdit reservationStore={this.store.reservationStore}
-                                            roomStore={this.store.roomStore} />
+                                                        roomStore={this.store.roomStore}
+                                                        authContextStore={this.store.authContextStore} />
                                     }
                                 />
 

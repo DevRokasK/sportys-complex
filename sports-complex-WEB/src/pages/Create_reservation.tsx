@@ -146,8 +146,10 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                         </Col>
                     </Row>
                     <Row>
+                        <Col>
                         <Form.Label>Requests</Form.Label>
-                        <Form.Control as="textarea" name="request" aria-label="With textarea" placeholder="Enter requests" onChange={this.handleInput} />
+                        <Form.Control as="textarea" name="request" placeholder="Enter requests" onChange={this.handleInput} />
+                        </Col>
                     </Row>
                     <Row>
                         <Col>
@@ -176,6 +178,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                     </Form>
                     <Row><h4 style={{marginTop:"20px"}}>Choose a room and time</h4></Row>
                     <Row>
+                        <Col>
                             <div className="card" id="card">
                             <h5 className="card-title"><b>Room name: </b>{this.reservationStore.ratedRooms.find(r => r.room.id == Number(this.state["room"])).room.name}</h5>
                             <Row>
@@ -196,6 +199,7 @@ export class CreateReservation extends React.Component<IRoomsProps>{
                                 })}
                             </Row>
                             </div>
+                            </Col>
                     </Row>
                     <Row>
                     {this.state["displayError"] ?

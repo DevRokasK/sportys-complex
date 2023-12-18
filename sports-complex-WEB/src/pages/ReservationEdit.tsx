@@ -5,10 +5,12 @@ import { ReservationStore } from '../stores/ReservationStore';
 import RoomStore from '../stores/RoomStore';
 import { Checkbox, FormControlLabel } from '@mui/material';
 import Reservation from '../models/Reservation';
+import { IAuthContextStore } from '../stores/AuthContextStore';
 
 export interface IReservationProps {
     reservationStore: ReservationStore;
     roomStore: RoomStore;
+    authContextStore: IAuthContextStore;
 }
 
 export class ReservationEdit extends React.Component<IReservationProps>{
@@ -16,6 +18,7 @@ export class ReservationEdit extends React.Component<IReservationProps>{
     private reservationStore: ReservationStore;
     private id: number;
     private reservation: Reservation;
+    private isAdmin : boolean;
 
     state = {
         name: "",
@@ -46,6 +49,7 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         this.reservation = this.reservationStore.reservations.find(r => r.id == this.id);
         await this.reservationStore.reloadTimes(this.reservation.start, this.reservation.roomId)
         await this.reservationStore.reloadSelected(this.reservation.id)
+        this.isAdmin = this.props.authContextStore.isAdmin
         this.setState({name: this.reservation.name})
         this.setState({request: this.reservation.request})
         this.setState({count: this.reservation.personCount})
@@ -80,7 +84,7 @@ export class ReservationEdit extends React.Component<IReservationProps>{
         event.preventDefault()
         if(this.state["isEdited"])
         {
-            var response = this.reservationStore.UpdateReservation(this.state, this.reservation.id)
+            var response = this.reservationStore.UpdateReservation(this.state, this.reservation.id, this.isAdmin)
 
             response.then(data => {
                 console.log(data);
