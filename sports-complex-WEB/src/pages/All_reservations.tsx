@@ -102,7 +102,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                         {values.map((reservation, index) => {
                             return (
                                 <>
-                                {( (this.state["selectedRoom"] == -1 || this.state["selectedRoom"] == reservation.roomId) &&
+                                {( ((this.state["selectedRoom"] == -1 || this.state["selectedRoom"] == reservation.roomId) && (this.isAdmin || reservation.statusId == 2))&&
                                 (
                                 <Row key={index}>
                                 <div className="card" id="card" key={index}>

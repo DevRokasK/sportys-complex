@@ -107,6 +107,9 @@ export class ReservationStore extends BaseItem {
         else if (Number(count) == 0){
             return "You need to select atleast 1 person"
         }
+        else if (Number(count) < 0){
+            return "Person count cannot be negative"
+        }
 
         let reservation = new Reservation({
             name: state["name"],
@@ -121,6 +124,13 @@ export class ReservationStore extends BaseItem {
         })
         reservation.start.setHours(start)
         reservation.end.setHours(end)
+
+        let currentDate = new Date()
+        let timeDiff = (reservation.start.getTime() - currentDate.getTime())
+
+        if(timeDiff/1000 < 7200){
+            return "Cannot edit reservation, because less than 2 hours is left until its start"
+        }
 
         return await backendAxios
         .put<number>(`/reservations/${reservId}`, reservation)
@@ -165,6 +175,9 @@ export class ReservationStore extends BaseItem {
         else if (Number(count) == 0){
             return "You need to select atleast 1 person"
         }
+        else if (Number(count) < 0){
+            return "Person count cannot be negative"
+        }
 
         let reservation = new Reservation({
             name: state["name"],
@@ -179,6 +192,14 @@ export class ReservationStore extends BaseItem {
         })
         reservation.start.setHours(start)
         reservation.end.setHours(end)
+
+        let currentDate = new Date()
+        let timeDiff = (reservation.start.getTime() - currentDate.getTime())
+
+        if(timeDiff < 0){
+            return "You cannot create a reservation in the past"
+        }
+
 
         return await backendAxios
             .post<number>("/reservations", reservation)
@@ -196,7 +217,7 @@ export class ReservationStore extends BaseItem {
         let currentDate = new Date()
         currentDate.setHours(currentDate.getHours() - 2);
         let timeDiff = (reservation.start.getTime() - currentDate.getTime())
-        console.log(timeDiff/1000);
+
         if(timeDiff/1000 < 7200){
             return "time"
         }
