@@ -12,7 +12,7 @@ type RoomsProperties = {
 
 const Rooms = ({ store }: RoomsProperties) => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [sortBy, setSortBy] = useState<string>("name");
+  const [sortBy, setSortBy] = useState<string>("rec");
 
   useEffect(() => {
     store.init();
@@ -25,19 +25,25 @@ const Rooms = ({ store }: RoomsProperties) => {
     setSortOrder(sortOrder === "asc" ? "desc" : "asc");
   };
 
-  const sortedRooms = store.rooms?.slice().sort((a, b) => {
-    const ratingA = a.reviewStore.score !== null ? String(a.reviewStore.score) : '0';
-    const ratingB = b.reviewStore.score !== null ? String(b.reviewStore.score) : '0';
+  let sortedRooms: any[] = [];
 
-    if (sortBy === "name") {
-      return sortOrder === "asc"
-        ? a.name.localeCompare(b.name)
-        : b.name.localeCompare(a.name);
-    } else if (sortBy === "rating") {
-      return sortOrder === "asc" ? ratingA.localeCompare(ratingB) : ratingB.localeCompare(ratingA);
-    }
-    return 0;
-  });
+  if (sortBy !== "rec") {
+    sortedRooms = store.rooms?.slice().sort((a, b) => {
+      const ratingA = a.reviewStore.score !== null ? String(a.reviewStore.score) : '0';
+      const ratingB = b.reviewStore.score !== null ? String(b.reviewStore.score) : '0';
+
+      if (sortBy === "name") {
+        return sortOrder === "desc"
+          ? a.name.localeCompare(b.name)
+          : b.name.localeCompare(a.name);
+      } else if (sortBy === "rating") {
+        return sortOrder === "desc" ? ratingA.localeCompare(ratingB) : ratingB.localeCompare(ratingA);
+      }
+      return 0;
+    });
+  } else if (sortBy === "rec") {
+    sortedRooms = store.rooms.slice();
+  }
 
   return (
     <>
@@ -70,6 +76,10 @@ const Rooms = ({ store }: RoomsProperties) => {
               Sort by
             </Dropdown.Toggle>
             <Dropdown.Menu style={{ width: "100%" }}>
+              <Dropdown.Item onClick={() => handleSortByChange("rec")}>
+                {"Recommended rooms"}
+              </Dropdown.Item>
+
               <Dropdown.Item onClick={() => handleSortByChange("name")}>
                 {sortOrder === "asc" ? "Sort by name A-Z" : "Sort by name Z-A"}
               </Dropdown.Item>
@@ -92,7 +102,7 @@ const Rooms = ({ store }: RoomsProperties) => {
         </div>
       ) : (
         <div className="flexContainer">
-          {isRegistered ? (
+          {isRegistered && sortBy === "rec" ? (
             <>
               {sortedRooms?.map((room, index) => (
                 <RoomCard
@@ -102,8 +112,8 @@ const Rooms = ({ store }: RoomsProperties) => {
                     index === 0
                       ? "topCardRec"
                       : index === 1 || index === 2
-                      ? "secondCardRec"
-                      : "cardRec"
+                        ? "secondCardRec"
+                        : "cardRec"
                   }
                   roomStore={store}
                   room={room}

@@ -44,6 +44,7 @@ export class Room extends BaseItem implements IRoom {
     @observable public positive: number = 0;
     @observable public neutral: number = 0;
     @observable public negative: number = 0;
+    @observable public isRecommended: boolean = false;
 
     public constructor(item: IRoom, rootStore: RootStore) {
         super();
@@ -66,6 +67,8 @@ export class Room extends BaseItem implements IRoom {
         this.rootStore = rootStore;
         this.reviews = item.reviews.map((review) => new Review(review));
         this.reviewStore = new ReviewStore(this.rootStore, this.id);
+
+
     }
 
     @action
@@ -87,5 +90,10 @@ export class Room extends BaseItem implements IRoom {
         });
 
         this.endLoading();
+    }
+
+    @action
+    public setRecommended() {
+        this.isRecommended = true;
     }
 }
