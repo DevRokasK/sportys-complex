@@ -2,16 +2,19 @@ import { action, makeObservable, observable } from 'mobx';
 
 import { BaseItem } from '../models/BaseItem';
 import { Reservation } from '../models/Reservation';
-import { resultOfError } from '../models/Result';
+
 import { Review } from '../models/Review';
+import { resultOfError } from '../models/Result';
 import { IRoom, Room } from '../models/room/Room';
 import backendAxios from '../services/Axios';
+import ReservationStatus from '../models/ReservationStatus';
 import { RootStore } from './RootStore';
 
 export class ReservationStore extends BaseItem {
     public rootStore: RootStore;
     @observable public reservations: Reservation[] = [];
     @observable public ratedRooms: RoomRating[] = [];
+    @observable public statusTable: ReservationStatus[] = [];
     public occupied: boolean[] = [false, false, false, false, false, false, false];
     public selected: boolean[] = [false, false, false, false, false, false, false];
     public selectedCount: number;
@@ -112,7 +115,7 @@ export class ReservationStore extends BaseItem {
             personCount: Number(state["count"]),
             price: 10,
             request: state["request"],
-            statusId: 1,
+            statusId: 2,
             userId: this.reservations.find(r => r.id == reservId).userId,
             roomId: this.reservations.find(r => r.id == reservId).roomId
         })
@@ -170,7 +173,7 @@ export class ReservationStore extends BaseItem {
             personCount: Number(state["count"]),
             price: Number(state["price"]),
             request: state["request"],
-            statusId: 1,
+            statusId: 2,
             userId: Number(state["user"]),
             roomId: Number(state["room"])
         })
@@ -188,15 +191,22 @@ export class ReservationStore extends BaseItem {
     }
 
     @action
-    public async cancelReservation(index: number){
-        let reservationId = this.reservations[index].id;
+    public async cancelReservation(reservId: number): Promise<string>{
+        let reservation = this.reservations.find(r => r.id == reservId)
+        let currentDate = new Date()
+        currentDate.setHours(currentDate.getHours() - 2);
+        let timeDiff = (reservation.start.getTime() - currentDate.getTime())
+        console.log(timeDiff/1000);
+        if(timeDiff/1000 < 7200){
+            return "time"
+        }
         return await backendAxios
-            .put<number>(`/reservations/cancel/${reservationId}`)
+            .put<number>(`/reservations/cancel/${reservId}`)
             .then(async (response) => {
-                return undefined;
+                return "Ok";
             })
             .catch((e) => {
-                return resultOfError(e);
+                return e.response.status;
             });
     }
 
@@ -208,7 +218,7 @@ export class ReservationStore extends BaseItem {
                 return undefined;
             })
             .catch((e) => {
-                return resultOfError(e);
+                return e.response.status;
             });
     }
 
@@ -298,6 +308,14 @@ export class ReservationStore extends BaseItem {
         this.ratedRooms.sort((r1, r2) => r2.rating - r1.rating)
         console.log(this.ratedRooms)
         this.endLoading()
+    }
+
+    @action async loadStatusTable(){
+        this.startLoading()
+        await backendAxios.get<ReservationStatus[]>(`reservations/status`).then((response) =>{
+            this.statusTable = response.data.map(item => new ReservationStatus(item.id, item.name))
+        }).catch(() => {})
+        .finally(() => {this.endLoading()})
     }
 }
 

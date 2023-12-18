@@ -21,7 +21,7 @@ namespace sports_complex_SERVICES.Mappers
                 .ForMember(d => d.Price, o => o.MapFrom(s => s.Price))
                 .ForMember(d => d.PersonCount, o => o.MapFrom(s => s.PersonCount))
                 .ForMember(d => d.UserId, o => o.MapFrom(s => s.UserId))
-                .ForMember(d => d.StatusId, o => o.MapFrom(s => s.UserId))
+                .ForMember(d => d.StatusId, o => o.MapFrom(s => s.StatusId))
                 .ForMember(d => d.Request, o => o.MapFrom(s => s.Request))
                 .ForMember(d => d.RoomId, o => o.MapFrom(s => s.RoomId));
 
@@ -32,7 +32,7 @@ namespace sports_complex_SERVICES.Mappers
                 .ForMember(d => d.Price, o => o.MapFrom(s => s.Price))
                 .ForMember(d => d.PersonCount, o => o.MapFrom(s => s.PersonCount))
                 .ForMember(d => d.UserId, o => o.MapFrom(s => s.UserId))
-                .ForMember(d => d.StatusId, o => o.MapFrom(s => s.UserId))
+                .ForMember(d => d.StatusId, o => o.MapFrom(s => s.StatusId))
                 .ForMember(d => d.Request, o => o.MapFrom(s => s.Request))
                 .ForMember(d => d.RoomId, o => o.MapFrom(s => s.RoomId));
 
@@ -44,7 +44,7 @@ namespace sports_complex_SERVICES.Mappers
                 .ForMember(d => d.Price, o => o.MapFrom(s => s.Price))
                 .ForMember(d => d.PersonCount, o => o.MapFrom(s => s.PersonCount))
                 .ForMember(d => d.UserId, o => o.MapFrom(s => s.UserId))
-                .ForMember(d => d.StatusId, o => o.MapFrom(s => s.UserId))
+                .ForMember(d => d.StatusId, o => o.MapFrom(s => s.StatusId))
                 .ForMember(d => d.Request, o => o.MapFrom(s => s.Request))
                 .ForMember(d => d.RoomId, o => o.MapFrom(s => s.RoomId));
         }
