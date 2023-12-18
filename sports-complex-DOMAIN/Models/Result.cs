@@ -30,16 +30,6 @@ public class Result<T> : Result
         };
     }
 
-    public new static Result<T> Failure(string message, IEnumerable<string> messages)
-    {
-        return new Result<T>
-        {
-            Success = false,
-            Message = message,
-            Messages = messages
-        };
-    }
-
     public static Result<T> Ok(T value)
     {
         return new Result<T>
@@ -80,16 +70,6 @@ public class Result
         return new Result
         {
             Success = false,
-            Messages = messages
-        };
-    }
-
-    public static Result Failure(string message, IEnumerable<string> messages)
-    {
-        return new Result
-        {
-            Success = false,
-            Message = message,
             Messages = messages
         };
     }
