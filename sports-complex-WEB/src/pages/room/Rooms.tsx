@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Button, Col, Dropdown, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
 import RoomCard from '../../components/room/RoomCard';
@@ -7,14 +8,36 @@ import { RoomStore } from '../../stores/RoomStore';
 
 type RoomsProperties = {
   store: RoomStore;
-}
+};
 
 const Rooms = ({ store }: RoomsProperties) => {
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [sortBy, setSortBy] = useState<string>("name");
+
   useEffect(() => {
     store.init();
   }, [store]);
 
   const isRegistered = store.rootStore.authContextStore.isAuthenticated;
+
+  const handleSortByChange = (value: string) => {
+    setSortBy(value);
+    setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+  };
+
+  const sortedRooms = store.rooms?.slice().sort((a, b) => {
+    const ratingA = a.reviewStore.score !== null ? a.reviewStore.score : 1;
+    const ratingB = b.reviewStore.score !== null ? b.reviewStore.score : 1;
+
+    if (sortBy === "name") {
+      return sortOrder === "asc"
+        ? a.name.localeCompare(b.name)
+        : b.name.localeCompare(a.name);
+    } else if (sortBy === "rating") {
+      return sortOrder === "asc" ? ratingA - ratingB : ratingB - ratingA;
+    }
+    return 0;
+  });
 
   return (
     <>
@@ -22,13 +45,44 @@ const Rooms = ({ store }: RoomsProperties) => {
         <h1>Rooms</h1>
       </header>
 
-      {store.rootStore.authContextStore.isAdmin && (
-        <Link to="/page/room-create">
-          <button type="button" className='bg-accent-primary-hoverable w-100'>
-            📌 Create New
-          </button>
-        </Link>
-      )}
+      <Row>
+        <Col>
+          <div>
+            {store.rootStore.authContextStore.isAdmin && (
+              <Link to="/page/room-create">
+                <Button
+                  type="button"
+                  className="bg-accent-primary-hoverable w-100"
+                >
+                  📌 Create New
+                </Button>
+              </Link>
+            )}
+          </div>
+        </Col>
+
+        <Col>
+          <Dropdown data-bs-theme="light">
+            <Dropdown.Toggle
+              id="dropdown-button-dark-example1"
+              variant="bg-accent-primary-hoverable w-100"
+            >
+              Sort by
+            </Dropdown.Toggle>
+            <Dropdown.Menu style={{ width: "100%" }}>
+              <Dropdown.Item onClick={() => handleSortByChange("name")}>
+                {sortOrder === "asc" ? "Sort by name A-Z" : "Sort by name Z-A"}
+              </Dropdown.Item>
+
+              <Dropdown.Item onClick={() => handleSortByChange("rating")}>
+                {sortOrder === "asc"
+                  ? "Sort by rating 10 > 0"
+                  : "Sort by rating 0 > 10"}
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown>
+        </Col>
+      </Row>
 
       {store.loading ? (
         <div className="text-center">
@@ -38,9 +92,9 @@ const Rooms = ({ store }: RoomsProperties) => {
         </div>
       ) : (
         <div className="flexContainer">
-          {isRegistered ?
+          {isRegistered ? (
             <>
-              {store.rooms?.map((room, index) => (
+              {sortedRooms?.map((room, index) => (
                 <RoomCard
                   key={room.id}
                   configurationStore={store.rootStore.configurationStore}
@@ -48,17 +102,17 @@ const Rooms = ({ store }: RoomsProperties) => {
                     index === 0
                       ? "topCardRec"
                       : index === 1 || index === 2
-                        ? "secondCardRec"
-                        : "cardRec"
+                      ? "secondCardRec"
+                      : "cardRec"
                   }
                   roomStore={store}
                   room={room}
                 />
               ))}
             </>
-            :
+          ) : (
             <>
-              {store.rooms?.map((room) => (
+              {sortedRooms?.map((room) => (
                 <RoomCard
                   key={room.id}
                   configurationStore={store.rootStore.configurationStore}
@@ -68,7 +122,7 @@ const Rooms = ({ store }: RoomsProperties) => {
                 />
               ))}
             </>
-          }
+          )}
         </div>
       )}
     </>
