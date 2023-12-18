@@ -3,7 +3,7 @@ import { action, makeObservable, observable, runInAction } from 'mobx';
 import { BaseItem } from '../models/BaseItem';
 import Reservation from '../models/Reservation';
 import { Review } from '../models/Review';
-import backendAxios from '../services/axios';
+import backendAxios from '../services/Axios';
 import { RootStore } from './RootStore';
 
 export class ReviewStore extends BaseItem {

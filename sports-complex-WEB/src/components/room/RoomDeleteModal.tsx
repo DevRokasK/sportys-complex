@@ -18,11 +18,11 @@ const RoomDeleteModal = ({ onDelete, onHide }: DeleteModalProperties) => {
 
             <Modal.Footer className='w-100'>
                 <button className='bg-accent-primary-hoverable p-1 rounded-1 w-25' onClick={onHide}>
-                    Cancel
+                    🚫 Cancel
                 </button>
 
                 <button className='bg-accent-primary-hoverable p-1 rounded-1 w-25' onClick={onDelete}>
-                    Delete
+                    🗑️ Delete
                 </button>
             </Modal.Footer>
         </Modal>

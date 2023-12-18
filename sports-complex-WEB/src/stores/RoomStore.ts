@@ -8,7 +8,8 @@ import RoomActivityReportRequest from '../models/room/RoomActivityReportRequest'
 import RoomCreateRequest from '../models/room/RoomCreateRequest';
 import RoomEditRequest from '../models/room/RoomEditRequest';
 import RoomReport from '../models/room/RoomReport';
-import backendAxios from '../services/axios';
+import backendAxios from '../services/Axios';
+import { toLocalDateString } from '../services/DateHandler';
 import { RootStore } from './RootStore';
 
 export class RoomStore extends BaseItem {
@@ -104,11 +105,26 @@ export class RoomStore extends BaseItem {
         }
     }
 
+    public async getActivities(roomId: number): Promise<Activity[] | Result> {
+        return await backendAxios
+            .get<Activity[]>(`https://localhost:8088/api/rooms/activities/${roomId}`)
+            .then((response) => {
+                return response.data;
+            })
+            .catch((error) => {
+                console.error("Error getting activities:", error);
+
+                return resultOfError(error);
+            });
+    }
+
     public async getReport(request: RoomActivityReportRequest): Promise<RoomReport | Result> {
         return await backendAxios
             .get<RoomReport>(
                 "https://localhost:8088/api/rooms/reports/" +
-                    `${request.roomId}-${request.activityId}/${request.dateStart}-${request.dateEnd}`
+                    `${request.roomId}&${request.activityId}/${toLocalDateString(
+                        request.dateStart
+                    )}&${toLocalDateString(request.dateEnd)}`
             )
             .then((response) => {
                 return response.data;

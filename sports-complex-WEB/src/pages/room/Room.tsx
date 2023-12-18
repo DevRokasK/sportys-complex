@@ -63,7 +63,7 @@ const RoomView = ({ configurationStore, isAdmin, roomStore }: RoomProperties) =>
         onClick={() => navigate("/page/rooms", {
           replace: true
         })}>
-        Go back to rooms
+        🔙 Go back to rooms
       </button>
 
       {room && (
@@ -76,7 +76,7 @@ const RoomView = ({ configurationStore, isAdmin, roomStore }: RoomProperties) =>
             <h5 className="flexItemLarge">{room.name}</h5>
 
             <p className="flexItemLarge">{room.description}</p>
-            <p className="flexItemLarge">⭐ <strong>Review score:</strong> {room.reviewStore.score ? `⌞${room.reviewStore.scoreFixed}⌝` : 'None yet :('}</p>
+            <p className="flexItemLarge">⭐ <strong>Review score:</strong> {room.reviewStore.score ? `⌞${room.reviewStore.scoreFixed}⌝` : '0'}</p>
             <p className="flexItemLarge">🛣️ <strong>Address:</strong> {room.address}</p>
 
             <Divider />

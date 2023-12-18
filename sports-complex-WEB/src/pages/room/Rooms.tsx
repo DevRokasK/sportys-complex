@@ -25,7 +25,7 @@ const Rooms = ({ store }: RoomsProperties) => {
       {store.rootStore.authContextStore.isAdmin && (
         <Link to="/page/room-create">
           <button type="button" className='bg-accent-primary-hoverable w-100'>
-            Create Room
+            📌 Create New
           </button>
         </Link>
       )}

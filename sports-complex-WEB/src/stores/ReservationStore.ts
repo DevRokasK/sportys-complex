@@ -1,11 +1,11 @@
-import { action, makeObservable, observable, runInAction } from 'mobx';
+import { action, makeObservable, observable } from 'mobx';
 
 import { BaseItem } from '../models/BaseItem';
 import { Reservation } from '../models/Reservation';
-import { RootStore } from './RootStore';
-import backendAxios from '../services/axios';
-import { Result, resultOfError, resultOfSuccess } from '../models/Result';
+import { resultOfError } from '../models/Result';
 import { IRoom, Room } from '../models/room/Room';
+import backendAxios from '../services/Axios';
+import { RootStore } from './RootStore';
 
 export class ReservationStore extends BaseItem {
     public rootStore: RootStore;

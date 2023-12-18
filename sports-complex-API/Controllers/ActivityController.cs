@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using sports_complex_DOMAIN;
+using sports_complex_DOMAIN.Constants;
 using sports_complex_DOMAIN.Entities;
 using sports_complex_DOMAIN.Models.Room.View;
 
@@ -9,6 +11,7 @@ namespace sports_complex_API.Controllers;
 
 [ApiController]
 [Route("/api/activities")]
+[Authorize(Roles = Role.Administrator)]
 public class ActivityController : ControllerBase
 {
     /*
@@ -41,12 +44,34 @@ public class ActivityController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<IEnumerable<Activity>>> Get()
     {
         return Ok(
             (await _context.Activities.ToListAsync())
             .Select(a => _mapper.Map<ActivityView>(a))
             .ToList()
+        );
+    }
+
+    [HttpGet("/api/rooms/activities/{roomId}")]
+    public async Task<ActionResult<IEnumerable<Activity>>> Get(int roomId)
+    {
+        var room = await _context.Rooms
+            .Where(r => r.Id == roomId)
+            .Include(r => r.Activities)
+            .ThenInclude(a => a.Activity)
+            .FirstOrDefaultAsync();
+
+        if (room == null)
+        {
+            return NotFound("Room was not found");
+        }
+
+        return Ok(
+            room.Activities
+                .Select(a => _mapper.Map<ActivityView>(a.Activity))
+                .ToList()
         );
     }
 }

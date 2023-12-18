@@ -27,9 +27,14 @@ public class RoomReportController : ControllerBase
         _mapper = mapper;
     }
 
-    [HttpGet("{roomId}/{activityId}/{dateStart}-{dateEnd}")]
+    [HttpGet("{roomId}&{activityId}/{dateStart}&{dateEnd}")]
     public async Task<IActionResult> Get(int roomId, int activityId, DateTime dateStart, DateTime dateEnd)
     {
+        if (activityId == 0)
+        {
+            return BadRequest("Activity was not found");
+        }
+
         var room = await _context.Rooms
             .Where(r => r.Id == roomId)
             .Include(r => r.Activities)
@@ -41,44 +46,44 @@ public class RoomReportController : ControllerBase
             return NotFound("Room was not found");
         }
 
-        var reports = await _context.RoomReports
+        var report = await _context.RoomReports
             .Where(r =>
                 r.RoomId == roomId &&
                 r.ActivityId == activityId &&
                 r.StartDate >= dateStart &&
                 r.EndDate <= dateEnd
             )
-            .Select(r => _mapper.Map<RoomReportView>(r))
-            .ToListAsync();
+            .FirstOrDefaultAsync();
 
-        if (reports.Any())
+        if (report is not null)
         {
-            return Ok(reports);
+            return Ok(_mapper.Map<RoomReportView>(report));
         }
 
-        var reservedRoomsCount = await _context.Reservations
-            .Include(r => r.Activites)
-            .ThenInclude(ra => ra.Activity)
-            .Where(r => r.Start >= dateStart && r.End <= dateEnd)
+        var reservedRoomsCount = (await _context.Reservations
+                .Include(r => r.Activites)
+                .ThenInclude(ra => ra.Activity)
+                .Where(r => r.Start >= dateStart && r.End <= dateEnd)
+                .ToListAsync())
             .Where(r =>
                 r.Activites.Any(ra =>
                     ra.Activity.ActivityId == activityId &&
                     room.Activities.Any(a => a.ActivityId == ra.Activity.ActivityId)
                 ))
             .SelectMany(r =>
-                r.Activites.Select(a => new
+                r.Activites.Select(_ => new
                 {
                     r.RoomId
                 }))
             .GroupBy(r => r)
-            .ToDictionaryAsync(
+            .ToDictionary(
                 r => r.Key.RoomId,
                 r => r.Count()
             );
 
         var selectionsRoom = reservedRoomsCount.TryGetValue(roomId, out var selections) ? selections : 0;
-        var selectionsMin = reservedRoomsCount.Values.Min();
-        var selectionsMax = reservedRoomsCount.Values.Max();
+        var selectionsMin = reservedRoomsCount.Any() ? reservedRoomsCount.Values.Min() : 0;
+        var selectionsMax = reservedRoomsCount.Any() ? reservedRoomsCount.Values.Max() : 0;
 
         var boundarySize = (selectionsMax - selectionsMin) / 3;
         var boundaryLow = selectionsMin + boundarySize;
@@ -86,21 +91,23 @@ public class RoomReportController : ControllerBase
 
         var selectability = selectionsRoom switch
         {
-            _ when selectionsRoom <= boundaryLow => Selectability.Low,
-            _ when selectionsRoom <= boundaryMid => Selectability.Medium,
-            _ => Selectability.High
+            _ when selectionsRoom > boundaryMid => Selectability.High,
+            _ when selectionsRoom > boundaryLow => Selectability.Medium,
+            _ => Selectability.Low
         };
 
-        var reviewAverage = (await _context.Reviews
+        var reviews = await _context.Reviews
             .Where(r => r.RoomId == roomId && r.Date >= dateStart && r.Date <= dateEnd)
-            .ToListAsync()).Average(r => r.Score);
+            .ToListAsync();
+
+        var reviewAverage = reviews.Any() ? reviews.Average(r => r.Score) : 0;
 
         // Session is 2 hours
         // Day can contain 7 sessions (14 hours)
         // 10PM - 8AM is a no-work time (10 hours)
         var busyness = selectionsRoom / 7;
 
-        var report = new RoomReport
+        report = new RoomReport
         {
             RoomId = roomId,
             StartDate = dateStart,
@@ -118,6 +125,6 @@ public class RoomReportController : ControllerBase
             await _context.SaveChangesAsync();
         }
 
-        return Ok(new[] { _mapper.Map<RoomReportView>(report) });
+        return Ok(_mapper.Map<RoomReportView>(report));
     }
 }

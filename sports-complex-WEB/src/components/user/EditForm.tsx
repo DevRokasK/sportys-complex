@@ -6,7 +6,7 @@ import { Divider, Switch } from '@mui/material';
 
 import { IUser } from '../../models/user/User';
 import userEditScheme, { UserEditScheme } from '../../models/user/UserEditScheme';
-import { toLocalDateString } from '../../services/dateHandler';
+import { toLocalDateString } from '../../services/DateHandler';
 import { IConfigurationStore } from '../../stores/ConfigurationStore';
 
 type EditFormProperties = {

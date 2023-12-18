@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { toDateBeforeYears } from '../../services/dateHandler';
+import { toDateBeforeYears } from '../../services/DateHandler';
 
 const registerScheme = z
     .object({

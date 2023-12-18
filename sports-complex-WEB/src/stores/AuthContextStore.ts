@@ -4,7 +4,7 @@ import { action, computed, makeObservable, observable, runInAction } from 'mobx'
 import AuthSuccess from '../models/auth/AuthSuccess';
 import { BaseItem, IBaseItem } from '../models/BaseItem';
 import { IUser } from '../models/user/User';
-import backendAxios from '../services/axios';
+import backendAxios from '../services/Axios';
 import { IConfigurationStore } from './ConfigurationStore';
 import { IUserStore } from './UserStore';
 

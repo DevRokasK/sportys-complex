@@ -217,10 +217,9 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
 
                       <TableCell>
                         <Switch
-                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("name") ?? "",
+                              a.activity.name,
                               (a) => {
                                 e.target.checked = !a.active;
 
@@ -238,10 +237,9 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
 
                       <TableCell>
                         <Switch
-                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("name") ?? "",
+                              a.activity.name,
                               (a) => {
                                 e.target.checked = !a.trainer;
 
@@ -260,10 +258,9 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
                         <Input
                           className='w-100'
                           type="text"
-                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("name") ?? "",
+                              a.activity.name,
                               (a) => ({
                                 ...a,
                                 providedEquipment: e.target.value ?? "",
@@ -278,10 +275,9 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
                         <Input
                           className='w-100'
                           type="text"
-                          name={a.activity.name}
                           onChange={(e) => {
                             changeActivity(
-                              e.target.getAttribute("name") ?? "",
+                              a.activity.name,
                               (a) => ({
                                 ...a,
                                 description: e.target.value ?? "",
@@ -334,7 +330,7 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
 
         <Row>
           <button type="submit" className='bg-accent-primary-hoverable w-100'>
-            Save Changes
+            ✅ Save Changes
           </button>
         </Row>
       </Form>

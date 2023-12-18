@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react';
 import { Component } from 'react';
 
-import backendAxios from '../../../services/axios';
+import backendAxios from '../../../services/Axios';
 
 type LoginEmailValidationResponseProperties = {
     id: number;

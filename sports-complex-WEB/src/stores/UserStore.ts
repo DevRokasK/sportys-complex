@@ -5,7 +5,7 @@ import { Result, resultOfError, resultOfSuccess } from '../models/Result';
 import { IUser } from '../models/user/User';
 import { UserCreateScheme } from '../models/user/UserCreateScheme';
 import { UserEditScheme } from '../models/user/UserEditScheme';
-import backendAxios from '../services/axios';
+import backendAxios from '../services/Axios';
 import { IConfigurationStore } from './ConfigurationStore';
 
 interface IUserStore extends IBaseItem {

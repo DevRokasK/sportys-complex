@@ -70,7 +70,7 @@ const RoomEdit = ({ store }: RoomEditProperties) => {
         onClick={() => navigate("/page/rooms", {
           replace: true
         })}>
-        Go back to rooms
+        🔙 Go back to rooms
       </button>
 
       {result && (

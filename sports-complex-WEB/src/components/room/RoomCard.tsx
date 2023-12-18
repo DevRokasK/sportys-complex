@@ -53,7 +53,7 @@ const RoomCard = ({ configurationStore, room, roomStore: store, type }: RoomCard
           <h5 className="card-title">{room.name}</h5>
 
           <p className="card-text">{room.description}</p>
-          <p className="card-text">⭐ <strong>{`⌞${room.reviewStore.score ? room.reviewStore.scoreFixed : '∅'}⌝`}</strong></p>
+          <p className="card-text">⭐ <strong>{`⌞${room.reviewStore.score ? room.reviewStore.scoreFixed : '0'}⌝`}</strong></p>
 
           <div>
             <Menu>

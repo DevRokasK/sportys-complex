@@ -1,3 +1,5 @@
+import Selectability from '../../constants/Selectability';
+
 type RoomReport = {
     activityId: number;
     averageReview: number;
@@ -5,7 +7,7 @@ type RoomReport = {
     endDate: Date;
     id: number;
     roomId: number;
-    selectability: string;
+    selectability: Selectability;
     startDate: Date;
 };
 
