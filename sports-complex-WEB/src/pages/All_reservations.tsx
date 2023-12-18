@@ -21,6 +21,7 @@ export class AllReservations extends React.Component<IReservationProps> {
         approveCancel: false,
         selectedCancel: "",
         approveDelete: false,
+        selectedRoom: -1,
         selectedDelete: "",
         isLoading: true
     }
@@ -38,6 +39,11 @@ export class AllReservations extends React.Component<IReservationProps> {
         await this.reservationStore.load()
         this.isAdmin = this.props.authContextStore.isAdmin
         this.setState({isLoading: false})
+    }
+
+
+    handleRoomChange = (e: { target: { value: any; }; }) => {
+        this.setState({ selectedRoom: Number(e.target.value) })
     }
 
     handelCancel = (e) =>{
@@ -84,20 +90,14 @@ export class AllReservations extends React.Component<IReservationProps> {
                             <Row>
                                 <Col>
                                     <Form.Group>
-                                        <Form.Label>Choose a day</Form.Label>
-                                        <Form.Control type="date" defaultValue={new Date().toISOString().substring(0, 10)}/>
-                                    </Form.Group>
-                                </Col>
-                                <Col>
-                                    <Form.Group>
                                         <Form.Label>Choose a room</Form.Label>
-                                            <Form.Select aria-label="Default select example">
+                                            <Form.Select aria-label="Default select example" onChange={this.handleRoomChange}>
                                                 <option value="-1"></option>
                                                 {!this.roomStore.loading ?
                                                     <>
                                                         {this.roomStore.rooms.map((room, index) => {
                                                             return (
-                                                                <option value={index} key={index}>{room.name}</option>
+                                                                <option value={room.id} key={index}>{room.name}</option>
                                                                 );
                                                         })}
                                                 </>
@@ -114,6 +114,9 @@ export class AllReservations extends React.Component<IReservationProps> {
                             </Row>
                         {values.map((reservation, index) => {
                             return (
+                                <>
+                                {( (this.state["selectedRoom"] == -1 || this.state["selectedRoom"] == reservation.roomId) &&
+                                (
                                 <Row key={index}>
                                 <div className="card" id="card" key={index}>
                                     <div className="card-body">
@@ -123,7 +126,7 @@ export class AllReservations extends React.Component<IReservationProps> {
                                                     <b>Room:</b> {this.roomStore.rooms.find((element) => element.id == reservation.roomId).name}
                                                 </Col>
                                                 <Col>
-                                                    <b>Date:</b> {reservation.start.getMonth()} - {reservation.end.getDate()}
+                                                    <b>Date:</b> {reservation.start.getMonth() + 1} - {reservation.end.getDate()}
                                                 </Col>
                                                 <Col>
                                                     <b>Time:</b> {reservation.start.getHours() + 2}:00 - {reservation.end.getHours() + 2}:00
@@ -152,6 +155,8 @@ export class AllReservations extends React.Component<IReservationProps> {
                                     </div>
                                 </div>
                                 </Row>
+                                ))}
+                                </>
                             );
                         })}
                         </Container>
