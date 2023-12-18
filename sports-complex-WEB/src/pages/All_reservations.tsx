@@ -18,8 +18,6 @@ export class AllReservations extends React.Component<IReservationProps> {
     private isAdmin : boolean;
 
     state = {
-        approveCancel: false,
-        selectedCancel: "",
         approveDelete: false,
         selectedRoom: -1,
         selectedDelete: "",
@@ -37,6 +35,7 @@ export class AllReservations extends React.Component<IReservationProps> {
     public async setup(){
         await this.roomStore.init()
         await this.reservationStore.load()
+        await this.reservationStore.loadStatusTable();
         this.isAdmin = this.props.authContextStore.isAdmin
         this.setState({isLoading: false})
     }
@@ -46,18 +45,6 @@ export class AllReservations extends React.Component<IReservationProps> {
         this.setState({ selectedRoom: Number(e.target.value) })
     }
 
-    handelCancel = (e) =>{
-        this.setState({selectedCancel: e.target.id})
-        this.setState({approveCancel: true})
-    }
-
-    handleCancelClose = () =>{
-        this.setState({approveCancel: false})
-    }
-
-    handleCancelApprove =() => {
-
-    }
 
     handleDelete = (e) =>{
         this.setState({selectedDelete: e.target.id})
@@ -131,6 +118,15 @@ export class AllReservations extends React.Component<IReservationProps> {
                                                 <Col>
                                                     <b>Time:</b> {reservation.start.getHours() + 2}:00 - {reservation.end.getHours() + 2}:00
                                                 </Col>
+                                                {this.isAdmin ?
+                                                <>
+                                                <Col>
+                                                    <b>Status:</b> {this.reservationStore.statusTable.find(s => s.id == reservation.statusId).name}
+                                                </Col>
+                                                </>
+                                                :
+                                                <></>
+                                                }
                                             </Row>
                                         {this.isAdmin ?
                                         <>
@@ -139,9 +135,6 @@ export class AllReservations extends React.Component<IReservationProps> {
                                                     <Link to={`/page/reservation/${reservation.id}`}>
                                                     <Button variant="success">Edit</Button>
                                                     </Link>
-                                                </Col>
-                                                <Col>
-                                                    <Button id={reservation.id.toString()} variant="danger" onClick={this.handelCancel}>Cancel</Button>
                                                 </Col>
                                                 <Col>
                                                     <Button variant="danger" id={reservation.id.toString()} onClick={this.handleDelete}>Delete</Button>
@@ -162,26 +155,13 @@ export class AllReservations extends React.Component<IReservationProps> {
                         </Container>
                     </div>
             )}
-            {( this.state["approveCancel"] ) && (
-                <Dialog open={this.state["approveCancel"]} onClose={this.handleCancelClose}>
-                <DialogContent>
-                    <div className='alert alert-danger' role='alert'>
-                        Are you sure you want to cancel?
-                    </div>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button variant="danger" onClick={this.handleCancelApprove}>Yes</Button>
-                        <Button variant="danger" onClick={this.handleCancelClose}>No</Button>
-                    </DialogActions>
-                </Dialog>
-            )}
 
             {( this.state["approveDelete"] ) && (
                 <Dialog open={this.state["approveDelete"]} onClose={this.handleDeleteClose}>
-                <DialogContent>
-                    <div className='alert alert-danger' role='alert'>
-                        Are you sure you want to delete?
-                    </div>
+                    <DialogContent>
+                        <div className='alert alert-danger' role='alert'>
+                            Are you sure you want to delete?
+                        </div>
                     </DialogContent>
                     <DialogActions>
                         <Button variant="danger" onClick={this.handleDeleteApprove}>Yes</Button>
