@@ -19,6 +19,8 @@ export class UserReservations extends React.Component<IReservationProps> {
     state = {
         approveCancel: false,
         selectedCancel: "",
+        showCancelError: false,
+        cancelError: "",
         isLoading: true
     }
 
@@ -42,10 +44,24 @@ export class UserReservations extends React.Component<IReservationProps> {
 
     handleCancelClose = () =>{
         this.setState({approveCancel: false})
+        this.setState({showCancelError: false})
     }
 
     handleCancelApprove = () => {
-        console.log(this.state["selectedCancel"])
+        let response = this.reservationStore.cancelReservation(Number(this.state["selectedCancel"]))
+        response.then(resp =>{
+            if(resp == "time"){
+                this.setState({cancelError: "You cannot cancel, because left to reservation start is less than 2 hours"});
+                this.setState({showCancelError: true})
+            }
+            else if (resp != "Ok"){
+                this.setState({cancelError: "An error happend processing your request"})
+                this.setState({showCancelError: true})
+            }
+            else{
+                window.location.reload();
+            }
+        })
     }
 
     public render() {
@@ -60,6 +76,8 @@ export class UserReservations extends React.Component<IReservationProps> {
                     <Container>
                         {this.reservationStore.reservations.map((reservation, index) => {
                             return (
+                                <>
+                                {( reservation.statusId == 2) && (
                                 <Row key={index}>
                                     <div className="card" id="card" key={index} >
                                         <div className="card-body" key={index}>
@@ -94,6 +112,8 @@ export class UserReservations extends React.Component<IReservationProps> {
                                         </div>
                                     </div>
                                 </Row>
+                                )}
+                                </>
                             );
                         })}
                     </Container>
@@ -109,12 +129,26 @@ export class UserReservations extends React.Component<IReservationProps> {
                 <Dialog open={this.state["approveCancel"]} onClose={this.handleCancelClose}>
                 <DialogContent>
                     <div className='alert alert-danger' role='alert'>
-                        Are you sure you want to cancel?
+                        { this.state["showCancelError"] ? 
+                            <>
+                                {this.state["cancelError"]}
+                            </>
+                            :
+                            <>
+                                Are you sure you want to cancel?
+                            </>
+                        }
                     </div>
                     </DialogContent>
                     <DialogActions>
-                        <Button variant="danger" onClick={this.handleCancelApprove}>Yes</Button>
-                        <Button variant="danger" onClick={this.handleCancelClose}>No</Button>
+                        { this.state["showCancelError"] ? 
+                            <></>
+                            :
+                            <>
+                                <Button variant="danger" onClick={this.handleCancelApprove}>Yes</Button>
+                                <Button variant="danger" onClick={this.handleCancelClose}>No</Button>
+                            </>
+                        }
                     </DialogActions>
                 </Dialog>
             )}

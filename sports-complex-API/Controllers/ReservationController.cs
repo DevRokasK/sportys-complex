@@ -26,6 +26,12 @@ namespace sports_complex_API.Controllers
             _mapper = mapper;
         }
 
+        [HttpGet("status")]
+        public async Task<IActionResult> GetStatusTable()
+        {
+            var reservStatus = _context.ReservationsStatus.ToList();
+            return Ok(reservStatus);
+        }
 
         [HttpGet]
         public async Task<IActionResult> GetReservations()
@@ -117,11 +123,8 @@ namespace sports_complex_API.Controllers
             }
 
             var reservToCancel = _context.Reservations.Where(r => r.Id == reservId).First();
-            reservToCancel.Name = "Test";
-            //_context.Update(reservToCancel);
-            //reservToCancel.CurrentStatus = _context.ReservationsStatus.Where(r => r.Id == 4).First();
-
-            //_context.Attach(reservToCancel);
+            reservToCancel.StatusId = 4;
+            _context.Update(reservToCancel);
 
             var saved = _context.SaveChanges();
             if (saved > 0) return NoContent();
