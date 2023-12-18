@@ -11,6 +11,10 @@ namespace sports_complex_API.Controllers;
 [Route("/api/activities")]
 public class ActivityController : ControllerBase
 {
+    /*
+     * Careful! Bad practices below :)
+     */
+
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
 

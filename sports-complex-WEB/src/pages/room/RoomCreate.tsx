@@ -7,18 +7,20 @@ import Result from '../../models/Result';
 import RoomCreateRequest from '../../models/room/RoomCreateRequest';
 import { RoomStore } from '../../stores/RoomStore';
 
-const resolveFormProperties = (setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomCreateRequest> => {
+const resolveFormProperties = (navigate: (path: string) => void, setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomCreateRequest> => {
   return {
     onSubmit: async (request, clearForm) => {
       const result = await store.create(request);
 
-      if (!result) {
-        clearForm();
+      if (typeof result !== 'number') {
+        setResult(result);
 
         return;
       }
 
-      setResult(result);
+      clearForm();
+
+      navigate(`/page/room/${result}`);
     },
     store: store,
     valuesMapper: (values) => ({
@@ -66,7 +68,7 @@ const RoomCreate = ({ store }: RoomCreateProperties) => {
       )}
 
       <div className='mt-3'>
-        <RoomForm {...resolveFormProperties(setResult, store)} />
+        <RoomForm {...resolveFormProperties(navigate, setResult, store)} />
       </div>
     </>
   );

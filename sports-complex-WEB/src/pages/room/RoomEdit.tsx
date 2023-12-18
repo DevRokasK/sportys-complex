@@ -8,12 +8,14 @@ import { IRoom } from '../../models/room/Room';
 import RoomEditRequest from '../../models/room/RoomEditRequest';
 import { RoomStore } from '../../stores/RoomStore';
 
-const resolveFormProperties = (room: IRoom, setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomEditRequest> => {
+const resolveFormProperties = (navigate: (path: string) => void, room: IRoom, setResult: (result: Result) => void, store: RoomStore): RoomFormProperties<RoomEditRequest> => {
   return {
     onSubmit: async (request) => {
       const result = await store.edit(request, room.id);
 
       if (!result) {
+        navigate(`/page/room/${room.id}`);
+
         return;
       }
 
@@ -87,7 +89,7 @@ const RoomEdit = ({ store }: RoomEditProperties) => {
 
       {room ? (
         <div className='mt-3'>
-          <RoomForm {...resolveFormProperties(room, setResult, store)} />
+          <RoomForm {...resolveFormProperties(navigate, room, setResult, store)} />
         </div>
       ) : (
         <div className="alert alert-info mt-3" role="alert">

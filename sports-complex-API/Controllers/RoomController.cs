@@ -13,6 +13,10 @@ namespace sports_complex_API.Controllers;
 [Route("/api/rooms")]
 public class RoomController : ControllerBase
 {
+    /*
+     * Careful! Bad practices below :)
+     */
+
     private readonly SportsContext _context;
     private readonly IMapper _mapper;
 
@@ -31,7 +35,7 @@ public class RoomController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return Ok();
+        return Ok(room.Id);
     }
 
     [HttpPut("{id}")]

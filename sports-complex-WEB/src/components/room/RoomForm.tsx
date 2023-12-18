@@ -302,7 +302,7 @@ const RoomForm = <T,>({ onSubmit, room, store, valuesMapper }: RoomFormPropertie
             </Table>
 
             <Select
-              options={store.activities?.map((a) => ({
+              options={store?.activities?.map((a) => ({
                 label: a.name,
                 value: a,
               }))}

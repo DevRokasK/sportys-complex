@@ -62,25 +62,33 @@ export class RoomStore extends BaseItem {
     };
 
     @action
-    public async create(room: RoomCreateRequest): Promise<void | Result> {
-        try {
-            await backendAxios.post("https://localhost:8088/api/rooms", room);
-        } catch (error) {
-            console.error("Error creating room:", error);
+    public async create(room: RoomCreateRequest): Promise<number | Result> {
+        return await backendAxios
+            .post<number>("https://localhost:8088/api/rooms", room)
+            .then((response) => {
+                return response.data;
+            })
+            .catch((error) => {
+                console.error("Error creating room:", error);
 
-            return resultOfError(error);
-        }
+                return resultOfError(error);
+            });
     }
 
     @action
     public async delete(room: IRoom): Promise<void | Result> {
-        try {
-            await backendAxios.delete(`https://localhost:8088/api/rooms/${room.id}`);
-        } catch (error) {
-            console.error("Error removing room:", error);
+        await backendAxios
+            .delete(`https://localhost:8088/api/rooms/${room.id}`)
+            .then(() => {
+                runInAction(() => {
+                    this.rooms = this.rooms.filter((r) => r.id !== room.id);
+                });
+            })
+            .catch((error) => {
+                console.error("Error removing room:", error);
 
-            return resultOfError(error);
-        }
+                return resultOfError(error);
+            });
     }
 
     @action
